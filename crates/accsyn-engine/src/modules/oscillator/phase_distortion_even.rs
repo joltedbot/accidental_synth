@@ -32,7 +32,8 @@ impl GenerateWave for PhaseDistortionEven {
         let new_frequency = tone_frequency * modulation.unwrap_or(1.0);
 
         let normalized_x_coordinate = (self.phase / RADS_PER_CYCLE).rem_euclid(1.0);
-        let normalized_x_increment = (self.phase_coefficient * f64::from(new_frequency)) / RADS_PER_CYCLE;
+        let normalized_x_increment =
+            (self.phase_coefficient * f64::from(new_frequency)) / RADS_PER_CYCLE;
 
         new_sample += 2.0
             * PI
@@ -48,7 +49,6 @@ impl GenerateWave for PhaseDistortionEven {
                 (normalized_x_coordinate - 0.75).rem_euclid(1.0),
                 normalized_x_increment,
             );
-
 
         self.phase += self.phase_coefficient * f64::from(new_frequency);
 
