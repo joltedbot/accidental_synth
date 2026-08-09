@@ -1,5 +1,5 @@
-use super::WaveShape;
 use super::constants::{DEFAULT_PHASE, MAX_PHASE, MIN_PHASE, RADS_PER_CYCLE};
+use super::{WaveShape, poly_blamp};
 use crate::modules::oscillator::generate_wave_trait::GenerateWave;
 use accsyn_core::casting::f64_to_f32_clamped;
 use std::f64::consts::PI;
@@ -28,9 +28,25 @@ impl PhaseDistortionOdd {
 impl GenerateWave for PhaseDistortionOdd {
     fn next_sample(&mut self, tone_frequency: f32, modulation: Option<f32>) -> f32 {
         let triangle_sample = 2.0 / PI * self.phase.cos().asin();
-        let new_sample = (triangle_sample * self.phase).sin();
-
+        let mut new_sample = (triangle_sample * self.phase).sin();
         let new_frequency = tone_frequency * modulation.unwrap_or(1.0);
+
+        let normalized_x_coordinate = (self.phase / RADS_PER_CYCLE).rem_euclid(1.0);
+        let normalized_x_increment =
+            (self.phase_coefficient * f64::from(new_frequency)) / RADS_PER_CYCLE;
+
+        new_sample -= 4.0
+            * PI
+            * normalized_x_increment
+            * poly_blamp(normalized_x_coordinate, normalized_x_increment);
+        new_sample -= 4.0
+            * PI
+            * normalized_x_increment
+            * poly_blamp(
+                (normalized_x_coordinate - 0.5).rem_euclid(1.0),
+                normalized_x_increment,
+            );
+
         self.phase += self.phase_coefficient * f64::from(new_frequency);
 
         if self.phase >= RADS_PER_CYCLE {

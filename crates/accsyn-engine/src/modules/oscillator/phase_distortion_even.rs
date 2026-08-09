@@ -1,4 +1,4 @@
-use super::constants::{DEFAULT_PHASE, DEFAULT_X_INCREMENT, MAX_PHASE, MIN_PHASE, RADS_PER_CYCLE};
+use super::constants::{DEFAULT_PHASE, MAX_PHASE, MIN_PHASE, RADS_PER_CYCLE};
 use super::{WaveShape, poly_blamp};
 use crate::modules::oscillator::generate_wave_trait::GenerateWave;
 use accsyn_core::casting::f64_to_f32_clamped;
@@ -29,9 +29,10 @@ impl GenerateWave for PhaseDistortionEven {
     fn next_sample(&mut self, tone_frequency: f32, modulation: Option<f32>) -> f32 {
         let triangle_sample = 2.0 / PI * self.phase.sin().asin();
         let mut new_sample = (triangle_sample * self.phase).cos();
+        let new_frequency = tone_frequency * modulation.unwrap_or(1.0);
 
         let normalized_x_coordinate = (self.phase / RADS_PER_CYCLE).rem_euclid(1.0);
-        let normalized_x_increment = self.phase_coefficient / RADS_PER_CYCLE;
+        let normalized_x_increment = (self.phase_coefficient * f64::from(new_frequency)) / RADS_PER_CYCLE;
 
         new_sample += 2.0
             * PI
@@ -48,7 +49,7 @@ impl GenerateWave for PhaseDistortionEven {
                 normalized_x_increment,
             );
 
-        let new_frequency = tone_frequency * modulation.unwrap_or(1.0);
+
         self.phase += self.phase_coefficient * f64::from(new_frequency);
 
         if self.phase >= RADS_PER_CYCLE {
