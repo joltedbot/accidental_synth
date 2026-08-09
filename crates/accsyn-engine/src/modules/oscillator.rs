@@ -1,6 +1,7 @@
 /// Amplitude modulation oscillator.
 pub mod am;
-mod broken;
+/// Broken oscillator.
+pub mod broken;
 /// Shared oscillator constants for tuning, phase, and shape parameters.
 pub mod constants;
 /// Frequency modulation oscillator.
@@ -8,6 +9,10 @@ pub mod fm;
 mod generate_wave_trait;
 /// White noise generator.
 pub mod noise;
+/// Phase Distortion (even harmonics) oscillator.
+pub mod phase_distortion_even;
+/// Phase Distortion (odd harmonics) oscillator.
+pub mod phase_distortion_odd;
 /// Phase modulation oscillator
 pub mod pm;
 /// Pulse wave oscillator with variable pulse width.
@@ -33,6 +38,8 @@ use self::constants::{
 };
 use self::fm::FM;
 use self::noise::Noise;
+use self::phase_distortion_even::PhaseDistortionEven;
+use self::phase_distortion_odd::PhaseDistortionOdd;
 use self::pm::PM;
 use self::pulse::Pulse;
 use self::ramp::Ramp;
@@ -92,6 +99,10 @@ pub enum WaveShape {
     PM,
     /// Honestly, I have no idea what this is
     Broken,
+    /// Phase Distortion with Even Harmonics
+    PhaseDistortionEven,
+    /// /// Phase Distortion with Even Harmonics
+    PhaseDistortionOdd,
     /// White noise.
     Noise,
 }
@@ -101,6 +112,28 @@ impl WaveShape {
     #[must_use]
     pub fn from_index(index: u8) -> Self {
         Self::from_repr(index).unwrap_or_default()
+    }
+
+    /// Return the Oscillator `WaveShape` Specific Parameter Defaults for a given WaveShape
+    pub fn parameter_default_for_index(wave_shape: WaveShape) -> (f32, f32) {
+        let parameter_defaults = [
+            (0.0, 0.0), // Sine
+            (0.0, 0.0), // Triangle
+            (0.0, 0.0), // Square
+            (0.0, 0.0), // Saw
+            (0.5, 0.0), // Pulse
+            (0.0, 0.0), // Ramp
+            (0.1, 0.6), // SuperSaw
+            (0.0, 0.0), // AM
+            (0.0, 0.0), // FM
+            (0.5, 0.0), // PM
+            (0.5, 0.0), // Broken
+            (0.0, 0.0), // PD Event
+            (0.0, 0.0), // PD Odd
+            (0.0, 0.0), // Noise
+        ];
+
+        parameter_defaults[wave_shape as usize]
     }
 }
 
@@ -568,6 +601,8 @@ fn get_wave_generator_from_wave_shape(
         WaveShape::FM => Box::new(FM::new(sample_rate)),
         WaveShape::PM => Box::new(PM::new(sample_rate)),
         WaveShape::Broken => Box::new(Broken::new(sample_rate)),
+        WaveShape::PhaseDistortionEven => Box::new(PhaseDistortionEven::new(sample_rate)),
+        WaveShape::PhaseDistortionOdd => Box::new(PhaseDistortionOdd::new(sample_rate)),
         WaveShape::Noise => Box::new(Noise::new()),
     }
 }
@@ -589,6 +624,24 @@ fn poly_blep(mut normalized_phase: f64, phase_increment: f64) -> f64 {
     if normalized_phase > (1.0 - phase_increment) {
         normalized_phase = (normalized_phase - 1.0) / phase_increment;
         return (normalized_phase * normalized_phase) + (normalized_phase + normalized_phase) + 1.0;
+    }
+
+    0.0
+}
+
+fn poly_blamp(mut normalized_phase: f64, phase_increment: f64) -> f64 {
+    if phase_increment <= 0.0 {
+        return 0.0;
+    }
+
+    if normalized_phase < phase_increment {
+        normalized_phase = normalized_phase / phase_increment - 1.0;
+        return -1.0 / 3.0 * (normalized_phase * normalized_phase * normalized_phase);
+    }
+
+    if normalized_phase > (1.0 - phase_increment) {
+        normalized_phase = (normalized_phase - 1.0) / phase_increment + 1.0;
+        return 1.0 / 3.0 * (normalized_phase * normalized_phase * normalized_phase);
     }
 
     0.0

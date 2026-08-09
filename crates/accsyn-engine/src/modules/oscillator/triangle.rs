@@ -1,4 +1,4 @@
-use super::WaveShape;
+use super::{WaveShape, poly_blamp};
 use crate::modules::oscillator::constants::{
     DEFAULT_X_COORDINATE, DEFAULT_X_INCREMENT, RADS_PER_CYCLE,
 };
@@ -84,64 +84,3 @@ impl GenerateWave for Triangle {
         self.x_coordinate = DEFAULT_X_COORDINATE;
     }
 }
-
-fn poly_blamp(mut normalized_phase: f64, phase_increment: f64) -> f64 {
-    if phase_increment <= 0.0 {
-        return 0.0;
-    }
-
-    if normalized_phase < phase_increment {
-        normalized_phase = normalized_phase / phase_increment - 1.0;
-        return -1.0 / 3.0 * (normalized_phase * normalized_phase * normalized_phase);
-    }
-
-    if normalized_phase > (1.0 - phase_increment) {
-        normalized_phase = (normalized_phase - 1.0) / phase_increment + 1.0;
-        return 1.0 / 3.0 * (normalized_phase * normalized_phase * normalized_phase);
-    }
-
-    0.0
-}
-
-/*
-
-
-
-// Setup oscillator.
-double freq = 220; // Hz
-double phase = 0;
-double phase_inc = freq / sample_rate;
-
-// Generate samples.
-for (int i = 0; i < num_samples; ++i)
-{
-    // Start with naive triangle.
-    double sample = 4 * phase;
-    if (sample >= 3)
-    {
-        sample = sample - 4;
-    }
-    else if (sample > 1)
-    {
-        sample = 2 - sample;
-    }
-
-    // Correct falling discontinuity.
-    double scale = 4 * phase_inc;
-    double phase2 = phase + 0.25;
-    phase2 = phase2 - floor(phase2);
-    sample = sample + scale * poly_blamp(phase2, phase_inc);
-
-    // Correct rising discontinuity.
-    phase2 = phase2 + 0.5;
-    phase2 = phase2 - floor(phase2);
-    sample = sample - scale * poly_blamp(phase2, phase_inc);
-
-    // Increment phase for next sample.
-    phase = phase + phase_inc;
-    phase = phase - floor(phase);
-
-    // Output current sample.
-    output_buffer[i] = sample;
-}
- */

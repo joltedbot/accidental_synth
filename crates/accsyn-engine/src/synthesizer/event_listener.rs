@@ -1,6 +1,5 @@
 use crate::modules::effects::EffectIndex;
 use crate::modules::oscillator::WaveShape;
-use crate::modules::oscillator::constants::OSCILLATOR_WAVESHAPE_PARAMETER_DEFAULTS;
 use crate::synthesizer::ModuleParameters;
 use crate::synthesizer::clock::bpm_from_thirty_second_note_duration;
 use crate::synthesizer::constants::{
@@ -76,9 +75,10 @@ pub fn start_update_event_listener(
 
                             #[allow(clippy::cast_sign_loss)]
                             // WaveShape index is clamped to prevent negative values
-                            let shape_parameter1 = OSCILLATOR_WAVESHAPE_PARAMETER_DEFAULTS
-                                [clamped_wave_shape_index as usize]
-                                .0;
+                            let shape_parameter1 = WaveShape::parameter_default_for_index(
+                                WaveShape::from_index(clamped_wave_shape_index as u8),
+                            )
+                            .0;
                             module_parameters.oscillators[idx]
                                 .shape_parameter1
                                 .store(shape_parameter1);
@@ -93,9 +93,10 @@ pub fn start_update_event_listener(
 
                             #[allow(clippy::cast_sign_loss)]
                             // WaveShape index is clamped to prevent negative values
-                            let shape_parameter2 = OSCILLATOR_WAVESHAPE_PARAMETER_DEFAULTS
-                                [clamped_wave_shape_index as usize]
-                                .1;
+                            let shape_parameter2 = WaveShape::parameter_default_for_index(
+                                WaveShape::from_index(clamped_wave_shape_index as u8),
+                            )
+                            .1;
                             module_parameters.oscillators[idx]
                                 .shape_parameter2
                                 .store(shape_parameter2);
