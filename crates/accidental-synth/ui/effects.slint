@@ -797,6 +797,7 @@ export component Filter inherits EffectBox {
     changed is_enabled => {
         cutoff.enabled = self.is_enabled;
         resonance.enabled = self.is_enabled;
+        modes.enabled = self.is_enabled;
     }
 
     HorizontalSpacer { }
@@ -818,6 +819,17 @@ export component Filter inherits EffectBox {
         value: effect_values.parameters[1];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
+        }
+    }
+
+    modes := DropDownMenu {
+        label: Theme.filter-parameter3;
+        value-list: Constant.FILTER_MODES;
+        dropdown-width: Theme.effect-dropdown-width;
+        value_index: round(effect_values.parameters[2] * (Constant.FILTER_MODES.length - 1));
+        enabled: false;
+        drop_down_changed(index, name) => {
+            effect_parameter_changed(root.effect-index, 2, index / (Constant.FILTER_MODES.length - 1));
         }
     }
 }

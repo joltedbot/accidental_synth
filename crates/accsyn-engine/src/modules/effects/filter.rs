@@ -1,34 +1,59 @@
+use crate::modules::effects::constants::{
+    CHORUS_LFO_FREQUENCY_COEFFICIENT, CHORUS_LFO_FREQUENCY_SCALE_FACTOR,
+};
+use crate::synthesizer::midi_value_converters::{
+    exponential_curve_filter_cutoff_from_normal_value, normal_value_to_unsigned_integer_range,
+};
 use accsyn_core::defaults::Defaults;
 use accsyn_core::effects::{AudioEffect, EffectParameters};
+use accsyn_core::math::exponential_curve_from_normal_value_and_coefficient;
 use std::f32::consts::PI;
+use strum::EnumCount as ModeCount;
+use strum_macros::{EnumCount, EnumIter, FromRepr};
 
-// Keeps the cutoff tangent well-behaved in f32 as it approaches Nyquist, while
-// still reaching/exceeding the main ladder filter's own max cutoff (16.8kHz at
-// 48kHz sample rate, see modules/filter.rs's MAX_FILTER_PERCENT_OF_NYQUIST).
 const MAX_FREQUENCY_PERCENT_OF_SAMPLE_RATE: f32 = 0.45;
+const MINIMUM_RESONANCE: f32 = 0.005;
+const MINIMUM_FREQUENCY: f32 = 20.0;
 
 #[derive(Debug, Default, Clone, Copy)]
 struct Coefficients {
-    /// Feedback gain applied to the bandpass integrator's own stored state.
     input_gain: f32,
-    /// Gain shared by the bandpass output and the lowpass integrator's cross-feed.
     bandpass_gain: f32,
-    /// Gain applied to the bandpass integrator's input contribution to the lowpass output.
     lowpass_gain: f32,
-    /// Damping factor (1/Q) controlling resonance.
-    damping: f32,
+    resonance: f32,
 }
 
 #[derive(Debug, Default)]
 struct State {
-    /// Persisted trapezoidal-integrator memory feeding the bandpass output.
     bandpass_integrator_state: f32,
-    /// Persisted trapezoidal-integrator memory feeding the lowpass output.
     lowpass_integrator_state: f32,
 }
 
-// highpass/bandpass/notch are computed now but not yet exposed; output-mode
-// selection is a planned follow-up (see conversation context).
+#[derive(Default, Debug, Clone, EnumCount, EnumIter, FromRepr)]
+enum Modes {
+    #[default]
+    LowPass,
+    HighPass,
+    BandPass,
+    Notch,
+}
+
+impl Modes {
+    pub fn from_index(index: usize) -> Self {
+        Self::from_repr(index).unwrap_or_default()
+    }
+
+    pub fn from_normal_value(normal_value: f32) -> Self {
+        let last_mode = Self::COUNT - 1;
+
+        // The last mode is a static enum length and is well within the size of u32
+        #[allow(clippy::cast_possible_truncation)]
+        let index = normal_value_to_unsigned_integer_range(normal_value, 0, last_mode as u32);
+
+        Self::from_index(index as usize)
+    }
+}
+
 #[allow(dead_code)]
 #[derive(Debug, Default)]
 struct FilterOutputs {
@@ -40,8 +65,8 @@ struct FilterOutputs {
 
 #[derive(Debug, Default)]
 pub struct Filter {
-    max_frequency: f32,
     sample_rate: u32,
+    cutoff_exponential_coefficient: f32,
     left_state: State,
     right_state: State,
 }
@@ -55,9 +80,12 @@ impl Filter {
         let max_frequency = (sample_rate as f32 * MAX_FREQUENCY_PERCENT_OF_SAMPLE_RATE)
             .min(Defaults::MAX_FILTER_CUTOFF);
 
+        let cutoff_exponential_coefficient = (max_frequency / MINIMUM_FREQUENCY).ln();
+
         Self {
             max_frequency,
             sample_rate,
+            cutoff_exponential_coefficient,
             ..Default::default()
         }
     }
@@ -69,30 +97,33 @@ impl AudioEffect for Filter {
             return samples;
         }
 
-        let frequency = effect.parameters[0] * self.max_frequency;
-        // damping = 1/Q; parameters[1] = 1.0 reaches damping = 0.0, true
-        // self-oscillation (a clean sine at the cutoff frequency) - stable in
-        // this topology, unlike the direct-form filter this replaced.
-        let damping = (1.0 - effect.parameters[1]) * 2.0;
+        let resonance = (1.0 - effect.parameters[1]).max(MINIMUM_RESONANCE) * 2.0;
+        let output_mode = Modes::from_normal_value(effect.parameters[2]);
 
-        // Zero-delay-feedback (topology-preserving transform) state-variable filter
-        // (Zavalishin / Simper). Unlike the naive Chamberlin SVF this replaced,
-        // stability is independent of resonance for any cutoff short of literal
-        // Nyquist, so no joint cutoff/resonance clamp is needed here.
+        let frequency = exponential_curve_from_normal_value_and_coefficient(
+            effect.parameters[0],
+            self.cutoff_exponential_coefficient,
+        ) * MINIMUM_FREQUENCY;
+
         #[allow(clippy::cast_precision_loss)]
         let cutoff_tangent = (PI * frequency / self.sample_rate as f32).tan();
-        let input_gain = 1.0 / (1.0 + cutoff_tangent * (cutoff_tangent + damping));
+        let input_gain = 1.0 / (1.0 + cutoff_tangent * (cutoff_tangent + resonance));
         let coefficients = Coefficients {
             input_gain,
             bandpass_gain: cutoff_tangent * input_gain,
             lowpass_gain: cutoff_tangent * cutoff_tangent * input_gain,
-            damping,
+            resonance,
         };
 
         let left = apply_filter_to_sample(samples.0, &mut self.left_state, &coefficients);
         let right = apply_filter_to_sample(samples.1, &mut self.right_state, &coefficients);
 
-        (left.lowpass, right.lowpass)
+        match output_mode {
+            Modes::LowPass => (left.lowpass, right.lowpass),
+            Modes::HighPass => (left.highpass, right.highpass),
+            Modes::BandPass => (left.bandpass, right.bandpass),
+            Modes::Notch => (left.notch, right.notch),
+        }
     }
 }
 
@@ -102,8 +133,10 @@ fn apply_filter_to_sample(
     coefficients: &Coefficients,
 ) -> FilterOutputs {
     let bandpass_input = sample - state.lowpass_integrator_state;
+
     let bandpass = coefficients.input_gain * state.bandpass_integrator_state
         + coefficients.bandpass_gain * bandpass_input;
+
     let lowpass = state.lowpass_integrator_state
         + coefficients.bandpass_gain * state.bandpass_integrator_state
         + coefficients.lowpass_gain * bandpass_input;
@@ -111,8 +144,8 @@ fn apply_filter_to_sample(
     state.bandpass_integrator_state = 2.0 * bandpass - state.bandpass_integrator_state;
     state.lowpass_integrator_state = 2.0 * lowpass - state.lowpass_integrator_state;
 
-    let highpass = sample - coefficients.damping * bandpass - lowpass;
-    let notch = sample - coefficients.damping * bandpass;
+    let highpass = sample - coefficients.resonance * bandpass - lowpass;
+    let notch = sample - coefficients.resonance * bandpass;
 
     FilterOutputs {
         lowpass,
@@ -180,7 +213,7 @@ mod tests {
             input_gain: 1.0 / 3.0,
             bandpass_gain: 1.0 / 3.0,
             lowpass_gain: 1.0 / 3.0,
-            damping: 1.0,
+            resonance: 1.0,
         };
         let mut state = State::default();
 
