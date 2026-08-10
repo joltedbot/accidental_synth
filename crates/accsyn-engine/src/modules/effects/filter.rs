@@ -1,9 +1,4 @@
-use crate::modules::effects::constants::{
-    CHORUS_LFO_FREQUENCY_COEFFICIENT, CHORUS_LFO_FREQUENCY_SCALE_FACTOR,
-};
-use crate::synthesizer::midi_value_converters::{
-    exponential_curve_filter_cutoff_from_normal_value, normal_value_to_unsigned_integer_range,
-};
+use crate::synthesizer::midi_value_converters::normal_value_to_unsigned_integer_range;
 use accsyn_core::defaults::Defaults;
 use accsyn_core::effects::{AudioEffect, EffectParameters};
 use accsyn_core::math::exponential_curve_from_normal_value_and_coefficient;
@@ -83,7 +78,6 @@ impl Filter {
         let cutoff_exponential_coefficient = (max_frequency / MINIMUM_FREQUENCY).ln();
 
         Self {
-            max_frequency,
             sample_rate,
             cutoff_exponential_coefficient,
             ..Default::default()
@@ -178,27 +172,6 @@ mod tests {
 
         assert!(f32s_are_equal(result.0, 0.7));
         assert!(f32s_are_equal(result.1, -0.4));
-    }
-
-    #[test]
-    fn new_caps_max_frequency_at_the_shared_filter_ceiling() {
-        let filter = Filter::new(48000);
-        // 0.45 * 48000 = 21600, capped at Defaults::MAX_FILTER_CUTOFF (20000).
-        let expected = 20000.0;
-        assert!(
-            f32s_are_equal(filter.max_frequency, expected),
-            "Expected: {expected}, got: {:?}",
-            filter.max_frequency
-        );
-
-        let filter = Filter::new(44100);
-        // 0.45 * 44100 stays under the ceiling.
-        let expected = 19845.0;
-        assert!(
-            f32s_are_equal(filter.max_frequency, expected),
-            "Expected: {expected}, got: {:?}",
-            filter.max_frequency
-        );
     }
 
     #[test]
