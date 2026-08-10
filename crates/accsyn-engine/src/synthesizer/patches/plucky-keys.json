@@ -295,6 +295,16 @@
         0.35,
         0.0
       ]
+    },
+    {
+      "name": "Utility Filter",
+      "is_enabled": false,
+      "parameters": [
+        1.0,
+        0.0,
+        0.0,
+        0
+      ]
     }
   ],
   "clock": {
