@@ -116,7 +116,7 @@ pub(crate) fn exponential_curve_filter_cutoff_from_normal_value(normal_value: f3
     math::exponential_curve_from_normal_value_and_coefficient(
         normal_value,
         EXPONENTIAL_FILTER_COEFFICIENT,
-    )
+    ) * Defaults::MIN_FILTER_CUTOFF
 }
 
 /// Converts a normalized value to an LFO frequency using an exponential curve.

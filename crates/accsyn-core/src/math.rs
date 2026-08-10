@@ -11,9 +11,8 @@ const CENTER_MIDI_VALUE: u8 = 64;
 /// Byte mask for converting MIDI bytes to 7-bit bytes for safe use in the rest of the application
 pub const MIDI_DATA_BYTE_7BIT_MASK: u8 = 0x7F;
 
-/// Exponential coefficient for filter cutoff frequency mapping (ln(20000)).
-pub const EXPONENTIAL_FILTER_COEFFICIENT: f32 = 9.903_487;
-// filter range 20,000hz so ln(20000) = 9.903487
+/// Exponential coefficient for filter cutoff frequency mapping 20hz to 16,800hz .
+pub const EXPONENTIAL_FILTER_COEFFICIENT: f32 = 6.733_402;
 /// Exponential coefficient for level mapping (ln(1000)).
 pub const EXPONENTIAL_LEVEL_COEFFICIENT: f32 = 6.908;
 // Level linear range is 1000x so ln(1000) = 6.908

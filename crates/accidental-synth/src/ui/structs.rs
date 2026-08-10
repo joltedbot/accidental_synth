@@ -146,7 +146,7 @@ impl UIFilterCutoff {
         let cutoff = normal_value_from_exponential_curve_and_coefficient(
             parameters.cutoff_frequency.load(),
             EXPONENTIAL_FILTER_COEFFICIENT,
-        );
+        ) * Defaults::MIN_FILTER_CUTOFF;
         Self {
             cutoff,
             resonance: normalize_float_range(

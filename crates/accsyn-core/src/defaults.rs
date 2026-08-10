@@ -112,9 +112,9 @@ impl Defaults {
     /// Minimum oscillator pitch envelope amount.
     pub const OSCILLATOR_MIN_PITCH_ENVELOPE_AMOUNT: f32 = -1.0;
     /// Maximum filter cutoff frequency in Hz.
-    pub const MAX_FILTER_CUTOFF: f32 = 20000.0;
+    pub const MAX_FILTER_CUTOFF: f32 = 16_800.0;
     /// Minimum filter cutoff frequency in Hz.
-    pub const MIN_FILTER_CUTOFF: f32 = 0.0;
+    pub const MIN_FILTER_CUTOFF: f32 = 20.0;
     /// Minimum filter resonance (0.0–1.0).
     pub const MIN_FILTER_RESONANCE: f32 = 0.0;
     /// Maximum filter resonance (0.0–1.0).
