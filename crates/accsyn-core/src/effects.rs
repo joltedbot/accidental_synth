@@ -55,6 +55,9 @@ pub enum EffectIndex {
     /// Stereo delay effect with feedback.
     #[strum(to_string = "Delay")]
     Delay,
+    /// Multi-mode utility filter effect (lowpass/highpass/bandpass/notch).
+    #[strum(to_string = "Utility Filter")]
+    Filter,
 }
 
 impl EffectIndex {
@@ -173,6 +176,13 @@ impl EffectParameters {
                         name: effect.to_string(),
                         is_enabled: false,
                         parameters: Defaults::DELAY_PARAMETERS.to_vec(),
+                    });
+                }
+                EffectIndex::Filter => {
+                    effect_parameters.push(EffectParameters {
+                        name: effect.to_string(),
+                        is_enabled: false,
+                        parameters: Defaults::FILTER_PARAMETERS.to_vec(),
                     });
                 }
             }

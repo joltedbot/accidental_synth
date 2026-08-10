@@ -4,6 +4,7 @@ use crate::modules::effects::chorus::Chorus;
 use crate::modules::effects::clipper::Clipper;
 use crate::modules::effects::compressor::Compressor;
 use crate::modules::effects::delay::Delay;
+use crate::modules::effects::filter::Filter;
 use crate::modules::effects::flanger::Flanger;
 use crate::modules::effects::gate::Gate;
 use crate::modules::effects::phaser::Phaser;
@@ -26,6 +27,7 @@ mod clipper;
 mod compressor;
 mod constants;
 mod delay;
+mod filter;
 mod flanger;
 mod gate;
 mod phaser;
@@ -97,11 +99,12 @@ impl Effects {
         let chorus = Box::new(Chorus::new(sample_rate));
         let flanger = Box::new(Flanger::new(sample_rate));
         let phaser = Box::new(Phaser::new(sample_rate));
+        let filter = Box::new(Filter::new(sample_rate));
 
         Self {
             effects: vec![
                 saturation, compressor, wavefolder, bitcrusher, clipper, gate, rectifier, chorus,
-                flanger, phaser, autopan, tremolo, delay,
+                flanger, phaser, autopan, tremolo, delay, filter,
             ],
             parameters: EffectParameters::default_all(),
         }

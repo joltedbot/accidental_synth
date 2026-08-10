@@ -63,6 +63,8 @@ impl Defaults {
     pub const MAXIMUM_PITCH_BEND_RANGE: u32 = 12;
 
     // Effects Constants
+    /// Default filter effect parameters: [cutoff, resonance, unused, unused].
+    pub const FILTER_PARAMETERS: [f32; 4] = [1.0, 0.0, 0.0, 0.0];
     /// Default delay effect parameters: [amount, time, feedback, unused].
     pub const DELAY_PARAMETERS: [f32; 4] = [0.5, 0.5, 0.5, 0.0];
     /// Default chorus effect parameters: [depth, rate, feedback, blend].
