@@ -93,13 +93,13 @@ Array of 4 oscillator objects, in order: Sub, Osc 1, Osc 2, Osc 3.
 
 Single filter object controlling the resonant lowpass filter.
 
-| Field | Type | Range | Description                                               |
-|-------|------|-------|-----------------------------------------------------------|
-| `cutoff_frequency` | number | 0.0-20000.0 | Filter cutoff in Hz (clamped to 35% of Nyquist at runtime) |
-| `filter_poles` | integer | 1-4 | Number of filter poles (1 = 6 dB/oct, 2 = 12, 3 = 18, 4 = 24) |
-| `resonance` | number | 0.0-0.90 | Filter resonance (peak at cutoff)                         |
-| `key_tracking_amount` | number | 0.0-1.0 | Bipolar key tracking (see [Key Tracking](#key-tracking))   |
-| `current_note_number` | integer | | [Performance state](#performance-state-fields) — leave at 0 |
+| Field                 | Type    | Range     | Description                                                   |
+|-----------------------|---------|-----------|---------------------------------------------------------------|
+| `cutoff_frequency`    | number  | 20-16,800 | Filter cutoff in Hz                                           |
+| `filter_poles`        | integer | 1-4       | Number of filter poles (1 = 6 dB/oct, 2 = 12, 3 = 18, 4 = 24) |
+| `resonance`           | number  | 0.0-0.90  | Filter resonance (peak at cutoff)                             |
+| `key_tracking_amount` | number  | 0.0-1.0   | Bipolar key tracking (see [Key Tracking](#key-tracking))      |
+| `current_note_number` | integer |           | [Performance state](#performance-state-fields) — leave at 0   |
 
 ### Example Filter
 
@@ -271,9 +271,11 @@ Effects are processed in this order:
 | 6     | Wave Rectifier    | full wave mode toggle (0 = half wave) | blend                  | unused                                               | unused       |
 | 7     | Chorus            | Depth                                 | Rate                   | Feedback                                             | Blend        |
 | 8     | Flanger           | Depth                                 | Rate                   | Feedback                                             | Blend        |
-| 9     | Auto-Pan          | rate                                  | width                  | wave shape                                           | unused       |
-| 10    | Tremolo           | rate                                  | depth                  | wave shape                                           | unused       |
-| 11    | Delay             | amount                                | time                   | feedback                                             | unused       |
+| 9     | Phaser            | Rate                                  | Blend                  | unused                                               | unused       |
+| 10    | Auto-Pan          | rate                                  | width                  | wave shape                                           | unused       |                   |                                       |                        |                                                      |           |
+| 11    | Tremolo           | rate                                  | depth                  | wave shape                                           | unused       |                   |                                       |                        |                                                      |           |
+| 12    | Delay             | amount                                | time                   | feedback                                             | unused       |                   |                                       |                        |                                                      |         |
+| 13    | Utility Filter    | Cutoff Frequency                      | Resonance Level        | Mode                                                 | unused       | 
 
 All parameters use the range 0.0 to 1.0, including "unused" fields which should be set to 0.
 Toggle parameters are 0.0 for Off and > 0.0 values for on but 1.0 is the preferred On value.
@@ -312,6 +314,17 @@ While each type actually corresponds to a range of values these are the simplest
 | Noise      | 1     |
 
 
+#### Utility Filter Modes
+
+| Mode      | Value |
+|-----------|-------|
+| Low Pass  | 0     |
+| HighPass  | 0.3   |
+| Band Pass | 0.6   |
+| Notch     | 1     |
+
+
+
 ### Example Effect
 
 ```json
@@ -326,20 +339,25 @@ While each type actually corresponds to a range of values these are the simplest
 
 Both oscillators and LFOs use the same waveform index table:
 
-| Index | Name     | Description                                                     |
-|-------|----------|-----------------------------------------------------------------|
-| 0     | Sine     | Pure sinusoidal                                                 |
-| 1     | Triangle | Triangular wave                                                 |
-| 2     | Square   | 50% duty cycle square                                           |
-| 3     | Saw      | Rising sawtooth                                                 |
-| 4     | Pulse    | Pulse with duty cycle control (use shape_parameter1/wave_shape) |
-| 5     | Ramp     | Falling sawtooth ramp                                           |
-| 6     | Supersaw | Detuned sawtooth stack                                          |
-| 7     | AM       | Amplitude modulation (shape_parameter1 controls depth)          |
-| 8     | FM       | Frequency modulation (shape_parameter1/2 control depth)         |
-| 9     | PM       | Phase modulation (shape_parameter1/2 control depth)              |
-| 10    | Broken   | Deliberately glitchy/unstable oscillator (shape_parameter1 controls jank amount) |
-| 11    | Noise    | White noise                                                     |
+| Index | Name                  | Description                                                                      |
+|-------|-----------------------|----------------------------------------------------------------------------------|
+| 0     | Sine                  | Pure sinusoidal                                                                  |
+| 1     | Triangle              | Triangular wave                                                                  |
+| 2     | Square                | 50% duty cycle square                                                            |
+| 3     | Saw                   | Rising sawtooth                                                                  |
+| 4     | Pulse                 | Pulse with duty cycle control (use shape_parameter1/wave_shape)                  |
+| 5     | Ramp                  | Falling sawtooth ramp                                                            |
+| 6     | Supersaw              | Detuned sawtooth stack                                                           |
+| 7     | AM                    | Amplitude modulation (shape_parameter1 controls depth)                           |
+| 8     | FM                    | Frequency modulation (shape_parameter1/2 control depth)                          |
+| 9     | PM                    | Phase modulation (shape_parameter1/2 control depth)                              |
+| 10    | Broken                | Deliberately glitchy/unstable oscillator (shape_parameter1 controls jank amount) |
+| 11    | Phase Distortion Even | Phase distortion synthesis with Even harmonics*                                  |
+| 12    | Phase Distortion Odd  | Phase distortion synthesis with Odd harmonics*                                   |
+| 13    | Noise                 | White noise                                                                      |
+
+*No not that kind of Phase Distortion. This is my own take on phase distortion and isn't intended to emulate a CZ or anything else. It is smooth 
+but full of harmonics.
 
 ## Notes for Manual Patch Editing
 
