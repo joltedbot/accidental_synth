@@ -37,20 +37,25 @@ The Oscillator boost is integral to the Oscillator and is totally separate from 
 
 #### Wave Shape
 
-| Index | Name     | Shape Parameter 1 | Shape Parameter 2 | Notes                       |
-|-------|----------|-------------------|-------------------|-----------------------------|
-| 0     | Sine     | N/A               | N/A               |                             |
-| 1     | Triangle | N/A               | N/A               |                             |
-| 2     | Square   | N/A               | N/A               |                             |
-| 3     | Saw      | N/A               | N/A               | Rising sawtooth wave        |
-| 4     | Pulse    | Pulse Width       | N/A               | Width adjustable pulse      |
-| 5     | Ramp     | N/A               | N/A               | Falling sawtooth wave       |
-| 6     | Supersaw | Detune            | N/A               | 7 detunes Sawtooth waves    |
-| 7     | AM/RM    | Modulation Amount | Ring Mod Amount   | Morph between AM & Ring Mod |
-| 8     | FM       | Modulation Amount | Ratio             | Bare Bones 2 Op FM          |
-| 9     | PM       | Modulation Amount | N/A               | Phase Modulation            |
-| 10    | Broken   | How Broken?       | N/A               | Sort of self explanitory    |
-| 11    | Noise    | N/A               | N/A               | N/A                         |
+| Index | Name                  | Shape Parameter 1 | Shape Parameter 2 | Notes                                           |
+|-------|-----------------------|-------------------|-------------------|-------------------------------------------------|
+| 0     | Sine                  | N/A               | N/A               |                                                 |
+| 1     | Triangle              | N/A               | N/A               |                                                 |
+| 2     | Square                | N/A               | N/A               |                                                 |
+| 3     | Saw                   | N/A               | N/A               | Rising sawtooth wave                            |
+| 4     | Pulse                 | Pulse Width       | N/A               | Width adjustable pulse                          |
+| 5     | Ramp                  | N/A               | N/A               | Falling sawtooth wave                           |
+| 6     | Supersaw              | Detune            | N/A               | 7 detunes Sawtooth waves                        |
+| 7     | AM/RM                 | Modulation Amount | Ring Mod Amount   | Morph between AM & Ring Mod                     |
+| 8     | FM                    | Modulation Amount | Ratio             | Bare Bones 2 Op FM                              |
+| 9     | PM                    | Modulation Amount | N/A               | Phase Modulation                                |
+| 10    | Broken                | How Broken?       | N/A               | Sort of self explanitory                        |
+| 11    | Phase Distortion Even | N/A               | N/A               | Phase Distoriton synthesis with even harmonics* |
+| 12    | Phase Distortion Off  | N/A               | N/A               | Phase Distoriton synthesis with odd harmonics*  | 
+| 13    | Noise                 | N/A               | N/A               | N/A                                             |
+
+*No not that kind of Phase Distortion. This is my own take on phase distortion and isn't intended to emulate a CZ or anything else. It is smooth
+yes full of harmonics.
 
 ---
 
@@ -369,3 +374,19 @@ A simple stereo delay
 | **Amount**   | Wet delay level                                |
 | **Time**     | Delay time                                     |
 | **Feedback** | Amount of delay output fed back into the input |
+
+### 14 - Utility Filter
+
+A multi-mode ZDF/TPT state-variable filter (Zavalishin/Simper). It is intended as a utility rather than character filter. It sits after all other 
+sound 
+modifying elements, other than the final output soft clipper, to give you final control over the frequency of your sound design.
+
+### 13 — Delay
+
+A simple stereo delay
+
+| Control              | Description                                                               |
+|----------------------|---------------------------------------------------------------------------|
+| **Cutoff Frequency** | 20hz to somewhere between 16.8kHz and 20kHz depending on your sample rate |
+| **Resonance**        | Amount of resonance to add at the cut off frequency                       |
+| **Mode**             | Choose your filter mode: Low Pass, High Pass, Band Pass, or Notch         |

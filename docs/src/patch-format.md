@@ -356,8 +356,8 @@ Both oscillators and LFOs use the same waveform index table:
 | 12    | Phase Distortion Odd  | Phase distortion synthesis with Odd harmonics*                                   |
 | 13    | Noise                 | White noise                                                                      |
 
-*No not that kind of Phase Distortion. This is my own take on phase distortion and isn't intended to emulate a CZ or anything else. It is smooth 
-but full of harmonics.
+*No not that kind of Phase Distortion. This is my own take on phase distortion and isn't intended to emulate a CZ or anything else. It is smooth
+yes full of harmonics.
 
 ## Notes for Manual Patch Editing
 

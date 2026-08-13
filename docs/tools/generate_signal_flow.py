@@ -321,7 +321,7 @@ OSC_FOOTER = "BOOST + AFTERTOUCH"
 EFFECT_ROWS = [
     ["Saturation", "Colour Compressor", "Wave Folder", "Bit Crusher", "Clipper"],
     ["Gate Clipping", "Wave Rectifier", "Chorus", "Flanger", "Phaser", "Auto-Pan"],
-    ["Tremolo", "Delay"],
+    ["Tremolo", "Delay", "Utility Filter"],
 ]
 
 # Vertical positions are expressed relative to the band each modulator feeds,
