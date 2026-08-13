@@ -1,12 +1,11 @@
 use super::constants::{
-    DEFAULT_PULSE_WIDTH_ADJUSTMENT, DEFAULT_X_COORDINATE, DEFAULT_X_INCREMENT,
-    OSCILLATOR_MOD_TO_PWM_ADJUSTMENT_FACTOR, RADS_PER_CYCLE,
+    DEFAULT_PULSE_WIDTH_ADJUSTMENT, DEFAULT_X_COORDINATE, DEFAULT_X_INCREMENT, MINIMUM_PULSE_WIDTH,
+    NORMALIZED_X_COORD_ZERO_POINT, OSCILLATOR_MOD_TO_PWM_ADJUSTMENT_FACTOR, PULSE_WIDTH_RANGE,
+    RADS_PER_CYCLE,
 };
 use super::{WaveShape, poly_blep};
 use crate::modules::oscillator::generate_wave_trait::GenerateWave;
 use accsyn_core::casting::f64_to_f32_clamped;
-
-const NORMALIZED_X_COORD_ZERO_POINT: f64 = 0.5;
 
 /// Pulse wave oscillator with variable duty cycle (pulse width).
 pub struct Pulse {
@@ -41,7 +40,7 @@ impl GenerateWave for Pulse {
 
         let duty_cycle = match modulation {
             Some(modulation) => f64::from(modulation) - OSCILLATOR_MOD_TO_PWM_ADJUSTMENT_FACTOR,
-            None => self.width,
+            None => duty_cycle_from_width(self.width),
         };
 
         if let Some(phase) = self.phase {
@@ -92,5 +91,119 @@ impl GenerateWave for Pulse {
 
     fn reset(&mut self) {
         self.x_coordinate = DEFAULT_X_COORDINATE;
+    }
+}
+
+fn duty_cycle_from_width(width: f64) -> f64 {
+    MINIMUM_PULSE_WIDTH + (width * PULSE_WIDTH_RANGE)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use accsyn_core::math::f32s_are_equal;
+
+    const SAMPLE_RATE: u32 = 44_100;
+
+    fn samples_for_one_period(pulse: &mut Pulse, frequency: f32) -> Vec<f32> {
+        let period_samples = (f64::from(SAMPLE_RATE) / f64::from(frequency)).ceil() as usize;
+        (0..period_samples)
+            .map(|_| pulse.next_sample(frequency, None))
+            .collect()
+    }
+
+    #[test]
+    fn duty_cycle_from_width_maps_zero_to_minimum_pulse_width() {
+        let actual = f64_to_f32_clamped(duty_cycle_from_width(0.0));
+        let expected = f64_to_f32_clamped(MINIMUM_PULSE_WIDTH);
+        assert!(
+            f32s_are_equal(actual, expected),
+            "Expected: {expected}, got: {actual:?}"
+        );
+    }
+
+    #[test]
+    fn duty_cycle_from_width_maps_half_to_zero() {
+        let actual = f64_to_f32_clamped(duty_cycle_from_width(0.5));
+        let expected = 0.0_f32;
+        assert!(
+            f32s_are_equal(actual, expected),
+            "Expected: {expected}, got: {actual:?}"
+        );
+    }
+
+    #[test]
+    fn duty_cycle_from_width_maps_one_to_maximum_positive_swing() {
+        let actual = f64_to_f32_clamped(duty_cycle_from_width(1.0));
+        let expected = f64_to_f32_clamped(MINIMUM_PULSE_WIDTH + PULSE_WIDTH_RANGE);
+        assert!(
+            f32s_are_equal(actual, expected),
+            "Expected: {expected}, got: {actual:?}"
+        );
+    }
+
+    #[test]
+    fn zero_percent_duty_cycle_width_produces_constant_low_output_with_no_blep_residue() {
+        let mut pulse = Pulse::new(SAMPLE_RATE);
+        pulse.set_shape_parameter1(0.0);
+
+        for sample in samples_for_one_period(&mut pulse, 440.0) {
+            assert!(
+                f32s_are_equal(sample, -1.0),
+                "Expected: -1, got: {sample:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn hundred_percent_duty_cycle_width_produces_constant_high_output_with_no_blep_residue() {
+        let mut pulse = Pulse::new(SAMPLE_RATE);
+        pulse.set_shape_parameter1(1.0);
+
+        for sample in samples_for_one_period(&mut pulse, 440.0) {
+            assert!(f32s_are_equal(sample, 1.0), "Expected: 1, got: {sample:?}");
+        }
+    }
+
+    #[test]
+    fn default_width_produces_square_wave_with_active_blep_smoothing_at_edges() {
+        let mut pulse = Pulse::new(SAMPLE_RATE);
+        pulse.set_shape_parameter1(0.5);
+
+        let samples = samples_for_one_period(&mut pulse, 440.0);
+
+        let saw_smoothed_sample = samples.iter().any(|&sample| sample.abs() < 0.99);
+        assert!(
+            saw_smoothed_sample,
+            "Expected at least one blep-smoothed sample, got: {samples:?}"
+        );
+
+        let saw_high = samples.iter().any(|&sample| f32s_are_equal(sample, 1.0));
+        let saw_low = samples.iter().any(|&sample| f32s_are_equal(sample, -1.0));
+        assert!(
+            saw_high && saw_low,
+            "Expected both plateau levels, got: {samples:?}"
+        );
+    }
+
+    #[test]
+    fn narrow_widths_at_high_frequency_stay_finite_and_bounded() {
+        let near_nyquist_frequency = f64::from(SAMPLE_RATE) / 2.5;
+        for width in [0.0, 0.01, 0.02, 0.05, 0.95, 0.98, 0.99, 1.0] {
+            let mut pulse = Pulse::new(SAMPLE_RATE);
+            pulse.set_shape_parameter1(width);
+
+            for _ in 0..(SAMPLE_RATE as usize / 10) {
+                let sample = pulse.next_sample(near_nyquist_frequency as f32, None);
+                assert!(
+                    sample.is_finite(),
+                    "width={width} produced non-finite sample: {sample:?}"
+                );
+                assert!(
+                    sample.abs() <= 1.01,
+                    "width={width} produced out-of-range sample: {sample:?}"
+                );
+            }
+        }
     }
 }

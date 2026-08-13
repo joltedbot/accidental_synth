@@ -32,7 +32,13 @@ pub const DEFAULT_RING_MOD_AMOUNT: f32 = 0.0;
 /// Default pulse width for the pulse wave oscillator.
 pub const DEFAULT_PULSE_WIDTH_ADJUSTMENT: f64 = 0.5;
 /// Scaling factor for converting oscillator modulation to pulse width modulation.
-pub const OSCILLATOR_MOD_TO_PWM_ADJUSTMENT_FACTOR: f64 = 0.5;
+pub const OSCILLATOR_MOD_TO_PWM_ADJUSTMENT_FACTOR: f64 = 1.0;
+/// Point where the normalized X coordinate switches between positive and negative wave cycle
+pub const NORMALIZED_X_COORD_ZERO_POINT: f64 = 0.5;
+/// The minimum swing of the pulse width or duty cycle - Width is a bipolar Normalized value
+pub const MINIMUM_PULSE_WIDTH: f64 = -1.0;
+/// The full swing of the pulse width from 0% duty cycle to 100% duty cycle
+pub const PULSE_WIDTH_RANGE: f64 = 2.0;
 
 // Oscillator Tuning Constants
 /// Maximum MIDI note number (127).
