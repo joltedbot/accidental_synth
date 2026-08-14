@@ -221,7 +221,7 @@ export component Wavefolder inherits EffectBox {
         toggle_switch_updated(enabled) => {
             negative-amount.enabled = parent.is_enabled && enabled ? true : false;
             if (enabled) {
-                effect_parameter_changed(parent.effect-index, 1, negative-amount.value);
+                effect_parameter_changed(parent.effect-index, 1,  Constant.EFFECT_ENABLED_VALUE);
             } else {
                 effect_parameter_changed(parent.effect-index, 1, Constant.EFFECT_DISABLED_VALUE);
             }
@@ -346,9 +346,9 @@ export component Clipper inherits EffectBox {
         checked: effect_values.parameters[3] > 0.0;
         toggle_switch_updated(enabled) => {
             if (enabled) {
-                effect_parameter_changed(parent.effect-index, 3, 1.0);
+                effect_parameter_changed(parent.effect-index, 3, Constant.EFFECT_ENABLED_VALUE);
             } else {
-                effect_parameter_changed(parent.effect-index, 3, 0.0);
+                effect_parameter_changed(parent.effect-index, 3, Constant.EFFECT_DISABLED_VALUE);
             }
         }
     }
@@ -411,9 +411,9 @@ export component Gate inherits EffectBox {
         checked: effect_values.parameters[3] > 0.0;
         toggle_switch_updated(enabled) => {
             if (enabled) {
-                effect_parameter_changed(parent.effect-index, 3, 1.0);
+                effect_parameter_changed(parent.effect-index, 3, Constant.EFFECT_ENABLED_VALUE);
             } else {
-                effect_parameter_changed(parent.effect-index, 3, 0.0);
+                effect_parameter_changed(parent.effect-index, 3, Constant.EFFECT_DISABLED_VALUE);
             }
         }
     }

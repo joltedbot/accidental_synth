@@ -17,7 +17,7 @@ impl AudioEffect for WaveFolder {
         }
 
         let positive_amount = MAX_THRESHOLD - effect.parameters[0];
-        let negative_amount = if effect.parameters[1].is_sign_positive() {
+        let negative_amount = if effect.parameters[1] > 0.0 {
             MAX_THRESHOLD - effect.parameters[2]
         } else {
             positive_amount
