@@ -4,8 +4,8 @@ use crate::ui::constants::{DEFAULT_FINE_TUNE_NORMAL_VALUE, MIDI_CHANNEL_LIST};
 use accsyn_core::defaults::Defaults;
 use accsyn_core::math::{
     EXPONENTIAL_ENVELOPE_CURVE_ATTACK_VALUES, EXPONENTIAL_ENVELOPE_CURVE_DECAY_VALUES,
-    EXPONENTIAL_ENVELOPE_CURVE_RELEASE_VALUES, EXPONENTIAL_FILTER_COEFFICIENT,
-    EXPONENTIAL_PORTAMENTO_COEFFICIENT, normal_value_from_exponential_curve_and_coefficient,
+    EXPONENTIAL_ENVELOPE_CURVE_RELEASE_VALUES, EXPONENTIAL_PORTAMENTO_COEFFICIENT,
+    normal_value_from_exponential_curve_and_coefficient,
     normal_value_from_exponential_curve_envelope_time, normal_value_from_exponential_level_curve,
     normalize_float_range, normalize_signed_integer_range, normalize_unsigned_integer_range,
 };
@@ -143,10 +143,7 @@ pub struct UIFilterCutoff {
 
 impl UIFilterCutoff {
     pub fn from_synth_parameters(parameters: &FilterParameters) -> Self {
-        let cutoff = normal_value_from_exponential_curve_and_coefficient(
-            parameters.cutoff_frequency.load(),
-            EXPONENTIAL_FILTER_COEFFICIENT,
-        ) * Defaults::MIN_FILTER_CUTOFF;
+        let cutoff = parameters.cutoff_frequency.load();
         Self {
             cutoff,
             resonance: normalize_float_range(

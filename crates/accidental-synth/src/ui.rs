@@ -25,7 +25,10 @@ use accsyn_core::synth_events::{
 use accsyn_core::ui_events::UIUpdates;
 use accsyn_engine::modules::effects::AudioEffectParameters;
 use accsyn_engine::modules::oscillator::OscillatorParameters;
-use accsyn_engine::synthesizer::midi_value_converters::exponential_curve_lfo_frequency_from_normal_value;
+use accsyn_engine::synthesizer::midi_value_converters::{
+    exponential_curve_lfo_frequency_from_normal_value,
+    normal_value_from_filter_cutoff_exponential_curve,
+};
 use accsyn_engine::synthesizer::patches::{PatchList, Patches};
 use accsyn_engine::synthesizer::{ModuleParameters, QuadMixerInput};
 use accsyn_midi::MidiDeviceUpdateEvents;
@@ -402,7 +405,7 @@ fn slint_filter_cutoff_from_ui_filter_cutoff(
     filter_cutoff_values: &UIFilterCutoff,
 ) -> FilterCutoff {
     FilterCutoff {
-        cutoff: filter_cutoff_values.cutoff,
+        cutoff: normal_value_from_filter_cutoff_exponential_curve(filter_cutoff_values.cutoff),
         resonance: filter_cutoff_values.resonance,
     }
 }

@@ -8,9 +8,9 @@ use crate::synthesizer::constants::{
     NORMAL_TO_BOOL_SWITCH_ON_VALUE, PITCH_BEND_AMOUNT_MAX_VALUE, PITCH_BEND_AMOUNT_ZERO_POINT,
 };
 use accsyn_core::defaults::Defaults;
-use accsyn_core::math;
 use accsyn_core::math::{
-    EXPONENTIAL_FILTER_COEFFICIENT, EXPONENTIAL_LFO_COEFFICIENT, f32s_are_equal,
+    EXPONENTIAL_FILTER_COEFFICIENT, EXPONENTIAL_LFO_COEFFICIENT,
+    exponential_curve_from_normal_value_and_coefficient, f32s_are_equal,
     normal_value_from_exponential_curve_and_coefficient, normalize_float_range,
 };
 
@@ -111,12 +111,21 @@ pub fn normal_value_to_wave_shape_index(normal_value: f32) -> u8 {
 
 pub(crate) fn exponential_curve_filter_cutoff_from_normal_value(normal_value: f32) -> f32 {
     if normal_value == 0.0 {
-        return 0.0;
+        return Defaults::MIN_FILTER_CUTOFF;
     }
-    math::exponential_curve_from_normal_value_and_coefficient(
+    exponential_curve_from_normal_value_and_coefficient(
         normal_value,
         EXPONENTIAL_FILTER_COEFFICIENT,
     ) * Defaults::MIN_FILTER_CUTOFF
+}
+
+/// Converts a normalized value to a filter frequency using the filter frequency exponential coefficient.
+#[must_use]
+pub fn normal_value_from_filter_cutoff_exponential_curve(cutoff_frequency: f32) -> f32 {
+    normal_value_from_exponential_curve_and_coefficient(
+        cutoff_frequency / Defaults::MIN_FILTER_CUTOFF,
+        EXPONENTIAL_FILTER_COEFFICIENT,
+    )
 }
 
 /// Converts a normalized value to an LFO frequency using an exponential curve.
@@ -125,13 +134,11 @@ pub fn exponential_curve_lfo_frequency_from_normal_value(normal_value: f32) -> f
     if normal_value == 0.0 {
         return 0.0;
     }
-    math::exponential_curve_from_normal_value_and_coefficient(
-        normal_value,
-        EXPONENTIAL_LFO_COEFFICIENT,
-    ) / 100.0
+    exponential_curve_from_normal_value_and_coefficient(normal_value, EXPONENTIAL_LFO_COEFFICIENT)
+        / 100.0
 }
 
-/// Converts a LFO frequency using an exponential curve to a normalized value
+/// Converts an LFO frequency using an exponential curve to a normalized value
 #[must_use]
 pub fn normal_value_from_exponential_lfo_frequency(freq: f32) -> f32 {
     if freq <= 0.0 {
@@ -548,7 +555,7 @@ mod tests {
         let normal_value = 0.0;
 
         let actual = exponential_curve_filter_cutoff_from_normal_value(normal_value);
-        let expected = 0.0;
+        let expected = Defaults::MIN_FILTER_CUTOFF;
 
         assert!(f32s_are_equal(actual, expected));
     }
