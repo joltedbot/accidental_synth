@@ -7,8 +7,6 @@ pub const CENTS_PER_SEMITONE: u16 = 100;
 pub const MIN_PITCH_BEND_RANGE: u8 = 2;
 pub const MAX_PITCH_BEND_RANGE: u8 = 12;
 pub const MAX_MIDI_KEY_VELOCITY: f32 = 1.0;
-pub const MIN_VELOCITY_CURVE_EXPONENT: f32 = 0.25;
-pub const MAX_VELOCITY_CURVE_EXPONENT: f32 = 4.0;
 pub const MIDI_CLOCK_OFF_BPM_VALUE: u16 = 0;
 
 // Envelope Constants

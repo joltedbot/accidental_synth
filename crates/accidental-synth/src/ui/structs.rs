@@ -22,7 +22,9 @@ use accsyn_engine::modules::oscillator::constants::{
     DEFAULT_HARD_SYNC_ENABLED, DEFAULT_KEY_SYNC_ENABLED, DEFAULT_POLARITY_FLIPPED,
     DEFAULT_SUSTAIN_PEDAL_FLIPPED, MAX_CLIP_BOOST, MIN_CLIP_BOOST,
 };
-use accsyn_engine::synthesizer::midi_value_converters::normal_value_from_exponential_lfo_frequency;
+use accsyn_engine::synthesizer::midi_value_converters::{
+    normal_value_from_exponential_lfo_frequency, normal_value_from_velocity_curve,
+};
 use accsyn_engine::synthesizer::{KeyboardParameters, MixerParameters};
 use std::sync::atomic::Ordering::Relaxed;
 
@@ -313,8 +315,8 @@ impl UIMixer {
             level: normal_value_from_exponential_level_curve(parameters.level.load()),
             balance: normalize_float_range(
                 parameters.balance.load(),
-                Defaults::MINIMUM_BALANCE_RANGE,
-                Defaults::MAXIMUM_BALANCE_RANGE,
+                Defaults::MIN_BALANCE_RANGE,
+                Defaults::MAX_BALANCE_RANGE,
             ),
             is_muted: parameters.is_muted.load(Relaxed),
         }
@@ -350,7 +352,9 @@ impl UIGlobalOptions {
             ),
             portamento_is_enabled: oscillator_parameters.portamento_enabled.load(Relaxed),
             pitch_bend_range: i32::from(keyboard_parameters.pitch_bend_range.load(Relaxed)),
-            velocity_curve_slope: keyboard_parameters.velocity_curve.load(),
+            velocity_curve_slope: normal_value_from_velocity_curve(
+                keyboard_parameters.velocity_curve.load(),
+            ),
             hard_sync_is_enabled: oscillator_parameters.hard_sync_enabled.load(Relaxed),
             key_sync_is_enabled: oscillator_parameters.key_sync_enabled.load(Relaxed),
             polarity_is_flipped: keyboard_parameters.polarity_flipped.load(Relaxed),

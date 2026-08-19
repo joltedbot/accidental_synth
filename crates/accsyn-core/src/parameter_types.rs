@@ -561,10 +561,7 @@ impl Balance {
     #[inline]
     fn sanitize(value: f32) -> f32 {
         if value.is_finite() {
-            value.clamp(
-                Defaults::MINIMUM_BALANCE_RANGE,
-                Defaults::MAXIMUM_BALANCE_RANGE,
-            )
+            value.clamp(Defaults::MIN_BALANCE_RANGE, Defaults::MAX_BALANCE_RANGE)
         } else {
             Defaults::BALANCE_CENTER_VALUE
         }
@@ -659,6 +656,69 @@ impl<'de> Deserialize<'de> for PortamentoBuffers {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let buffers = u16::deserialize(deserializer)?;
         Ok(Self::new(buffers))
+    }
+}
+
+/// Thread-safe velocity curve parameter representing the exponent of the exponential curve
+#[derive(Debug)]
+pub struct VelocityCurve {
+    value: AtomicU32,
+}
+
+impl VelocityCurve {
+    /// Creates a new velocity curve exponent value
+    #[inline]
+    #[must_use]
+    pub fn new(exponent: f32) -> Self {
+        Self {
+            value: AtomicU32::new(VelocityCurve::sanitize(exponent).to_bits()),
+        }
+    }
+
+    #[inline]
+    fn sanitize(value: f32) -> f32 {
+        if value.is_finite() {
+            value.clamp(
+                Defaults::MIN_VELOCITY_CURVE_EXPONENT,
+                Defaults::MAX_VELOCITY_CURVE_EXPONENT,
+            )
+        } else {
+            0.0
+        }
+    }
+
+    /// Loads the current frequency in Hz.
+    #[inline]
+    pub fn load(&self) -> f32 {
+        f32::from_bits(self.value.load(Ordering::Relaxed))
+    }
+
+    /// Stores a new frequency in Hz.
+    #[inline]
+    pub fn store(&self, exponent: f32) {
+        self.value
+            .store(Self::sanitize(exponent).to_bits(), Ordering::Relaxed);
+    }
+}
+
+impl Default for VelocityCurve {
+    fn default() -> Self {
+        Self {
+            value: AtomicU32::new(Defaults::LINEAR_VELOCITY_CURVE_EXPONENT.to_bits()),
+        }
+    }
+}
+
+impl Serialize for VelocityCurve {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_f32(self.load())
+    }
+}
+
+impl<'de> Deserialize<'de> for VelocityCurve {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = f32::deserialize(deserializer)?;
+        Ok(Self::new(value))
     }
 }
 

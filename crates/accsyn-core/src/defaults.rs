@@ -40,9 +40,9 @@ impl Defaults {
     /// Default per-oscillator stereo balance (-1.0 left to 1.0 right).
     pub const QUAD_MIXER_BALANCE: f32 = 0.0;
     /// Maximum balance range for output and sub-oscillator mixers.
-    pub const MAXIMUM_BALANCE_RANGE: f32 = 1.0;
+    pub const MAX_BALANCE_RANGE: f32 = 1.0;
     /// Minimum balance range for output and sub-oscillator mixers.
-    pub const MINIMUM_BALANCE_RANGE: f32 = -1.0;
+    pub const MIN_BALANCE_RANGE: f32 = -1.0;
     /// Center value for mixer balances
     pub const BALANCE_CENTER_VALUE: f32 = 0.0;
     /// Default per-oscillator mute state.
@@ -57,10 +57,14 @@ impl Defaults {
     pub const VELOCITY_CURVE_NORMAL_VALUE: f32 = 0.5;
     /// Default velocity curve value.
     pub const LINEAR_VELOCITY_CURVE_EXPONENT: f32 = 1.0;
+    /// Minimum velocity curve exponent value
+    pub const MIN_VELOCITY_CURVE_EXPONENT: f32 = 0.25;
+    /// Maximum velocity curve exponent value
+    pub const MAX_VELOCITY_CURVE_EXPONENT: f32 = 4.0;
     /// Minimum allowed pitch bend range in semitones.
-    pub const MINIMUM_PITCH_BEND_RANGE: u32 = 2;
+    pub const MIN_PITCH_BEND_RANGE: u32 = 2;
     /// Maximum allowed pitch bend range in semitones.
-    pub const MAXIMUM_PITCH_BEND_RANGE: u32 = 12;
+    pub const MAX_PITCH_BEND_RANGE: u32 = 12;
 
     // Effects Constants
     /// Default filter effect parameters: [cutoff, resonance, unused, unused].

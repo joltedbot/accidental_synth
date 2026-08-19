@@ -420,8 +420,8 @@ pub fn start_ui_update_listener(
                     #[allow(clippy::cast_possible_wrap)]
                     let pitch_bend = normal_value_to_unsigned_integer_range(
                         range,
-                        Defaults::MINIMUM_PITCH_BEND_RANGE,
-                        Defaults::MAXIMUM_PITCH_BEND_RANGE,
+                        Defaults::MIN_PITCH_BEND_RANGE,
+                        Defaults::MAX_PITCH_BEND_RANGE,
                     ) as i32;
                     global_options_values.pitch_bend_range = pitch_bend;
                     set_global_options_values(&ui_weak_thread, global_options_values);

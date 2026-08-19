@@ -36,7 +36,7 @@ use crate::synthesizer::sample_generator::sample_generator;
 
 use crate::synthesizer::clock::{Clock, ClockParameters};
 use crate::synthesizer::patches::Patches;
-use accsyn_core::parameter_types::{Balance, NormalizedValue};
+use accsyn_core::parameter_types::{Balance, NormalizedValue, VelocityCurve};
 use anyhow::Result;
 use crossbeam_channel::{Receiver, Sender};
 use rtrb::Producer;
@@ -84,7 +84,7 @@ pub struct KeyboardParameters {
     mod_wheel_amount: NormalizedValue,
     aftertouch_amount: NormalizedValue,
     /// Exponent applied to incoming velocity values.
-    pub velocity_curve: NormalizedValue,
+    pub velocity_curve: VelocityCurve,
     /// Whether the output signal polarity is inverted.
     pub polarity_flipped: AtomicBool,
     /// Maximum pitch bend range in semitones.
@@ -111,7 +111,7 @@ impl Default for KeyboardParameters {
         Self {
             mod_wheel_amount: NormalizedValue::default(),
             aftertouch_amount: NormalizedValue::default(),
-            velocity_curve: NormalizedValue::new(Defaults::VELOCITY_CURVE_NORMAL_VALUE),
+            velocity_curve: VelocityCurve::new(Defaults::LINEAR_VELOCITY_CURVE_EXPONENT),
             polarity_flipped: AtomicBool::new(false),
             pitch_bend_range: AtomicU8::new(Defaults::PITCH_BEND_RANGE),
         }

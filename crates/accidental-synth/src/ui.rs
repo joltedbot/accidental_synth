@@ -310,8 +310,8 @@ fn oscillator_mixer_to_ui_oscillator_mixer(quad_mixer: &[QuadMixerInput]) -> Vec
             level: normal_value_from_exponential_level_curve(strip.level.load()),
             balance: normalize_float_range(
                 strip.balance.load(),
-                Defaults::MINIMUM_BALANCE_RANGE,
-                Defaults::MAXIMUM_BALANCE_RANGE,
+                Defaults::MIN_BALANCE_RANGE,
+                Defaults::MAX_BALANCE_RANGE,
             ),
             is_muted: strip.mute.load(Relaxed),
         });

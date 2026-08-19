@@ -3,8 +3,7 @@ use crate::modules::oscillator::{
     FIRST_WAVE_SHAPE_INDEX, LAST_WAVE_SHAPE_INDEX, OscillatorParameters,
 };
 use crate::synthesizer::constants::{
-    CENTS_PER_SEMITONE, MAX_MIDI_KEY_VELOCITY, MAX_VELOCITY_CURVE_EXPONENT,
-    MIDI_VALUE_TO_BOOL_SWITCH_ON_VALUE, MIN_VELOCITY_CURVE_EXPONENT,
+    CENTS_PER_SEMITONE, MAX_MIDI_KEY_VELOCITY, MIDI_VALUE_TO_BOOL_SWITCH_ON_VALUE,
     NORMAL_TO_BOOL_SWITCH_ON_VALUE, PITCH_BEND_AMOUNT_MAX_VALUE, PITCH_BEND_AMOUNT_ZERO_POINT,
 };
 use accsyn_core::defaults::Defaults;
@@ -171,7 +170,7 @@ pub fn velocity_curve_from_normal_value(normal_value: f32) -> f32 {
         let renormaled_value = normal_value / linear_normal_value;
         normal_value_to_f32_range(
             renormaled_value,
-            MIN_VELOCITY_CURVE_EXPONENT,
+            Defaults::MIN_VELOCITY_CURVE_EXPONENT,
             Defaults::LINEAR_VELOCITY_CURVE_EXPONENT,
         )
     } else {
@@ -179,7 +178,7 @@ pub fn velocity_curve_from_normal_value(normal_value: f32) -> f32 {
         normal_value_to_f32_range(
             renormaled_value,
             Defaults::LINEAR_VELOCITY_CURVE_EXPONENT,
-            MAX_VELOCITY_CURVE_EXPONENT,
+            Defaults::MAX_VELOCITY_CURVE_EXPONENT,
         )
     }
 }
@@ -194,14 +193,14 @@ pub fn normal_value_from_velocity_curve(velocity_curve_value: f32) -> f32 {
     if velocity_curve_value <= Defaults::LINEAR_VELOCITY_CURVE_EXPONENT {
         normalize_float_range(
             velocity_curve_value,
-            MIN_VELOCITY_CURVE_EXPONENT,
+            Defaults::MIN_VELOCITY_CURVE_EXPONENT,
             Defaults::LINEAR_VELOCITY_CURVE_EXPONENT,
         ) * Defaults::VELOCITY_CURVE_NORMAL_VALUE
     } else {
         normalize_float_range(
             velocity_curve_value,
             Defaults::LINEAR_VELOCITY_CURVE_EXPONENT,
-            MAX_VELOCITY_CURVE_EXPONENT,
+            Defaults::MAX_VELOCITY_CURVE_EXPONENT,
         ) * Defaults::VELOCITY_CURVE_NORMAL_VALUE
             + Defaults::VELOCITY_CURVE_NORMAL_VALUE
     }
