@@ -677,6 +677,10 @@ impl VelocityCurve {
 
     #[inline]
     fn sanitize(value: f32) -> f32 {
+        if value == 0.0 {
+            return 0.0;
+        }
+
         if value.is_finite() {
             value.clamp(
                 Defaults::MIN_VELOCITY_CURVE_EXPONENT,
