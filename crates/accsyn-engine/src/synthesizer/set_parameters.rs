@@ -375,3 +375,147 @@ pub fn set_module_parameters_from_preset(
             }
         });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::synthesizer::patches::system_patches;
+    use serde_json::Value;
+
+    /// Looks up a factory patch by a substring of its name (names carry a trailing `*`, e.g.
+    /// `"Acid Squelch*"`) and deserializes it. Panics with the available names if not found, so a
+    /// typo doesn't fail as a confusing JSON-parse error instead.
+    fn parse_patch(name_substring: &str) -> ModuleParameters {
+        let (name, content) = system_patches()
+            .iter()
+            .find(|(name, _)| name.contains(name_substring))
+            .unwrap_or_else(|| {
+                let available: Vec<&str> = system_patches().iter().map(|(name, _)| *name).collect();
+                panic!("no system patch named like '{name_substring}'; available: {available:?}")
+            });
+        serde_json::from_str(content)
+            .unwrap_or_else(|err| panic!("factory patch '{name}' failed to deserialize: {err}"))
+    }
+
+    /// `clock` is intentionally never copied by `set_module_parameters_from_preset` — it's live
+    /// MIDI-clock state, not a per-patch value (see `AGENTS.md`). `filter.current_note_number` is
+    /// the same shape: live per-note key-tracking state (`FilterParameters::assign_from` skips it
+    /// deliberately), not a persisted preset field. Strip both before a whole-struct equality
+    /// check so intentional omissions don't look like missed fields.
+    fn without_live_state(value: &Value) -> Value {
+        let mut value = value.clone();
+        if let Some(object) = value.as_object_mut() {
+            object.remove("clock");
+            if let Some(filter) = object.get_mut("filter").and_then(Value::as_object_mut) {
+                filter.remove("current_note_number");
+            }
+        }
+        value
+    }
+
+    /// Exercises the real, production `set_module_parameters_from_preset` (not a duplicated
+    /// stand-in) with two distinct factory patches: one as the incoming preset, the other as the
+    /// live destination's starting values. A whole-struct JSON comparison (rather than a
+    /// field-by-field walk) means this test automatically covers any field added to
+    /// `ModuleParameters` in the future — if a new field is ever added without also wiring it into
+    /// this function's assignment chain, the destination will silently keep its starting value and
+    /// this equality check will catch the drift.
+    #[test]
+    fn set_module_parameters_from_preset_copies_every_persistent_field() {
+        let preset = parse_patch("Acid Squelch");
+        let destination = Arc::new(parse_patch("Deep Bass"));
+
+        assert_ne!(
+            serde_json::to_value(&preset).unwrap(),
+            serde_json::to_value(destination.as_ref()).unwrap(),
+            "test fixtures must start out different from each other, otherwise this test cannot \
+             prove that anything was actually copied"
+        );
+
+        // Fixture patches are typically saved with the same default clock/note-tracking values,
+        // since those are live state rather than something a user tunes per-patch. Force sentinel
+        // values here so the untouched-assertions below can't pass by fixture coincidence.
+        destination.clock.bpm.store(200, Relaxed);
+        destination.filter.current_note_number.store(99, Relaxed);
+        assert_ne!(
+            destination.clock.bpm.load(Relaxed),
+            preset.clock.bpm.load(Relaxed),
+            "sentinel clock bpm must differ from the preset's"
+        );
+        assert_ne!(
+            destination.filter.current_note_number.load(Relaxed),
+            preset.filter.current_note_number.load(Relaxed),
+            "sentinel current_note_number must differ from the preset's"
+        );
+
+        let destination_clock_before = serde_json::to_value(&destination.clock).unwrap();
+        let destination_current_note_before = destination.filter.current_note_number.load(Relaxed);
+
+        set_module_parameters_from_preset(&destination, &preset);
+
+        let preset_value = without_live_state(&serde_json::to_value(&preset).unwrap());
+        let destination_value =
+            without_live_state(&serde_json::to_value(destination.as_ref()).unwrap());
+        assert_eq!(
+            destination_value, preset_value,
+            "every persistent field should now match the preset that was applied"
+        );
+
+        let destination_clock_after = serde_json::to_value(&destination.clock).unwrap();
+        assert_eq!(
+            destination_clock_after, destination_clock_before,
+            "clock is live MIDI-clock state and must not be overwritten by a preset load"
+        );
+        assert_eq!(
+            destination.filter.current_note_number.load(Relaxed),
+            destination_current_note_before,
+            "filter.current_note_number is live per-note key-tracking state and must not be \
+             overwritten by a preset load"
+        );
+    }
+
+    /// A patch saved before an effect was added to the chain has fewer `effects` entries than a
+    /// currently-running synthesizer's live parameters. Production guards this with
+    /// `if index < preset.effects.len()` in the effects-assignment loop; this pins that guard
+    /// against the real function, distinguishing effect slots that should be overwritten from the
+    /// tail that has no counterpart in the historical preset and must be left alone.
+    #[test]
+    fn set_module_parameters_from_preset_leaves_effects_beyond_a_historical_preset_untouched() {
+        let mut preset = parse_patch("Acid Squelch");
+        let historical_effect_count = 5;
+        preset.effects.truncate(historical_effect_count);
+
+        let destination = Arc::new(parse_patch("Deep Bass"));
+        assert!(
+            destination.effects.len() > historical_effect_count,
+            "test setup assumption: the live effects chain must be larger than the historical \
+             preset's, otherwise this test cannot exercise the guard"
+        );
+
+        let untouched_before: Vec<Value> = destination.effects[historical_effect_count..]
+            .iter()
+            .map(|effect| serde_json::to_value(effect).unwrap())
+            .collect();
+
+        set_module_parameters_from_preset(&destination, &preset);
+
+        for index in 0..historical_effect_count {
+            assert_eq!(
+                serde_json::to_value(&destination.effects[index]).unwrap(),
+                serde_json::to_value(&preset.effects[index]).unwrap(),
+                "effect slot {index} has a counterpart in the historical preset and should have \
+                 been copied"
+            );
+        }
+
+        for (offset, expected_before) in untouched_before.iter().enumerate() {
+            let index = historical_effect_count + offset;
+            assert_eq!(
+                &serde_json::to_value(&destination.effects[index]).unwrap(),
+                expected_before,
+                "effect slot {index} has no counterpart in the historical preset and must be \
+                 left untouched"
+            );
+        }
+    }
+}

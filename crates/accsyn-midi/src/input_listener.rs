@@ -211,36 +211,235 @@ fn message_status_from_status_byte(status: u8) -> Status {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::{Arc, Mutex};
+    use accsyn_core::midi_events::CC;
+    use crossbeam_channel::unbounded;
 
-    #[test]
-    fn process_midi_message_does_not_panic_on_empty_message() {
-        use crossbeam_channel::unbounded;
-        let (tx, _rx) = unbounded::<MidiEvent>();
-        let channel = Arc::new(Mutex::new(None::<u8>));
-        let note = Arc::new(Mutex::new(None::<u8>));
-        // must not panic
-        process_midi_message(&[], &channel, &tx, &note);
+    /// Feeds `message` through `process_midi_message` with the given starting channel filter
+    /// (`None` = omni) and current-note state, and returns the event it sent (if any) alongside
+    /// the resulting current-note state, so a test can assert on both in one call.
+    fn process(
+        message: &[u8],
+        current_channel: Option<u8>,
+        current_note: Option<u8>,
+    ) -> (Option<MidiEvent>, Option<u8>) {
+        let (tx, rx) = unbounded::<MidiEvent>();
+        let channel_arc = Arc::new(Mutex::new(current_channel));
+        let note_arc = Arc::new(Mutex::new(current_note));
+
+        process_midi_message(message, &channel_arc, &tx, &note_arc);
+
+        let event = rx.try_recv().ok();
+        let resulting_note = *note_arc.lock().unwrap();
+        (event, resulting_note)
     }
 
     #[test]
-    fn process_midi_message_does_not_panic_on_single_byte_note_on_status() {
-        use crossbeam_channel::unbounded;
-        let (tx, _rx) = unbounded::<MidiEvent>();
-        let channel = Arc::new(Mutex::new(None::<u8>));
-        let note = Arc::new(Mutex::new(None::<u8>));
+    fn process_midi_message_does_not_panic_or_emit_on_empty_message() {
+        let (event, note) = process(&[], None, Some(60));
+        assert_eq!(event, None, "empty message must not produce an event");
+        assert_eq!(note, Some(60), "empty message must not mutate note state");
+    }
+
+    #[test]
+    fn process_midi_message_does_not_panic_or_emit_on_single_byte_note_on_status() {
         // 0x90 = Note On ch 1, but no subsequent bytes
-        process_midi_message(&[0x90], &channel, &tx, &note);
+        let (event, note) = process(&[0x90], None, Some(60));
+        assert_eq!(event, None, "truncated message must not produce an event");
+        assert_eq!(
+            note,
+            Some(60),
+            "truncated message must not mutate note state"
+        );
     }
 
     #[test]
-    fn process_midi_message_does_not_panic_on_two_byte_note_on_message() {
-        use crossbeam_channel::unbounded;
-        let (tx, _rx) = unbounded::<MidiEvent>();
-        let channel = Arc::new(Mutex::new(None::<u8>));
-        let note = Arc::new(Mutex::new(None::<u8>));
+    fn process_midi_message_does_not_panic_or_emit_on_two_byte_note_on_message() {
         // 0x90 = Note On, note=60, missing velocity byte
-        process_midi_message(&[0x90, 60], &channel, &tx, &note);
+        let (event, note) = process(&[0x90, 60], None, Some(60));
+        assert_eq!(event, None, "truncated message must not produce an event");
+        assert_eq!(
+            note,
+            Some(60),
+            "truncated message must not mutate note state"
+        );
+    }
+
+    #[test]
+    fn process_midi_message_does_not_panic_or_emit_on_truncated_control_and_channel_messages() {
+        // Control Change missing its value byte, Channel Pressure missing its value byte,
+        // Program Change missing its value byte, Pitch Bend missing both data bytes.
+        for message in [
+            [0xB0].as_slice(),
+            [0xB0, 1].as_slice(),
+            [0xD0].as_slice(),
+            [0xC0].as_slice(),
+            [0xE0].as_slice(),
+            [0xE0, 0].as_slice(),
+        ] {
+            let (event, note) = process(message, None, Some(60));
+            assert_eq!(
+                event, None,
+                "truncated message {message:?} must not produce an event"
+            );
+            assert_eq!(
+                note,
+                Some(60),
+                "truncated message {message:?} must not mutate note state"
+            );
+        }
+    }
+
+    #[test]
+    fn note_on_sends_event_and_sets_current_note() {
+        let (event, note) = process(&[0x90, 60, 100], None, None);
+        assert_eq!(event, Some(MidiEvent::NoteOn(60, 100)));
+        assert_eq!(note, Some(60));
+    }
+
+    #[test]
+    fn note_on_zero_velocity_acts_as_note_off_for_the_current_note() {
+        let (event, note) = process(&[0x90, 60, 0], None, Some(60));
+        assert_eq!(event, Some(MidiEvent::NoteOff));
+        assert_eq!(note, None);
+    }
+
+    #[test]
+    fn note_on_zero_velocity_for_a_non_current_note_produces_no_event_and_no_state_change() {
+        let (event, note) = process(&[0x90, 60, 0], None, Some(61));
+        assert_eq!(event, None);
+        assert_eq!(note, Some(61), "the actually-held note must be left alone");
+    }
+
+    #[test]
+    fn note_off_releases_the_current_note() {
+        let (event, note) = process(&[0x80, 60, 0], None, Some(60));
+        assert_eq!(event, Some(MidiEvent::NoteOff));
+        assert_eq!(note, None);
+    }
+
+    #[test]
+    fn note_off_for_an_older_non_current_note_produces_no_event_and_no_state_change() {
+        // Note 61 was released after note 60 (the sustained note) started, so 60 is current and
+        // an off for the stale note 61 must be ignored rather than releasing the wrong note.
+        let (event, note) = process(&[0x80, 61, 0], None, Some(60));
+        assert_eq!(event, None);
+        assert_eq!(note, Some(60), "the actually-held note must be left alone");
+    }
+
+    #[test]
+    fn omni_mode_accepts_any_channel() {
+        // Status nibble 0x90 | 5 = channel 6 (raw nibble 5 + 1-based offset)
+        let (event, _) = process(&[0x95, 60, 100], None, None);
+        assert_eq!(event, Some(MidiEvent::NoteOn(60, 100)));
+    }
+
+    #[test]
+    fn matching_channel_filter_accepts_the_message() {
+        // Status nibble 0x90 | 5 -> user-readable channel 6
+        let (event, _) = process(&[0x95, 60, 100], Some(6), None);
+        assert_eq!(event, Some(MidiEvent::NoteOn(60, 100)));
+    }
+
+    #[test]
+    fn non_matching_channel_filter_rejects_the_message_and_state() {
+        // Status nibble 0x90 | 5 -> user-readable channel 6, filter set to channel 7.
+        let (event, note) = process(&[0x95, 60, 100], Some(7), Some(40));
+        assert_eq!(event, None);
+        assert_eq!(
+            note,
+            Some(40),
+            "a channel-rejected message must not mutate note state either"
+        );
+    }
+
+    #[test]
+    fn pitch_bend_reports_minimum_center_and_maximum_values() {
+        // [status, LSB, MSB]
+        let (minimum, _) = process(&[0xE0, 0x00, 0x00], None, None);
+        assert_eq!(minimum, Some(MidiEvent::PitchBend(0)));
+
+        let (center, _) = process(&[0xE0, 0x00, 0x40], None, None);
+        assert_eq!(center, Some(MidiEvent::PitchBend(8192)));
+
+        let (maximum, _) = process(&[0xE0, 0x7F, 0x7F], None, None);
+        assert_eq!(maximum, Some(MidiEvent::PitchBend(16383)));
+    }
+
+    #[test]
+    fn pitch_bend_does_not_swap_the_lsb_and_msb_bytes() {
+        // An asymmetric input: LSB and MSB round-trip through the same value under a swap bug
+        // (0,0) and (127,127) above are symmetric under a swap and would not catch this.
+        // LSB=0x7F, MSB=0x00 -> amount = (0 << 7) | 0x7F = 127, not 16256.
+        let (event, _) = process(&[0xE0, 0x7F, 0x00], None, None);
+        assert_eq!(event, Some(MidiEvent::PitchBend(127)));
+    }
+
+    #[test]
+    fn control_change_maps_a_supported_cc_number() {
+        let (event, _) = process(&[0xB0, 1, 100], None, None);
+        assert_eq!(event, Some(MidiEvent::ControlChange(CC::ModWheel(100))));
+    }
+
+    #[test]
+    fn control_change_with_an_unsupported_cc_number_produces_no_event() {
+        let (event, _) = process(&[0xB0, 2, 100], None, None);
+        assert_eq!(event, None);
+    }
+
+    #[test]
+    fn program_change_reports_the_program_number() {
+        let (event, _) = process(&[0xC0, 5], None, None);
+        assert_eq!(event, Some(MidiEvent::ProgramChange(5)));
+    }
+
+    #[test]
+    fn channel_pressure_reports_the_pressure_value() {
+        let (event, _) = process(&[0xD0, 80], None, None);
+        assert_eq!(event, Some(MidiEvent::ChannelPressure(80)));
+    }
+
+    #[test]
+    fn clock_stop_and_reset_produce_their_events_in_omni_mode() {
+        let (clock, _) = process(&[0xF8], None, None);
+        assert_eq!(clock, Some(MidiEvent::Clock));
+
+        let (stop, _) = process(&[0xFC], None, None);
+        assert_eq!(stop, Some(MidiEvent::Stop));
+
+        let (reset, _) = process(&[0xFF], None, None);
+        assert_eq!(reset, Some(MidiEvent::Reset));
+    }
+
+    /// `process_midi_message` only special-cases `MIDI_CLOCK_BYTE` (0xF8) when deciding whether
+    /// to bypass the channel filter (see the `message[0] != MIDI_CLOCK_BYTE` check at the top of
+    /// the function). Stop and Reset are channel-less system messages too, but they are NOT
+    /// exempted: `channel_from_status_byte` still derives a pseudo-channel from their low nibble
+    /// (13 for Stop, 16 for Reset), and a specific channel filter that doesn't happen to match
+    /// that pseudo-channel silently drops them. This test pins the current, asymmetric behavior
+    /// rather than asserting what might be intended — see the accompanying session notes for
+    /// whether this is worth changing in application code.
+    #[test]
+    fn only_clock_bypasses_a_non_matching_channel_filter() {
+        let (clock, _) = process(&[0xF8], Some(1), None);
+        assert_eq!(
+            clock,
+            Some(MidiEvent::Clock),
+            "Clock must bypass the channel filter regardless of the selected channel"
+        );
+
+        let (stop, _) = process(&[0xFC], Some(1), None);
+        assert_eq!(
+            stop, None,
+            "Stop's derived pseudo-channel (13) does not match filter channel 1, so it is \
+             dropped rather than bypassing the filter like Clock"
+        );
+
+        let (reset, _) = process(&[0xFF], Some(1), None);
+        assert_eq!(
+            reset, None,
+            "Reset's derived pseudo-channel (16) does not match filter channel 1, so it is \
+             dropped rather than bypassing the filter like Clock"
+        );
     }
 
     #[test]

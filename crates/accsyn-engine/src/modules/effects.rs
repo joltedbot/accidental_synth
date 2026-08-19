@@ -202,6 +202,7 @@ fn interpolate_single_sample(
 mod tests {
     use super::*;
     use accsyn_core::math::f32s_are_equal;
+    use strum::{EnumCount, IntoEnumIterator};
 
     #[test]
     fn effect_index_from_i32_returns_saturation_for_0() {
@@ -337,6 +338,10 @@ mod tests {
         );
     }
 
+    /// This is a smoke test that multiple *enabled* effects actually run in sequence — it does
+    /// NOT prove chain order, since Clipper (symmetric threshold clamp) and full-wave Rectifier
+    /// (abs) algebraically commute for any input: `abs(clip(x)) == clip(abs(x))`. See
+    /// `bitcrusher_runs_before_clipper_in_the_processing_chain` below for an order-sensitive pair.
     #[test]
     fn effects_process_chains_multiple_effects() {
         let mut effects = Effects::new(48000);
@@ -370,6 +375,182 @@ mod tests {
         // Rectifier full-wave: 0.4 stays 0.4, -0.4 becomes 0.4
         assert!(f32s_are_equal(result.0, 0.4));
         assert!(f32s_are_equal(result.1, 0.4));
+    }
+
+    /// `EffectIndex::BitCrusher` (3) sits before `EffectIndex::Clipper` (4) in `Effects::new`'s
+    /// chain, so the chain always quantizes before clamping. Unlike the Clipper/Rectifier pair
+    /// above, BitCrusher's ceil-based quantizer and Clipper's threshold clamp do NOT commute:
+    /// quantizing first can push a sample from just under the threshold to just over it (or vice
+    /// versa), so which one runs first changes the result. This pins the chain's actual order
+    /// rather than merely proving both effects ran.
+    #[test]
+    fn bitcrusher_runs_before_clipper_in_the_processing_chain() {
+        let mut effects = Effects::new(48000);
+        let mut params: Vec<AudioEffectParameters> =
+            (0..5).map(|_| AudioEffectParameters::default()).collect();
+
+        // BitCrusher: 1.0 - 0.8 = 0.2 normalized -> bits = 2 + round(0.2 * 10) = 4 (8 quantization
+        // levels), gain_factor 1.0, 100% wet.
+        params[EffectIndex::BitCrusher as usize].is_enabled = AtomicBool::new(true);
+        params[EffectIndex::BitCrusher as usize].parameters[0] = NormalizedValue::new(0.8_f32);
+        params[EffectIndex::BitCrusher as usize].parameters[1] = NormalizedValue::new(1.0_f32); // gain_factor
+        params[EffectIndex::BitCrusher as usize].parameters[2] = NormalizedValue::new(1.0_f32); // blend
+
+        // Clipper: threshold 0.55, no pre/post gain, no notch.
+        params[EffectIndex::Clipper as usize].is_enabled = AtomicBool::new(true);
+        params[EffectIndex::Clipper as usize].parameters[0] = NormalizedValue::new(0.55_f32);
+        params[EffectIndex::Clipper as usize].parameters[1] = NormalizedValue::new(0.0_f32);
+        params[EffectIndex::Clipper as usize].parameters[2] = NormalizedValue::new(0.0_f32);
+        params[EffectIndex::Clipper as usize].parameters[3] = NormalizedValue::new(0.0_f32);
+
+        effects.set_parameters(&params);
+        let input = (0.6, -0.6);
+
+        let result = effects.process(input);
+
+        // Actual order (BitCrusher then Clipper): 0.6 quantizes to ceil(0.6*8)/8 = 0.625, which
+        // then exceeds the 0.55 threshold and gets clamped to 0.55.
+        //
+        // The reversed order (Clipper then BitCrusher) would instead clamp 0.6 to 0.55 first,
+        // then quantize: ceil(0.55*8)/8 = 0.625 — a different result. This test only passes if
+        // the chain actually runs BitCrusher before Clipper.
+        assert!(
+            f32s_are_equal(result.0, 0.55),
+            "Expected 0.55 (BitCrusher-then-Clipper order), got {}",
+            result.0
+        );
+        assert!(
+            f32s_are_equal(result.1, -0.55),
+            "Expected -0.55 (BitCrusher-then-Clipper order), got {}",
+            result.1
+        );
+    }
+
+    /// Parameter values, per effect, known to audibly change the probe signal used by
+    /// `effect_index_positions_correspond_to_the_intended_concrete_effect`. Deliberately NOT
+    /// `EffectParameters::default_all`'s shipped UI defaults: several effects are intentionally
+    /// inert at their default knob position until a user turns it up (e.g. `WaveFolder`'s
+    /// threshold defaults to the maximum, i.e. no folding; `Clipper` treats threshold == 1.0 as
+    /// "disabled"; `Gate` treats threshold == 0.0 as "disabled"), so reusing those defaults would
+    /// make this test fail for reasons unrelated to chain ordering. Chosen by reading each
+    /// effect's own bypass condition in its `process_samples`, not by duplicating its formula.
+    fn active_parameters_for(index: EffectIndex) -> [f32; PARAMETERS_PER_EFFECT] {
+        match index {
+            EffectIndex::Saturation => [0.5, 0.7, 0.0, 0.0],
+            EffectIndex::Compressor => [0.3, 0.5, 0.8, 1.0],
+            EffectIndex::WaveFolder => [0.9, 0.0, 0.0, 0.0],
+            EffectIndex::BitCrusher => [0.8, 1.0, 1.0, 0.0],
+            EffectIndex::Clipper => [0.3, 0.0, 0.0, 0.0],
+            EffectIndex::Gate => [0.3, 1.0, 0.0, 0.0],
+            EffectIndex::Rectifier => [1.0, 1.0, 0.0, 0.0],
+            EffectIndex::Chorus => [0.5, 0.3, 0.0, 1.0],
+            EffectIndex::Flanger => [0.5, 0.3, 0.0, 1.0],
+            EffectIndex::Phaser => [0.5, 1.0, 0.0, 0.0],
+            EffectIndex::AutoPan => [0.5, 1.0, 0.0, 0.0],
+            EffectIndex::Tremolo => [0.5, 1.0, 0.0, 0.0],
+            // Delay's minimum delay time (`MIN_DELAY_SAMPLES`) is 2048 samples, and its buffer
+            // starts silent, so the probe sequence below must run long enough for feedback to
+            // reach the read pointer. Parameters[1] = 0.0 selects the shortest delay time.
+            EffectIndex::Delay => [0.7, 0.0, 0.3, 0.0],
+            EffectIndex::Filter => [0.5, 0.5, 0.0, 0.0],
+        }
+    }
+
+    /// Builds the parameter set `Effects::set_parameters` expects, with every position disabled
+    /// except optionally `enabled_index`, which is enabled with its `active_parameters_for` values.
+    fn effects_parameters_with_only(
+        enabled_index: Option<EffectIndex>,
+    ) -> Vec<AudioEffectParameters> {
+        EffectIndex::iter()
+            .map(|index| {
+                let enabled = Some(index) == enabled_index;
+                let values = if enabled {
+                    active_parameters_for(index)
+                } else {
+                    [0.0, 0.0, 0.0, 0.0]
+                };
+                AudioEffectParameters {
+                    name: index.to_string(),
+                    is_enabled: AtomicBool::new(enabled),
+                    parameters: [
+                        NormalizedValue::new(values[0]),
+                        NormalizedValue::new(values[1]),
+                        NormalizedValue::new(values[2]),
+                        NormalizedValue::new(values[3]),
+                    ],
+                }
+            })
+            .collect()
+    }
+
+    /// Number of samples fed through the chain by `run_sequence_with_only`. Must comfortably
+    /// exceed Delay's 2048-sample minimum delay time so its feedback has reached the read pointer
+    /// by the end of the sequence (see `active_parameters_for`).
+    const PROBE_SEQUENCE_LENGTH: usize = 2_200;
+
+    /// Runs a probe sample sequence through the chain with only `enabled_index` turned on (or
+    /// none, for the baseline), long enough for every effect — including delay-line-based ones —
+    /// to show a measurable difference from the baseline.
+    fn run_sequence_with_only(enabled_index: Option<EffectIndex>) -> Vec<(f32, f32)> {
+        let mut effects = Effects::new(48_000);
+        effects.set_parameters(&effects_parameters_with_only(enabled_index));
+
+        (0..PROBE_SEQUENCE_LENGTH)
+            .map(|i| {
+                // Cycle a short periodic waveform rather than letting the angle grow unboundedly
+                // over thousands of samples, which would lose f32 precision.
+                #[allow(clippy::cast_precision_loss)]
+                let t = (i % 63) as f32 * 0.1;
+                effects.process((0.6 * t.sin(), 0.6 * (t + 1.0).cos()))
+            })
+            .collect()
+    }
+
+    /// Structural regression test for `Effects::new`'s hand-maintained chain order: it must have
+    /// exactly one entry per `EffectIndex` variant, and each position's concrete effect must
+    /// actually be the one that `EffectIndex` at that position claims. Rather than duplicating
+    /// each effect's formula here (which its own module's tests already cover), this enables
+    /// each position alone (see `active_parameters_for`) and checks that doing so (a) changes the
+    /// output from the all-disabled baseline, and (b) produces an output sequence no other
+    /// position also produces — either would indicate `Effects::new`'s vec has drifted out of
+    /// sync with `EffectIndex`'s declared order (a swap, duplicate, or missing entry).
+    #[test]
+    fn effect_index_positions_correspond_to_the_intended_concrete_effect() {
+        assert_eq!(
+            Effects::new(48_000).effects.len(),
+            EffectIndex::COUNT,
+            "Effects::new's chain must have exactly one entry per EffectIndex variant"
+        );
+        assert_eq!(
+            EffectParameters::default_all().len(),
+            EffectIndex::COUNT,
+            "EffectParameters::default_all must cover exactly one entry per EffectIndex variant"
+        );
+
+        let baseline = run_sequence_with_only(None);
+        let mut outputs_by_position = Vec::new();
+
+        for index in EffectIndex::iter() {
+            let output = run_sequence_with_only(Some(index));
+            assert_ne!(
+                output, baseline,
+                "enabling only {index} with its known-active parameters produced no change from \
+                 the all-disabled baseline"
+            );
+            outputs_by_position.push((index, output));
+        }
+
+        for i in 0..outputs_by_position.len() {
+            for j in (i + 1)..outputs_by_position.len() {
+                let (index_a, output_a) = &outputs_by_position[i];
+                let (index_b, output_b) = &outputs_by_position[j];
+                assert_ne!(
+                    output_a, output_b,
+                    "enabling only {index_a} and enabling only {index_b} produced identical \
+                     output sequences"
+                );
+            }
+        }
     }
 
     #[test]
