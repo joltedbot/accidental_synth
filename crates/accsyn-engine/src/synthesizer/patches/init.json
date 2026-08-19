@@ -184,7 +184,7 @@
     "aftertouch_amount": 0,
     "mod_wheel_amount": 0,
     "pitch_bend_range": 12,
-    "velocity_curve": 0.5,
+    "velocity_curve": 1.0,
     "polarity_flipped": false
   },
   "lfos": [

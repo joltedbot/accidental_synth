@@ -37,7 +37,7 @@
   "keyboard": {
     "mod_wheel_amount": 0.8,
     "aftertouch_amount": 0.6,
-    "velocity_curve": 0.5,
+    "velocity_curve": 1.0,
     "polarity_flipped": false,
     "pitch_bend_range": 7
   },
