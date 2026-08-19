@@ -306,4 +306,68 @@ mod tests {
             last_output.1
         );
     }
+
+    fn stereo_traces_are_equal(a: &[(f32, f32)], b: &[(f32, f32)]) -> bool {
+        a.len() == b.len()
+            && a.iter()
+                .zip(b)
+                .all(|(x, y)| f32s_are_equal(x.0, y.0) && f32s_are_equal(x.1, y.1))
+    }
+
+    /// Drives a delay into a non-default state (real, non-silent content in the buffer, a
+    /// non-default `number_of_delay_samples`), resets it via the production disable-after-enable
+    /// path, and confirms it then behaves identically to a brand-new instance for the same
+    /// subsequent input. Catches any state `reset()` omits (buffer content, write index, or
+    /// delay-time smoothing state) that a targeted field assertion might miss.
+    #[test]
+    fn a_reset_delay_matches_a_fresh_delay_for_the_same_input() {
+        let enabled = EffectParameters {
+            name: String::new(),
+            is_enabled: true,
+            parameters: vec![0.7, 0.5, 0.6, 0.0],
+        };
+        let disabled = EffectParameters {
+            is_enabled: false,
+            ..enabled.clone()
+        };
+
+        let mut delay = Delay::new();
+        for i in 0..64 {
+            #[allow(clippy::cast_precision_loss)]
+            let t = i as f32 * 0.1;
+            delay.process_samples((0.5 * t.sin(), -0.3 * t.cos()), &enabled);
+        }
+        // Confirm it actually drifted into a non-default state before resetting.
+        assert!(
+            !f32s_are_equal(delay.number_of_delay_samples, MIN_DELAY_SAMPLES as f32)
+                || delay.write_index != 0,
+            "test setup assumption: driving the delay should leave it in a non-default state"
+        );
+        delay.process_samples((0.0, 0.0), &disabled); // triggers reset() via the production path
+
+        let mut fresh = Delay::new();
+
+        let input: Vec<(f32, f32)> = (0..20)
+            .map(|i| {
+                #[allow(clippy::cast_precision_loss)]
+                let t = i as f32 * 0.13;
+                (0.4 * t.sin(), 0.4 * (t + 2.0).cos())
+            })
+            .collect();
+
+        let reset_trace: Vec<(f32, f32)> = input
+            .iter()
+            .map(|&sample| delay.process_samples(sample, &enabled))
+            .collect();
+        let fresh_trace: Vec<(f32, f32)> = input
+            .iter()
+            .map(|&sample| fresh.process_samples(sample, &enabled))
+            .collect();
+
+        assert!(
+            stereo_traces_are_equal(&reset_trace, &fresh_trace),
+            "a reset delay should behave identically to a fresh delay for the same input: \
+             got {reset_trace:?}, expected {fresh_trace:?}"
+        );
+    }
 }

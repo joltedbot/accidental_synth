@@ -381,4 +381,266 @@ mod tests {
 
         assert!(f32s_are_equal(actual, expected));
     }
+
+    // --- Synchronization state-machine transition tests ---
+    //
+    // These drive `set_parameters` through multi-call sequences and assert on `generate()`
+    // output traces (or, where noted, on the private `sync_armed` flag alongside a trace) rather
+    // than only private booleans, so a test failure reflects an actual audible behavior change.
+    // Where a test needs to know "did a phase reset really happen," it compares against calling
+    // the private `reset()` method directly (available since this module is the same file), not
+    // against a fresh `Lfo::new` instance — that avoids depending on `Oscillator::new` and
+    // `Oscillator::reset` happening to produce equivalent phase state, which is a fact about a
+    // different module and not part of what these tests are meant to pin.
+
+    /// 1000 Hz at 48 kHz is one cycle every 48 samples — fast enough that a handful of
+    /// `generate()` calls clearly moves the phase away from its start position.
+    fn synced_lfo_parameters() -> LfoParameters {
+        let parameters = LfoParameters::default();
+        parameters.frequency.store(1000.0);
+        parameters.synced_frequency.store(1000.0);
+        parameters.range.store(1.0);
+        parameters
+    }
+
+    fn key_and_clock_synced_parameters() -> LfoParameters {
+        let parameters = synced_lfo_parameters();
+        parameters.key_synced.store(true, Relaxed);
+        parameters.clock_synced.store(true, Relaxed);
+        parameters
+    }
+
+    /// Builds an `Lfo` with key sync and clock sync both enabled, with the initial auto-arm that
+    /// enabling clock sync causes (see `set_clock_synced`) already fired and consumed via one
+    /// clock boundary — so a test can exercise gate-triggered arming in isolation from that
+    /// initial arm.
+    fn settled_key_and_clock_synced_lfo() -> (Lfo, LfoParameters) {
+        let parameters = key_and_clock_synced_parameters();
+        let mut lfo = Lfo::new(SAMPLE_RATE);
+        lfo.set_parameters(&parameters); // auto-arms because clock sync just turned on
+        parameters.sync_triggered.store(true, Relaxed);
+        lfo.set_parameters(&parameters); // settles (fires and consumes) the initial auto-arm
+        parameters.sync_triggered.store(false, Relaxed);
+        (lfo, parameters)
+    }
+
+    fn trace(lfo: &mut Lfo, samples: usize) -> Vec<f32> {
+        (0..samples).map(|_| lfo.generate(None)).collect()
+    }
+
+    fn traces_are_equal(a: &[f32], b: &[f32]) -> bool {
+        a.len() == b.len() && a.iter().zip(b).all(|(x, y)| f32s_are_equal(*x, *y))
+    }
+
+    #[test]
+    fn key_sync_with_clock_sync_disabled_resets_phase_immediately_on_gate() {
+        let parameters = synced_lfo_parameters();
+        parameters.key_synced.store(true, Relaxed);
+
+        let mut lfo = Lfo::new(SAMPLE_RATE);
+        lfo.set_parameters(&parameters);
+        let _ = trace(&mut lfo, 25); // advance away from the start phase
+
+        let mut ground_truth = Lfo::new(SAMPLE_RATE);
+        ground_truth.set_parameters(&parameters);
+        let _ = trace(&mut ground_truth, 25);
+        ground_truth.reset(); // direct reset from the same advanced point, as ground truth
+
+        parameters.gate_flag.store(true, Relaxed);
+        lfo.set_parameters(&parameters); // should reset immediately via the gate path
+
+        let actual = trace(&mut lfo, 5);
+        let expected = trace(&mut ground_truth, 5);
+        assert!(
+            traces_are_equal(&actual, &expected),
+            "key sync with clock sync disabled should reset phase immediately on gate: \
+             got {actual:?}, expected {expected:?}"
+        );
+    }
+
+    #[test]
+    fn key_sync_while_clock_synced_arms_but_waits_for_the_next_clock_boundary() {
+        let (mut armed, parameters) = settled_key_and_clock_synced_lfo();
+        let (mut not_armed, _) = settled_key_and_clock_synced_lfo();
+        let _ = trace(&mut armed, 25);
+        let _ = trace(&mut not_armed, 25);
+
+        parameters.gate_flag.store(true, Relaxed);
+        armed.set_parameters(&parameters); // arms but must not reset yet
+
+        let armed_trace = trace(&mut armed, 5);
+        let not_armed_trace = trace(&mut not_armed, 5);
+        assert!(
+            traces_are_equal(&armed_trace, &not_armed_trace),
+            "an armed-but-not-yet-triggered gate must not reset phase: got {armed_trace:?}, \
+             expected {not_armed_trace:?}"
+        );
+    }
+
+    #[test]
+    fn armed_key_sync_resets_phase_once_the_clock_boundary_fires() {
+        let (mut lfo, parameters) = settled_key_and_clock_synced_lfo();
+        let (mut ground_truth, _) = settled_key_and_clock_synced_lfo();
+        let _ = trace(&mut lfo, 25);
+        let _ = trace(&mut ground_truth, 25);
+
+        parameters.gate_flag.store(true, Relaxed);
+        lfo.set_parameters(&parameters); // arm via the gate
+        assert!(
+            !parameters.gate_flag.load(Relaxed),
+            "the gate flag must be cleared (consumed) after being read"
+        );
+        ground_truth.reset(); // direct reset, bypassing the state machine, as ground truth
+
+        parameters.sync_triggered.store(true, Relaxed);
+        lfo.set_parameters(&parameters); // should fire the armed reset
+        assert!(!lfo.sync_armed, "sync_armed must be consumed after firing");
+
+        let actual = trace(&mut lfo, 5);
+        let expected = trace(&mut ground_truth, 5);
+        assert!(
+            traces_are_equal(&actual, &expected),
+            "an armed key-sync gate must reset phase once the clock boundary fires: \
+             got {actual:?}, expected {expected:?}"
+        );
+    }
+
+    #[test]
+    fn armed_key_sync_does_not_refire_on_a_repeated_clock_trigger() {
+        fn advance_through_one_armed_reset(parameters: &LfoParameters) -> Lfo {
+            let mut lfo = Lfo::new(SAMPLE_RATE);
+            lfo.set_parameters(parameters); // auto-arms because clock sync just turned on
+            parameters.sync_triggered.store(true, Relaxed);
+            lfo.set_parameters(parameters); // settles the initial auto-arm
+            parameters.sync_triggered.store(false, Relaxed);
+            let _ = trace(&mut lfo, 25);
+
+            parameters.gate_flag.store(true, Relaxed);
+            lfo.set_parameters(parameters); // arm via the gate
+            parameters.sync_triggered.store(true, Relaxed);
+            lfo.set_parameters(parameters); // first clock boundary: fires the armed reset
+            parameters.sync_triggered.store(false, Relaxed);
+            let _ = trace(&mut lfo, 5);
+            lfo
+        }
+
+        let parameters = key_and_clock_synced_parameters();
+        let mut lfo = advance_through_one_armed_reset(&parameters);
+        let mut control = advance_through_one_armed_reset(&parameters);
+
+        // A repeated clock trigger, with no new gate event since the first firing, must not
+        // reset phase again.
+        parameters.sync_triggered.store(true, Relaxed);
+        lfo.set_parameters(&parameters);
+
+        let actual = trace(&mut lfo, 5);
+        let expected = trace(&mut control, 5);
+        assert!(
+            traces_are_equal(&actual, &expected),
+            "a repeated clock trigger with no new arming gate event must not reset phase again: \
+             got {actual:?}, expected {expected:?}"
+        );
+    }
+
+    #[test]
+    fn disabling_clock_sync_disarms_a_pending_reset() {
+        let parameters = key_and_clock_synced_parameters();
+        let mut lfo = Lfo::new(SAMPLE_RATE);
+        lfo.set_parameters(&parameters); // enabling clock sync auto-arms
+        assert!(
+            lfo.sync_armed,
+            "enabling clock sync should arm the LFO for the next clock boundary"
+        );
+
+        parameters.clock_synced.store(false, Relaxed);
+        lfo.set_parameters(&parameters); // disabling clock sync should disarm
+        assert!(
+            !lfo.sync_armed,
+            "disabling clock sync should disarm a pending reset"
+        );
+
+        let _ = trace(&mut lfo, 25);
+
+        let mut control = Lfo::new(SAMPLE_RATE);
+        control.set_parameters(&synced_lfo_parameters()); // never touches clock sync at all
+        let _ = trace(&mut control, 25);
+
+        // A late-arriving trigger pulse must have no effect, since the arm was cleared.
+        parameters.sync_triggered.store(true, Relaxed);
+        lfo.set_parameters(&parameters);
+
+        let actual = trace(&mut lfo, 5);
+        let expected = trace(&mut control, 5);
+        assert!(
+            traces_are_equal(&actual, &expected),
+            "a sync_triggered pulse after clock sync was disabled (disarming the pending \
+             reset) must not reset phase: got {actual:?}, expected {expected:?}"
+        );
+    }
+
+    #[test]
+    fn a_consumed_reset_flag_does_not_fire_again_on_a_later_call() {
+        let parameters = synced_lfo_parameters();
+        parameters.reset.store(true, Relaxed);
+
+        let mut lfo = Lfo::new(SAMPLE_RATE);
+        lfo.set_parameters(&parameters); // fires the manual reset, consumes the flag
+        assert!(
+            !parameters.reset.load(Relaxed),
+            "the reset flag must be cleared (consumed) after firing"
+        );
+
+        // From here `parameters.reset` stays false. Two instances built from these same
+        // (already-consumed) parameters, one given an extra `set_parameters` call mid-sequence:
+        // if the flag were still live, that extra call would reset phase and the traces below
+        // would diverge.
+        let mut with_extra_call = Lfo::new(SAMPLE_RATE);
+        with_extra_call.set_parameters(&parameters);
+        let _ = trace(&mut with_extra_call, 25);
+        with_extra_call.set_parameters(&parameters);
+
+        let mut without_extra_call = Lfo::new(SAMPLE_RATE);
+        without_extra_call.set_parameters(&parameters);
+        let _ = trace(&mut without_extra_call, 25);
+
+        let with_extra = trace(&mut with_extra_call, 5);
+        let without_extra = trace(&mut without_extra_call, 5);
+        assert!(
+            traces_are_equal(&with_extra, &without_extra),
+            "an extra set_parameters call with an already-consumed reset flag must not perturb \
+             phase: got {with_extra:?}, expected {without_extra:?}"
+        );
+    }
+
+    #[test]
+    fn switching_between_free_running_and_synced_frequency_updates_the_active_frequency() {
+        let parameters = synced_lfo_parameters(); // frequency 1000.0, synced_frequency 1000.0
+        parameters.synced_frequency.store(7.0);
+
+        let mut lfo = Lfo::new(SAMPLE_RATE);
+
+        parameters.clock_synced.store(false, Relaxed);
+        lfo.set_parameters(&parameters);
+        assert!(
+            f32s_are_equal(lfo.frequency, 1000.0),
+            "free-running should use `frequency`, got {}",
+            lfo.frequency
+        );
+
+        parameters.clock_synced.store(true, Relaxed);
+        lfo.set_parameters(&parameters);
+        assert!(
+            f32s_are_equal(lfo.frequency, 7.0),
+            "clock-synced should use `synced_frequency`, got {}",
+            lfo.frequency
+        );
+
+        parameters.clock_synced.store(false, Relaxed);
+        lfo.set_parameters(&parameters);
+        assert!(
+            f32s_are_equal(lfo.frequency, 1000.0),
+            "switching back to free-running should restore `frequency`, got {}",
+            lfo.frequency
+        );
+    }
 }

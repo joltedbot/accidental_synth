@@ -322,3 +322,193 @@ fn initialize_synth_modules(sample_rate: u32) -> Modules {
 
     modules
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::modules::envelope::EnvelopeParameters;
+    use crate::modules::oscillator::OscillatorParameters;
+    use accsyn_core::math::f32s_are_equal;
+    use std::sync::atomic::AtomicBool;
+
+    // `initialize_synth_modules` is what runs on every live sample-rate change
+    // (`generate_audio_samples`'s reinit branch above); these tests exercise only that function
+    // and the modules it builds via their public API, without starting the audio thread.
+
+    fn traces_are_equal(a: &[f32], b: &[f32]) -> bool {
+        a.len() == b.len() && a.iter().zip(b).all(|(x, y)| f32s_are_equal(*x, *y))
+    }
+
+    #[test]
+    fn initialize_synth_modules_produces_finite_output_at_supported_sample_rates() {
+        for sample_rate in [44_100, 48_000] {
+            let mut modules = initialize_synth_modules(sample_rate);
+
+            for oscillator in &mut modules.oscillators {
+                oscillator.set_frequency(220.0);
+            }
+
+            for _ in 0..64 {
+                let filter_lfo_value = modules.filter_lfo.generate(None);
+                let mod_wheel_value = modules.mod_wheel_lfo.generate(None);
+                let amp_envelope_value = modules.amp_envelope.generate();
+                let filter_envelope_value = modules.filter_envelope.generate();
+                let pitch_envelope_value = modules.pitch_envelope.generate();
+                assert!(
+                    filter_lfo_value.is_finite(),
+                    "sample_rate {sample_rate}: filter LFO"
+                );
+                assert!(
+                    mod_wheel_value.is_finite(),
+                    "sample_rate {sample_rate}: mod wheel LFO"
+                );
+                assert!(
+                    amp_envelope_value.is_finite(),
+                    "sample_rate {sample_rate}: amp envelope"
+                );
+                assert!(
+                    filter_envelope_value.is_finite(),
+                    "sample_rate {sample_rate}: filter envelope"
+                );
+                assert!(
+                    pitch_envelope_value.is_finite(),
+                    "sample_rate {sample_rate}: pitch envelope"
+                );
+
+                for (index, oscillator) in modules.oscillators.iter_mut().enumerate() {
+                    let sample = oscillator.generate(None, None);
+                    assert!(
+                        sample.is_finite(),
+                        "sample_rate {sample_rate}: oscillator[{index}]"
+                    );
+                }
+
+                let (filtered_left, filtered_right) =
+                    modules
+                        .filter
+                        .process(0.3, -0.3, filter_envelope_value, filter_lfo_value);
+                assert!(filtered_left.is_finite() && filtered_right.is_finite());
+
+                let (effected_left, effected_right) =
+                    modules.effects.process((filtered_left, filtered_right));
+                assert!(effected_left.is_finite() && effected_right.is_finite());
+            }
+        }
+    }
+
+    /// `level_increments_from_milliseconds` (`envelope.rs`) is a fixed per-sample increment
+    /// derived from `milliseconds_per_sample = 1000.0 / sample_rate`, so an envelope reinitialized
+    /// at a different sample rate should still take the same *wall-clock* time — a different
+    /// *sample* count, proportional to the new rate — to complete its attack stage. This drives
+    /// `initialize_synth_modules`'s `amp_envelope` directly (not a hand-derived formula) and finds
+    /// the attack's completion by watching output stop rising, since a 0 sustain level guarantees
+    /// the very next stage (decay) strictly decreases.
+    fn samples_to_attack_peak(sample_rate: u32, attack_ms: u32) -> usize {
+        let modules = initialize_synth_modules(sample_rate);
+        let mut amp_envelope = modules.amp_envelope;
+
+        let parameters = EnvelopeParameters::default();
+        parameters.attack_ms.store(attack_ms);
+        parameters.decay_ms.store(50);
+        parameters.sustain_level.store(0.0);
+        amp_envelope.set_parameters(&parameters);
+
+        parameters.gate_flag.store(1, Relaxed); // MidiGateEvent::GateOn
+        amp_envelope.check_gate(&parameters.gate_flag);
+
+        let mut previous = amp_envelope.generate();
+        for sample_count in 1..=(sample_rate as usize) {
+            let current = amp_envelope.generate();
+            if current < previous {
+                return sample_count;
+            }
+            previous = current;
+        }
+        panic!("attack stage did not complete within one second of samples");
+    }
+
+    #[test]
+    fn amp_envelope_attack_timing_is_wall_clock_equivalent_across_sample_rates() {
+        let attack_ms = 100;
+        let samples_44_1k = samples_to_attack_peak(44_100, attack_ms);
+        let samples_48k = samples_to_attack_peak(48_000, attack_ms);
+
+        let expected_ratio = 48_000.0 / 44_100.0;
+        #[allow(clippy::cast_precision_loss)]
+        let actual_ratio = samples_48k as f32 / samples_44_1k as f32;
+        assert!(
+            (actual_ratio - expected_ratio).abs() < 0.01,
+            "attack timing should scale with sample rate to represent the same wall-clock \
+             duration: {samples_44_1k} samples at 44.1kHz, {samples_48k} samples at 48kHz \
+             (ratio {actual_ratio}, expected ~{expected_ratio})"
+        );
+    }
+
+    /// `initialize_synth_modules` wires oscillator `One` as the hard-sync `Source` and `Two` as
+    /// the `Synced` target, sharing one `Arc<AtomicBool>` (see the end of this function). This
+    /// confirms that wiring survives reinitialization by checking it functionally: `Two`'s output
+    /// only diverges from an identically-configured, unsynced oscillator when `One` is actually
+    /// driven (and therefore able to signal the shared buffer) — proving the two share state
+    /// rather than each being wired to its own independent buffer.
+    #[test]
+    fn hard_sync_wiring_between_oscillator_one_and_two_survives_reinitialization() {
+        let hard_sync_enabled = OscillatorParameters {
+            hard_sync_enabled: AtomicBool::new(true),
+            ..OscillatorParameters::default()
+        };
+
+        // Case 1: the Source oscillator (`One`) is never driven, so it can never signal the
+        // shared buffer. The Synced oscillator (`Two`) should then behave exactly like an
+        // unsynced oscillator with the same frequency.
+        {
+            let mut modules = initialize_synth_modules(48_000);
+            modules.oscillators[OscillatorIndex::Two as usize].set_parameters(&hard_sync_enabled);
+            modules.oscillators[OscillatorIndex::Two as usize].set_frequency(300.0);
+
+            let mut control = Oscillator::new(48_000, WaveShape::default());
+            control.set_frequency(300.0);
+
+            let synced_trace: Vec<f32> = (0..200)
+                .map(|_| modules.oscillators[OscillatorIndex::Two as usize].generate(None, None))
+                .collect();
+            let control_trace: Vec<f32> = (0..200).map(|_| control.generate(None, None)).collect();
+            assert!(
+                traces_are_equal(&synced_trace, &control_trace),
+                "with the Source oscillator never driven, the Synced oscillator must behave \
+                 like an unsynced one: got {synced_trace:?}, expected {control_trace:?}"
+            );
+        }
+
+        // Case 2: driving the Source oscillator (`One`) through several full cycles must cause
+        // the Synced oscillator (`Two`) to diverge from the same unsynced control — this can only
+        // happen if `One`'s output actually reaches `Two` through the shared buffer wired in
+        // `initialize_synth_modules`.
+        {
+            let mut modules = initialize_synth_modules(48_000);
+            modules.oscillators[OscillatorIndex::One as usize].set_parameters(&hard_sync_enabled);
+            modules.oscillators[OscillatorIndex::One as usize].set_frequency(500.0);
+            modules.oscillators[OscillatorIndex::Two as usize].set_parameters(&hard_sync_enabled);
+            modules.oscillators[OscillatorIndex::Two as usize].set_frequency(300.0);
+
+            let mut control = Oscillator::new(48_000, WaveShape::default());
+            control.set_frequency(300.0);
+
+            let mut diverged = false;
+            for _ in 0..200 {
+                modules.oscillators[OscillatorIndex::One as usize].generate(None, None);
+                let synced =
+                    modules.oscillators[OscillatorIndex::Two as usize].generate(None, None);
+                let control_sample = control.generate(None, None);
+                if !f32s_are_equal(synced, control_sample) {
+                    diverged = true;
+                    break;
+                }
+            }
+            assert!(
+                diverged,
+                "driving the Source oscillator should eventually reset the Synced oscillator's \
+                 phase, diverging it from an unsynced control at the same frequency"
+            );
+        }
+    }
+}

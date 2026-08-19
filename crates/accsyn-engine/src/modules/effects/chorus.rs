@@ -474,4 +474,69 @@ mod tests {
         chorus.process_samples((0.0, 0.0), &effect);
         assert!(f32s_are_equal(chorus.rate, previous_rate));
     }
+
+    fn stereo_traces_are_equal(a: &[(f32, f32)], b: &[(f32, f32)]) -> bool {
+        a.len() == b.len()
+            && a.iter()
+                .zip(b)
+                .all(|(x, y)| f32s_are_equal(x.0, y.0) && f32s_are_equal(x.1, y.1))
+    }
+
+    /// Drives a chorus into a non-default state (real buffer content, drifted per-voice sample
+    /// counts, a tracked LFO rate, non-default LFO phases), resets it via the production
+    /// disable-after-enable path, and confirms it then behaves identically to a brand-new
+    /// instance for the same subsequent input. Catches any state `reset()` omits — this is the
+    /// same class of bug the codebase has hit twice before with this effect (see AGENTS.md).
+    #[test]
+    fn a_reset_chorus_matches_a_fresh_chorus_for_the_same_input() {
+        let sample_rate = 48_000;
+        let enabled = EffectParameters {
+            name: String::new(),
+            is_enabled: true,
+            parameters: vec![0.7, 0.6, 0.4, 1.0],
+        };
+        let disabled = EffectParameters {
+            is_enabled: false,
+            ..enabled.clone()
+        };
+
+        let mut chorus = Chorus::new(sample_rate);
+        for i in 0..300 {
+            #[allow(clippy::cast_precision_loss)]
+            let t = i as f32 * 0.05;
+            chorus.process_samples((0.5 * t.sin(), -0.3 * t.cos()), &enabled);
+        }
+        // Confirm it actually drifted into a non-default state before resetting.
+        assert!(
+            !f32s_are_equal(chorus.samples_count_left, chorus.delay_center_value)
+                || chorus.write_index != 0,
+            "test setup assumption: driving the chorus should leave it in a non-default state"
+        );
+        chorus.process_samples((0.0, 0.0), &disabled); // triggers reset() via the production path
+
+        let mut fresh = Chorus::new(sample_rate);
+
+        let input: Vec<(f32, f32)> = (0..20)
+            .map(|i| {
+                #[allow(clippy::cast_precision_loss)]
+                let t = i as f32 * 0.13;
+                (0.4 * t.sin(), 0.4 * (t + 2.0).cos())
+            })
+            .collect();
+
+        let reset_trace: Vec<(f32, f32)> = input
+            .iter()
+            .map(|&sample| chorus.process_samples(sample, &enabled))
+            .collect();
+        let fresh_trace: Vec<(f32, f32)> = input
+            .iter()
+            .map(|&sample| fresh.process_samples(sample, &enabled))
+            .collect();
+
+        assert!(
+            stereo_traces_are_equal(&reset_trace, &fresh_trace),
+            "a reset chorus should behave identically to a fresh chorus for the same input: \
+             got {reset_trace:?}, expected {fresh_trace:?}"
+        );
+    }
 }
