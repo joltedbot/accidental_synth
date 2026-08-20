@@ -156,11 +156,11 @@ mod tests {
             "Expected {expected_min}, got {result_min}"
         );
 
-        let expected_mid = 0.282_842_73;
-        let result_mid = calculate_rate(0.5);
+        let expected_middle = 0.282_842_73;
+        let result_middle = calculate_rate(0.5);
         assert!(
-            f32s_are_equal(result_mid, expected_mid),
-            "Expected {expected_mid}, got {result_mid}"
+            f32s_are_equal(result_middle, expected_middle),
+            "Expected {expected_middle}, got {result_middle}"
         );
 
         let expected_max = 8.000_001;

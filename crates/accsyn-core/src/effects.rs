@@ -82,6 +82,7 @@ pub struct EffectParameters {
 impl EffectParameters {
     /// Creates default parameters for all effect types.
     #[must_use]
+    #[allow(clippy::too_many_lines)]
     pub fn default_all() -> Vec<Self> {
         let mut effect_parameters = Vec::new();
 

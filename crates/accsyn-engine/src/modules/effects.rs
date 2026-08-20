@@ -379,7 +379,7 @@ mod tests {
 
     /// `EffectIndex::BitCrusher` (3) sits before `EffectIndex::Clipper` (4) in `Effects::new`'s
     /// chain, so the chain always quantizes before clamping. Unlike the Clipper/Rectifier pair
-    /// above, BitCrusher's ceil-based quantizer and Clipper's threshold clamp do NOT commute:
+    /// above, `BitCrusher's` ceil-based quantizer and Clipper's threshold clamp do NOT commute:
     /// quantizing first can push a sample from just under the threshold to just over it (or vice
     /// versa), so which one runs first changes the result. This pins the chain's actual order
     /// rather than merely proving both effects ran.
@@ -434,6 +434,7 @@ mod tests {
     /// "disabled"; `Gate` treats threshold == 0.0 as "disabled"), so reusing those defaults would
     /// make this test fail for reasons unrelated to chain ordering. Chosen by reading each
     /// effect's own bypass condition in its `process_samples`, not by duplicating its formula.
+    #[allow(clippy::match_same_arms)]
     fn active_parameters_for(index: EffectIndex) -> [f32; PARAMETERS_PER_EFFECT] {
         match index {
             EffectIndex::Saturation => [0.5, 0.7, 0.0, 0.0],

@@ -114,7 +114,8 @@ impl WaveShape {
         Self::from_repr(index).unwrap_or_default()
     }
 
-    /// Return the Oscillator `WaveShape` Specific Parameter Defaults for a given WaveShape
+    /// Return the Oscillator `WaveShape` Specific Parameter Defaults for a given `WaveShape`
+    #[must_use]
     pub fn parameter_default_for_index(wave_shape: WaveShape) -> (f32, f32) {
         let parameter_defaults = [
             (0.0, 0.0), // Sine
