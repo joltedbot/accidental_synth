@@ -106,6 +106,8 @@ mod tests {
     const SAMPLE_RATE: u32 = 44_100;
 
     fn samples_for_one_period(pulse: &mut Pulse, frequency: f32) -> Vec<f32> {
+        // Post-ceil, non-negative and well within usize range for any realistic test frequency; no matching casting.rs helper for f64->usize
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let period_samples = (f64::from(SAMPLE_RATE) / f64::from(frequency)).ceil() as usize;
         (0..period_samples)
             .map(|_| pulse.next_sample(frequency, None))
@@ -194,7 +196,7 @@ mod tests {
             pulse.set_shape_parameter1(width);
 
             for _ in 0..(SAMPLE_RATE as usize / 10) {
-                let sample = pulse.next_sample(near_nyquist_frequency as f32, None);
+                let sample = pulse.next_sample(f64_to_f32_clamped(near_nyquist_frequency), None);
                 assert!(
                     sample.is_finite(),
                     "width={width} produced non-finite sample: {sample:?}"

@@ -338,8 +338,10 @@ mod tests {
             delay.process_samples((0.5 * t.sin(), -0.3 * t.cos()), &enabled);
         }
         // Confirm it actually drifted into a non-default state before resetting.
+        #[allow(clippy::cast_precision_loss)]
+        let min_delay_samples_f32 = MIN_DELAY_SAMPLES as f32;
         assert!(
-            !f32s_are_equal(delay.number_of_delay_samples, MIN_DELAY_SAMPLES as f32)
+            !f32s_are_equal(delay.number_of_delay_samples, min_delay_samples_f32)
                 || delay.write_index != 0,
             "test setup assumption: driving the delay should leave it in a non-default state"
         );

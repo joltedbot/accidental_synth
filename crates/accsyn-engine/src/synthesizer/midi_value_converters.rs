@@ -6,6 +6,9 @@ use crate::synthesizer::constants::{
     CENTS_PER_SEMITONE, MAX_MIDI_KEY_VELOCITY, MIDI_VALUE_TO_BOOL_SWITCH_ON_VALUE,
     NORMAL_TO_BOOL_SWITCH_ON_VALUE, PITCH_BEND_AMOUNT_MAX_VALUE, PITCH_BEND_AMOUNT_ZERO_POINT,
 };
+use accsyn_core::casting::{
+    f32_to_i16_clamped, f32_to_u8_clamped, f64_to_i32_clamped, f64_to_u32_clamped,
+};
 use accsyn_core::defaults::Defaults;
 use accsyn_core::math::{
     EXPONENTIAL_FILTER_COEFFICIENT, EXPONENTIAL_LFO_COEFFICIENT,
@@ -40,10 +43,9 @@ pub fn normal_value_to_unsigned_integer_range(
     let scaled_value = (f64::from(clamped_value) * f64::from(range)).round();
 
     // Post-clamp to [f64::from(minimum), f64::from(maximum)], both derived from u32, so truncation and sign loss cannot occur
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let result =
-        (f64::from(minimum) + scaled_value).clamp(f64::from(minimum), f64::from(maximum)) as u32;
-    result
+    f64_to_u32_clamped(
+        (f64::from(minimum) + scaled_value).clamp(f64::from(minimum), f64::from(maximum)),
+    )
 }
 
 /// Maps a normalized 0.0-1.0 value to a target signed integer range with rounding.
@@ -62,10 +64,9 @@ pub fn normal_value_to_signed_integer_range(
     let scaled_value = (f64::from(clamped_value) * f64::from(range)).round();
 
     // Post-clamp to [f64::from(minimum), f64::from(maximum)], both derived from i32, so truncation cannot occur
-    #[allow(clippy::cast_possible_truncation)]
-    let result =
-        (f64::from(minimum) + scaled_value).clamp(f64::from(minimum), f64::from(maximum)) as i32;
-    result
+    f64_to_i32_clamped(
+        (f64::from(minimum) + scaled_value).clamp(f64::from(minimum), f64::from(maximum)),
+    )
 }
 
 /// Converts a normalized value to a boolean, treating values at or above 0.5 as true.
@@ -90,11 +91,11 @@ pub fn bool_to_normal_value(value: bool) -> f32 {
 #[must_use]
 pub fn normal_value_to_number_of_filter_poles(normal_value: f32) -> u8 {
     // Post-clamp to [1.0, NUMBER_OF_FILER_POLES] (max 4.0), safely within u8 range
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let poles = (NUMBER_OF_FILER_POLES * normal_value)
-        .ceil()
-        .clamp(1.0, NUMBER_OF_FILER_POLES) as u8;
-    poles
+    f32_to_u8_clamped(
+        (NUMBER_OF_FILER_POLES * normal_value)
+            .ceil()
+            .clamp(1.0, NUMBER_OF_FILER_POLES),
+    )
 }
 
 /// Converts a normalized value to an oscillator wave shape index.
@@ -239,11 +240,11 @@ pub fn update_current_note_from_midi_pitch_bend(
 
 fn midi_value_to_pitch_bend_cents(pitch_bend_amount: u16, max_bend_in_cents: u16) -> i16 {
     // Result is bounded to [-max_bend_in_cents, max_bend_in_cents] (at most ±1200 cents), within i16 range
-    #[allow(clippy::cast_possible_truncation)]
-    let cents = ((f32::from(pitch_bend_amount) - f32::from(PITCH_BEND_AMOUNT_ZERO_POINT))
-        / f32::from(PITCH_BEND_AMOUNT_ZERO_POINT)
-        * f32::from(max_bend_in_cents)) as i16;
-    cents
+    f32_to_i16_clamped(
+        (f32::from(pitch_bend_amount) - f32::from(PITCH_BEND_AMOUNT_ZERO_POINT))
+            / f32::from(PITCH_BEND_AMOUNT_ZERO_POINT)
+            * f32::from(max_bend_in_cents),
+    )
 }
 
 #[cfg(test)]

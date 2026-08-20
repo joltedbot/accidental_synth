@@ -1,3 +1,4 @@
+use accsyn_core::casting::f64_to_u16_clamped;
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::AtomicU16;
 use std::time::Duration;
@@ -44,15 +45,9 @@ pub fn bpm_from_thirty_second_note_duration(length_of_thirty_second_note: Durati
     let beats_per_minute = MICROSECONDS_PER_MINUTE / length_of_beat_in_microseconds as f64;
 
     // The value is clamped to constants that are well within u16 values 20-400
-    #[allow(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_possible_truncation
-    )]
-    let clamped_beats_per_minute = beats_per_minute
-        .round()
-        .clamp(MIN_BEATS_PER_MINUTE, MAX_BEATS_PER_MINUTE)
-        as u16;
-
-    clamped_beats_per_minute
+    f64_to_u16_clamped(
+        beats_per_minute
+            .round()
+            .clamp(MIN_BEATS_PER_MINUTE, MAX_BEATS_PER_MINUTE),
+    )
 }

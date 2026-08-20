@@ -16,6 +16,7 @@ use crate::synthesizer::midi_value_converters::{
     normal_value_to_wave_shape_index, velocity_curve_from_normal_value,
 };
 use crate::synthesizer::{KeyboardParameters, MixerParameters, ModuleParameters};
+use accsyn_core::casting::{f32_to_u16_clamped, i32_to_i8_clamped, u32_to_u8_clamped};
 use accsyn_core::defaults::Defaults;
 use accsyn_core::math::{
     EXPONENTIAL_ENVELOPE_CURVE_ATTACK_VALUES, EXPONENTIAL_ENVELOPE_CURVE_DECAY_VALUES,
@@ -166,12 +167,11 @@ pub fn set_velocity_curve(parameters: &KeyboardParameters, normal_value: f32) {
 
 pub fn set_pitch_bend_range(parameters: &KeyboardParameters, normal_value: f32) {
     // Bounded to [MIN_PITCH_BEND_RANGE, MAX_PITCH_BEND_RANGE] (2–12), safely within u8 range
-    #[allow(clippy::cast_possible_truncation)]
-    let range = normal_value_to_unsigned_integer_range(
+    let range = u32_to_u8_clamped(normal_value_to_unsigned_integer_range(
         normal_value,
         u32::from(MIN_PITCH_BEND_RANGE),
         u32::from(MAX_PITCH_BEND_RANGE),
-    ) as u8;
+    ));
     parameters.pitch_bend_range.store(range, Relaxed);
 }
 
@@ -209,12 +209,13 @@ pub fn set_oscillator_hard_sync(parameters: &[OscillatorParameters; 4], is_enabl
 
 pub fn set_portamento_time(parameters: &[OscillatorParameters; 4], normal_value: f32) {
     // Exponential curve with coefficient 6.214_608 maps [0.0, 1.0] → [1, ~499] ms; safely within u16 range
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let speed = exponential_curve_from_normal_value_and_coefficient(
-        normal_value,
-        EXPONENTIAL_PORTAMENTO_COEFFICIENT,
-    )
-    .round() as u16;
+    let speed = f32_to_u16_clamped(
+        exponential_curve_from_normal_value_and_coefficient(
+            normal_value,
+            EXPONENTIAL_PORTAMENTO_COEFFICIENT,
+        )
+        .round(),
+    );
 
     for parameters in parameters {
         parameters.portamento_time.store(speed);
@@ -222,13 +223,12 @@ pub fn set_portamento_time(parameters: &[OscillatorParameters; 4], normal_value:
 }
 
 pub fn set_oscillator_clip_boost(parameters: &OscillatorParameters, normal_value: f32) {
-    // The output value will be in the range of
-    #[allow(clippy::cast_possible_truncation)]
-    let boost = normal_value_to_unsigned_integer_range(
+    // The output value will be in the range of [MIN_CLIP_BOOST, MAX_CLIP_BOOST], safely within u8 range
+    let boost = u32_to_u8_clamped(normal_value_to_unsigned_integer_range(
         normal_value,
         u32::from(MIN_CLIP_BOOST),
         u32::from(MAX_CLIP_BOOST),
-    ) as u8;
+    ));
     parameters.clipper_boost.store(boost, Relaxed);
 }
 
@@ -289,12 +289,11 @@ pub fn set_oscillator_level(
 
 pub fn set_oscillator_fine_tune(parameters: &OscillatorParameters, normal_value: f32) -> i8 {
     // Bounded to [OSCILLATOR_FINE_TUNE_MIN_CENTS, OSCILLATOR_FINE_TUNE_MAX_CENTS] (-63..=63), within i8 range
-    #[allow(clippy::cast_possible_truncation)]
-    let cents = normal_value_to_signed_integer_range(
+    let cents = i32_to_i8_clamped(normal_value_to_signed_integer_range(
         normal_value,
         i32::from(Defaults::OSCILLATOR_FINE_TUNE_MIN_CENTS),
         i32::from(Defaults::OSCILLATOR_FINE_TUNE_MAX_CENTS),
-    ) as i8;
+    ));
 
     parameters.fine_tune.store(cents);
     cents
@@ -302,12 +301,11 @@ pub fn set_oscillator_fine_tune(parameters: &OscillatorParameters, normal_value:
 
 pub fn set_oscillator_course_tune(parameters: &OscillatorParameters, normal_value: f32) -> i8 {
     // Bounded to [OSCILLATOR_COURSE_TUNE_MIN_INTERVAL, OSCILLATOR_COURSE_TUNE_MAX_INTERVAL] (-12..=12), within i8 range
-    #[allow(clippy::cast_possible_truncation)]
-    let interval = normal_value_to_signed_integer_range(
+    let interval = i32_to_i8_clamped(normal_value_to_signed_integer_range(
         normal_value,
         i32::from(Defaults::OSCILLATOR_COURSE_TUNE_MIN_INTERVAL),
         i32::from(Defaults::OSCILLATOR_COURSE_TUNE_MAX_INTERVAL),
-    ) as i8;
+    ));
 
     parameters.course_tune.store(interval);
     interval

@@ -237,7 +237,7 @@ mod tests {
     #[test]
     fn effect_index_from_i32_rejects_out_of_range_discriminants() {
         assert_eq!(EffectIndex::from_i32(-1), None);
-        #[allow(clippy::cast_possible_wrap)]
+        #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
         let past_last_index = EffectIndex::COUNT as i32;
         assert_eq!(EffectIndex::from_i32(past_last_index), None);
     }

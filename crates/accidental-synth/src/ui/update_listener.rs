@@ -11,6 +11,7 @@ use crate::ui::set_slint_values::{
     set_patch_save_status, set_user_patch_list,
 };
 use crate::ui::{push_values_to_ui, update_ui_values_from_module_parameters};
+use accsyn_core::casting::{f32_to_i32_clamped, u32_to_i32_clamped};
 use accsyn_core::defaults::Defaults;
 use accsyn_core::synth_events::{EnvelopeIndex, LFOIndex};
 use accsyn_core::ui_events::{EnvelopeStage, UIUpdates};
@@ -224,8 +225,8 @@ pub fn start_ui_update_listener(
                         set_lfo_values(&ui_weak_thread, lfo_index, lfo_values);
 
                         // Bounded to [0, MAX_PHASE_VALUE] (0–360 degrees), safely within i32 range
-                        #[allow(clippy::cast_possible_truncation)]
-                        let lfo_display_value = (value * MAX_PHASE_VALUE).ceil() as i32;
+                        let lfo_display_value =
+                            f32_to_i32_clamped((value * MAX_PHASE_VALUE).ceil());
                         set_lfo_phase_display(&ui_weak_thread, lfo_index, lfo_display_value);
                     }
                 }
@@ -417,12 +418,11 @@ pub fn start_ui_update_listener(
                 UIUpdates::PitchBendRange(range) => {
                     let global_options_values = &mut values.global_options;
                     // Pitch bend range is bounded to a small value (MINIMUM..=MAXIMUM, e.g. 1–12), well within i32
-                    #[allow(clippy::cast_possible_wrap)]
-                    let pitch_bend = normal_value_to_unsigned_integer_range(
+                    let pitch_bend = u32_to_i32_clamped(normal_value_to_unsigned_integer_range(
                         range,
                         Defaults::MIN_PITCH_BEND_RANGE,
                         Defaults::MAX_PITCH_BEND_RANGE,
-                    ) as i32;
+                    ));
                     global_options_values.pitch_bend_range = pitch_bend;
                     set_global_options_values(&ui_weak_thread, global_options_values);
                 }

@@ -23,7 +23,7 @@ use crate::synthesizer::set_parameters::{
     set_output_level, set_output_mute, set_pitch_bend_range, set_portamento_enabled,
     set_portamento_time, set_velocity_curve,
 };
-use accsyn_core::casting::i32_to_u8_clamped;
+use accsyn_core::casting::{f64_to_f32_clamped, i32_to_u8_clamped};
 use accsyn_core::defaults::Defaults;
 use accsyn_core::synth_events::{
     EnvelopeIndex, LFO_SYNC_INTERVAL_NAMES, LFOIndex, LfoSyncInterval, OscillatorIndex,
@@ -73,10 +73,8 @@ pub fn start_update_event_listener(
                                 Wave Shape Update to the UI: {e}");
                             }
 
-                            #[allow(clippy::cast_sign_loss)]
-                            // WaveShape index is clamped to prevent negative values
                             let shape_parameter1 = WaveShape::parameter_default_for_index(
-                                WaveShape::from_index(clamped_wave_shape_index as u8),
+                                WaveShape::from_index(i32_to_u8_clamped(clamped_wave_shape_index)),
                             )
                             .0;
                             module_parameters.oscillators[idx]
@@ -91,10 +89,8 @@ pub fn start_update_event_listener(
                                 Shape Parameter 1 Update to the UI: {e}");
                             }
 
-                            #[allow(clippy::cast_sign_loss)]
-                            // WaveShape index is clamped to prevent negative values
                             let shape_parameter2 = WaveShape::parameter_default_for_index(
-                                WaveShape::from_index(clamped_wave_shape_index as u8),
+                                WaveShape::from_index(i32_to_u8_clamped(clamped_wave_shape_index)),
                             )
                             .1;
                             module_parameters.oscillators[idx]
@@ -803,8 +799,8 @@ pub fn start_update_event_listener(
                             let new_frequency = 1.0 / new_period;
 
                             // LFO frequencies live in roughly 0.1–50 Hz, which fits will within an f32
-                            #[allow(clippy::cast_possible_truncation)]
-                            lfo.synced_frequency.store(new_frequency as f32);
+                            lfo.synced_frequency
+                                .store(f64_to_f32_clamped(new_frequency));
                             lfo.sync_triggered.store(true, Relaxed);
                         });
                 }
