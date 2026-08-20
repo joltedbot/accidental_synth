@@ -1,8 +1,8 @@
 use crate::constants::{
     CC_MESSAGE_NUMBER_BYTE_INDEX, CC_MESSAGE_VALUE_BYTE_INDEX, CHANNEL_PRESSURE_VALUE_BYTE_INDEX,
     MESSAGE_STATUS_BYTE_CHANNEL_MASK, MESSAGE_STATUS_BYTE_INDEX, MESSAGE_STATUS_BYTE_TYPE_MASK,
-    MESSAGE_TYPE_IGNORE_LIST, MIDI_CLOCK_BYTE, MIDI_INPUT_CLIENT_NAME, MIDI_INPUT_CONNECTION_NAME,
-    NOTE_MESSAGE_NUMBER_BYTE_INDEX, NOTE_MESSAGE_VELOCITY_BYTE_INDEX,
+    MESSAGE_TYPE_IGNORE_LIST, MIDI_INPUT_CLIENT_NAME, MIDI_INPUT_CONNECTION_NAME,
+    NON_CHANNEL_MESSAGE_BYTES, NOTE_MESSAGE_NUMBER_BYTE_INDEX, NOTE_MESSAGE_VELOCITY_BYTE_INDEX,
     PITCH_BEND_MESSAGE_LSB_BYTE_INDEX, PITCH_BEND_MESSAGE_MSB_BYTE_INDEX,
     PROGRAM_CHANGE_VALUE_BYTE_INDEX, RAW_CHANNEL_TO_USER_READABLE_CHANNEL_OFFSET,
 };
@@ -51,7 +51,9 @@ pub(crate) fn process_midi_message(
 
     let message_channel = channel_from_status_byte(message[MESSAGE_STATUS_BYTE_INDEX]);
 
-    if message[0] != MIDI_CLOCK_BYTE
+    if NON_CHANNEL_MESSAGE_BYTES
+        .binary_search(&message[0])
+        .is_err()
         && !message_channel_matches_current_channel(message_channel, current_channel_arc)
     {
         log::trace!(target: "midi::input", "Dropping message {message:?} for non-matching channel {message_channel}");
@@ -410,36 +412,20 @@ mod tests {
         assert_eq!(reset, Some(MidiEvent::Reset));
     }
 
-    /// `process_midi_message` only special-cases `MIDI_CLOCK_BYTE` (0xF8) when deciding whether
-    /// to bypass the channel filter (see the `message[0] != MIDI_CLOCK_BYTE` check at the top of
-    /// the function). Stop and Reset are channel-less system messages too, but they are NOT
-    /// exempted: `channel_from_status_byte` still derives a pseudo-channel from their low nibble
-    /// (13 for Stop, 16 for Reset), and a specific channel filter that doesn't happen to match
-    /// that pseudo-channel silently drops them. This test pins the current, asymmetric behavior
-    /// rather than asserting what might be intended — see the accompanying session notes for
-    /// whether this is worth changing in application code.
+    /// Clock, Stop, and Reset are channel-less system messages (`CHANNEL_EXCEPTION_MESSAGES`)
+    /// and must reach the synth even when the current channel filter is set to a specific
+    /// channel that doesn't match their derived pseudo-channel, unlike a channel message such
+    /// as Note On (see `non_matching_channel_filter_rejects_the_message_and_state`).
     #[test]
-    fn only_clock_bypasses_a_non_matching_channel_filter() {
+    fn clock_stop_and_reset_bypass_a_non_matching_channel_filter() {
         let (clock, _) = process(&[0xF8], Some(1), None);
-        assert_eq!(
-            clock,
-            Some(MidiEvent::Clock),
-            "Clock must bypass the channel filter regardless of the selected channel"
-        );
+        assert_eq!(clock, Some(MidiEvent::Clock));
 
         let (stop, _) = process(&[0xFC], Some(1), None);
-        assert_eq!(
-            stop, None,
-            "Stop's derived pseudo-channel (13) does not match filter channel 1, so it is \
-             dropped rather than bypassing the filter like Clock"
-        );
+        assert_eq!(stop, Some(MidiEvent::Stop));
 
         let (reset, _) = process(&[0xFF], Some(1), None);
-        assert_eq!(
-            reset, None,
-            "Reset's derived pseudo-channel (16) does not match filter channel 1, so it is \
-             dropped rather than bypassing the filter like Clock"
-        );
+        assert_eq!(reset, Some(MidiEvent::Reset));
     }
 
     #[test]

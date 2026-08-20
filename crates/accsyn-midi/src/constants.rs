@@ -14,14 +14,8 @@ pub const PROGRAM_CHANGE_VALUE_BYTE_INDEX: usize = 1;
 pub const DEVICE_LIST_POLLING_INTERVAL: u64 = 2000;
 /// MIDI message types to ignore (`SysEx` and timing messages).
 pub const MESSAGE_TYPE_IGNORE_LIST: Ignore = Ignore::Sysex;
-/// Bitmask to extract the MIDI channel from a status byte.
-pub const MESSAGE_STATUS_BYTE_CHANNEL_MASK: u8 = 0x0F;
-/// MIDI Status byte for clock messages
-pub const MIDI_CLOCK_BYTE: u8 = 0xF8;
 /// Byte index of the status byte within a MIDI message.
 pub const MESSAGE_STATUS_BYTE_INDEX: usize = 0;
-/// Bitmask to extract the message type from a status byte.
-pub const MESSAGE_STATUS_BYTE_TYPE_MASK: u8 = 0xF0;
 /// Client name used when creating midir MIDI input instances.
 pub const MIDI_INPUT_CLIENT_NAME: &str = "Accidental Synth MIDI Input";
 /// Connection name used when connecting to a MIDI input port.
@@ -40,3 +34,15 @@ pub const PITCH_BEND_MESSAGE_LSB_BYTE_INDEX: usize = 1;
 pub const RAW_CHANNEL_TO_USER_READABLE_CHANNEL_OFFSET: u8 = 1;
 /// Fallback name displayed when a MIDI port name cannot be determined.
 pub const UNKNOWN_MIDI_PORT_NAME_MESSAGE: &str = "Unknown";
+/// Bitmask to extract the MIDI channel from a status byte.
+pub const MESSAGE_STATUS_BYTE_CHANNEL_MASK: u8 = 0x0F;
+/// Bitmask to extract the message type from a status byte.
+pub const MESSAGE_STATUS_BYTE_TYPE_MASK: u8 = 0xF0;
+/// MIDI Status byte for clock messages
+pub const MIDI_CLOCK_BYTE: u8 = 0xF8;
+/// MIDI Status byte for stop messages
+pub const MIDI_STOP_BYTE: u8 = 0xFC;
+/// MIDI Status byte for reset messages
+pub const MIDI_RESET_BYTE: u8 = 0xFF;
+/// MIDI Messages that are not limited to the chosen channel. Ensure they are sorted from the lowest byte to highest
+pub const NON_CHANNEL_MESSAGE_BYTES: [u8; 3] = [MIDI_CLOCK_BYTE, MIDI_STOP_BYTE, MIDI_RESET_BYTE];
