@@ -729,6 +729,219 @@ impl<'de> Deserialize<'de> for VelocityCurve {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::math::f32s_are_equal;
+
+    #[test]
+    fn normalized_value_clamps_to_the_zero_to_one_range() {
+        assert!(f32s_are_equal(NormalizedValue::new(-1.0).load(), 0.0));
+        assert!(f32s_are_equal(NormalizedValue::new(2.0).load(), 1.0));
+        assert!(f32s_are_equal(NormalizedValue::new(0.5).load(), 0.5));
+    }
+
+    #[test]
+    fn normalized_value_sanitizes_non_finite_input_to_zero() {
+        assert!(f32s_are_equal(NormalizedValue::new(f32::NAN).load(), 0.0));
+        assert!(f32s_are_equal(
+            NormalizedValue::new(f32::INFINITY).load(),
+            0.0
+        ));
+        assert!(f32s_are_equal(
+            NormalizedValue::new(f32::NEG_INFINITY).load(),
+            0.0
+        ));
+    }
+
+    #[test]
+    fn normalized_value_store_re_sanitizes_on_every_call() {
+        let value = NormalizedValue::new(0.5);
+        value.store(f32::NAN);
+        assert!(f32s_are_equal(value.load(), 0.0));
+        value.store(5.0);
+        assert!(f32s_are_equal(value.load(), 1.0));
+    }
+
+    #[test]
+    fn bi_polar_normalized_value_clamps_to_the_negative_one_to_one_range() {
+        assert!(f32s_are_equal(
+            BiPolarNormalizedValue::new(-2.0).load(),
+            -1.0
+        ));
+        assert!(f32s_are_equal(BiPolarNormalizedValue::new(2.0).load(), 1.0));
+        assert!(f32s_are_equal(
+            BiPolarNormalizedValue::new(-0.3).load(),
+            -0.3
+        ));
+    }
+
+    #[test]
+    fn bi_polar_normalized_value_sanitizes_non_finite_input_to_zero() {
+        assert!(f32s_are_equal(
+            BiPolarNormalizedValue::new(f32::NAN).load(),
+            0.0
+        ));
+        assert!(f32s_are_equal(
+            BiPolarNormalizedValue::new(f32::INFINITY).load(),
+            0.0
+        ));
+        assert!(f32s_are_equal(
+            BiPolarNormalizedValue::new(f32::NEG_INFINITY).load(),
+            0.0
+        ));
+    }
+
+    #[test]
+    fn hertz_clamps_to_the_defaults_hertz_range() {
+        assert!(f32s_are_equal(
+            Hertz::new(-100.0).load(),
+            Defaults::MIN_HERTZ_VALUE
+        ));
+        assert!(f32s_are_equal(
+            Hertz::new(Defaults::MAX_HERTZ_VALUE + 1000.0).load(),
+            Defaults::MAX_HERTZ_VALUE
+        ));
+        assert!(f32s_are_equal(Hertz::new(440.0).load(), 440.0));
+    }
+
+    #[test]
+    fn hertz_sanitizes_non_finite_input_to_zero() {
+        assert!(f32s_are_equal(Hertz::new(f32::NAN).load(), 0.0));
+        assert!(f32s_are_equal(Hertz::new(f32::INFINITY).load(), 0.0));
+        assert!(f32s_are_equal(Hertz::new(f32::NEG_INFINITY).load(), 0.0));
+    }
+
+    #[test]
+    fn lfo_range_clamps_to_the_defaults_lfo_range() {
+        assert!(f32s_are_equal(
+            LfoRange::new(-1.0).load(),
+            Defaults::MIN_LFO_RANGE
+        ));
+        assert!(f32s_are_equal(
+            LfoRange::new(Defaults::MAX_LFO_RANGE + 1.0).load(),
+            Defaults::MAX_LFO_RANGE
+        ));
+    }
+
+    #[test]
+    fn lfo_range_sanitizes_non_finite_input_to_the_minimum() {
+        assert!(f32s_are_equal(
+            LfoRange::new(f32::NAN).load(),
+            Defaults::MIN_LFO_RANGE
+        ));
+        assert!(f32s_are_equal(
+            LfoRange::new(f32::INFINITY).load(),
+            Defaults::MIN_LFO_RANGE
+        ));
+        assert!(f32s_are_equal(
+            LfoRange::new(f32::NEG_INFINITY).load(),
+            Defaults::MIN_LFO_RANGE
+        ));
+    }
+
+    #[test]
+    fn balance_clamps_to_the_defaults_balance_range() {
+        assert!(f32s_are_equal(
+            Balance::new(-2.0).load(),
+            Defaults::MIN_BALANCE_RANGE
+        ));
+        assert!(f32s_are_equal(
+            Balance::new(2.0).load(),
+            Defaults::MAX_BALANCE_RANGE
+        ));
+    }
+
+    #[test]
+    fn balance_sanitizes_non_finite_input_to_center() {
+        assert!(f32s_are_equal(
+            Balance::new(f32::NAN).load(),
+            Defaults::BALANCE_CENTER_VALUE
+        ));
+        assert!(f32s_are_equal(
+            Balance::new(f32::INFINITY).load(),
+            Defaults::BALANCE_CENTER_VALUE
+        ));
+        assert!(f32s_are_equal(
+            Balance::new(f32::NEG_INFINITY).load(),
+            Defaults::BALANCE_CENTER_VALUE
+        ));
+    }
+
+    #[test]
+    fn velocity_curve_preserves_zero_as_the_no_velocity_sentinel_rather_than_clamping_it() {
+        // Regression guard for the zero-guard fix noted in AGENTS.md: 0.0 is a meaningful
+        // "no velocity sensitivity" sentinel, distinct from the clamped range below.
+        assert!(f32s_are_equal(VelocityCurve::new(0.0).load(), 0.0));
+        let curve = VelocityCurve::new(1.0);
+        curve.store(0.0);
+        assert!(f32s_are_equal(curve.load(), 0.0));
+    }
+
+    #[test]
+    fn velocity_curve_clamps_non_zero_values_to_the_defaults_exponent_range() {
+        assert!(f32s_are_equal(
+            VelocityCurve::new(0.01).load(),
+            Defaults::MIN_VELOCITY_CURVE_EXPONENT
+        ));
+        assert!(f32s_are_equal(
+            VelocityCurve::new(100.0).load(),
+            Defaults::MAX_VELOCITY_CURVE_EXPONENT
+        ));
+    }
+
+    #[test]
+    fn velocity_curve_sanitizes_non_finite_input_to_zero() {
+        assert!(f32s_are_equal(VelocityCurve::new(f32::NAN).load(), 0.0));
+        assert!(f32s_are_equal(
+            VelocityCurve::new(f32::INFINITY).load(),
+            0.0
+        ));
+        assert!(f32s_are_equal(
+            VelocityCurve::new(f32::NEG_INFINITY).load(),
+            0.0
+        ));
+    }
+
+    #[test]
+    fn thirty_second_notes_round_trips_the_full_u16_range_without_sanitizing() {
+        // Unlike the f32-backed wrapper types above, this is a plain unclamped store/load --
+        // the LFO clock-sync interval accepts any u16, including 0 (handled downstream by the
+        // consuming frequency calculation, not by this type).
+        assert_eq!(ThirtySecondNotes::new(0).load(), 0);
+        assert_eq!(ThirtySecondNotes::new(u16::MAX).load(), u16::MAX);
+        let value = ThirtySecondNotes::new(4);
+        value.store(u16::MAX);
+        assert_eq!(value.load(), u16::MAX);
+    }
+
+    #[test]
+    fn milliseconds_round_trips_the_full_u32_range_without_sanitizing() {
+        assert_eq!(Milliseconds::new(0).load(), 0);
+        assert_eq!(Milliseconds::new(u32::MAX).load(), u32::MAX);
+    }
+
+    #[test]
+    fn cents_round_trips_the_full_i8_range_without_sanitizing() {
+        assert_eq!(Cents::new(i8::MIN).load(), i8::MIN);
+        assert_eq!(Cents::new(i8::MAX).load(), i8::MAX);
+        assert_eq!(Cents::new(0).load(), 0);
+    }
+
+    #[test]
+    fn semitones_round_trips_the_full_i8_range_without_sanitizing() {
+        assert_eq!(Semitones::new(i8::MIN).load(), i8::MIN);
+        assert_eq!(Semitones::new(i8::MAX).load(), i8::MAX);
+    }
+
+    #[test]
+    fn pitch_bend_round_trips_the_full_i16_range_without_sanitizing() {
+        assert_eq!(PitchBend::new(i16::MIN).load(), i16::MIN);
+        assert_eq!(PitchBend::new(i16::MAX).load(), i16::MAX);
+    }
+
+    #[test]
+    fn filter_poles_round_trips_the_full_u8_range_without_sanitizing() {
+        assert_eq!(FilterPoles::new(0).load(), 0);
+        assert_eq!(FilterPoles::new(u8::MAX).load(), u8::MAX);
+    }
 
     #[test]
     fn portamento_buffers_new_floors_zero_to_one() {

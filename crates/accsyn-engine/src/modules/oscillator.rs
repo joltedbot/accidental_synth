@@ -772,6 +772,143 @@ mod tests {
     }
 
     #[test]
+    fn portamento_converges_upward_then_reverses_direction_on_a_downward_retarget() {
+        let mut oscillator = Oscillator::new(48_000, WaveShape::Sine);
+        oscillator.tune(60);
+        oscillator.set_portamento(true, 4);
+        oscillator.portamento.recalculate_increment = true;
+
+        let target_up = Defaults::midi_note_frequency(72);
+        // 4 configured glide buffers; run well past that so it's fully converged.
+        for _ in 0..8 {
+            oscillator.tune(72);
+        }
+        assert!(
+            f32s_are_equal(oscillator.tuning.frequency, target_up),
+            "expected convergence to {target_up}, got {:?}",
+            oscillator.tuning.frequency
+        );
+
+        oscillator.portamento.recalculate_increment = true;
+        oscillator.tune(48);
+        let target_down = Defaults::midi_note_frequency(48);
+        assert!(
+            oscillator.portamento.increment < 0.0,
+            "a downward retarget should produce a negative glide increment"
+        );
+
+        for _ in 0..8 {
+            oscillator.tune(48);
+        }
+        assert!(
+            f32s_are_equal(oscillator.tuning.frequency, target_down),
+            "expected convergence to {target_down}, got {:?}",
+            oscillator.tuning.frequency
+        );
+    }
+
+    #[test]
+    fn portamento_retargeting_mid_glide_resumes_from_the_current_position_not_the_original_start() {
+        let mut oscillator = Oscillator::new(48_000, WaveShape::Sine);
+        oscillator.tune(60);
+        let start_frequency = Defaults::midi_note_frequency(60);
+
+        oscillator.set_portamento(true, 10);
+        oscillator.portamento.recalculate_increment = true;
+        oscillator.tune(72);
+
+        let first_target = Defaults::midi_note_frequency(72);
+        let first_increment = (first_target - start_frequency) / 10.0;
+        let in_flight_frequency = start_frequency + first_increment;
+        assert!(f32s_are_equal(
+            oscillator.tuning.frequency,
+            in_flight_frequency
+        ));
+
+        // Retarget mid-glide, well short of reaching first_target, to a third note.
+        oscillator.portamento.recalculate_increment = true;
+        oscillator.tune(84);
+        let second_target = Defaults::midi_note_frequency(84);
+
+        assert!(
+            f32s_are_equal(oscillator.portamento.target_frequency, second_target),
+            "retargeting should replace the glide target with the new note's frequency"
+        );
+
+        // A glide that correctly resumed from `in_flight_frequency` lands here; a bugged version
+        // that restarted interpolation from `start_frequency` instead would produce a different
+        // (and further-from-target) result.
+        let expected_increment = (second_target - in_flight_frequency) / 10.0;
+        let expected_frequency = in_flight_frequency + expected_increment;
+        assert!(
+            f32s_are_equal(oscillator.tuning.frequency, expected_frequency),
+            "expected {expected_frequency} (resuming from {in_flight_frequency}), got {:?}",
+            oscillator.tuning.frequency
+        );
+    }
+
+    #[test]
+    fn pitch_bend_applies_on_top_of_the_current_portamento_position_not_the_glide_target() {
+        let mut oscillator = Oscillator::new(48_000, WaveShape::Sine);
+        oscillator.tune(60);
+        let start_frequency = Defaults::midi_note_frequency(60);
+
+        oscillator.set_portamento(true, 4);
+        oscillator.portamento.recalculate_increment = true;
+        oscillator.tune(72);
+        let target = Defaults::midi_note_frequency(72);
+        let increment = (target - start_frequency) / 4.0;
+        let after_first_step = start_frequency + increment;
+        assert!(f32s_are_equal(
+            oscillator.tuning.frequency,
+            after_first_step
+        ));
+
+        // Apply pitch bend mid-glide (one octave up) -- no retarget, so the glide continues.
+        oscillator.set_pitch_bend(1200);
+        oscillator.tune(72);
+        let after_second_step = after_first_step + increment;
+        let expected_bent_frequency = math::frequency_from_cents(after_second_step, 1200)
+            .clamp(MIN_NOTE_FREQUENCY, MAX_NOTE_FREQUENCY);
+
+        assert!(
+            f32s_are_equal(oscillator.tuning.frequency, expected_bent_frequency),
+            "expected pitch bend applied on top of the in-flight glide position \
+             ({after_second_step}), got {:?}",
+            oscillator.tuning.frequency
+        );
+
+        // Confirm it's not instead bending the glide *target* directly -- that would give a
+        // materially different value here.
+        let bent_target_directly =
+            math::frequency_from_cents(target, 1200).clamp(MIN_NOTE_FREQUENCY, MAX_NOTE_FREQUENCY);
+        assert!(!f32s_are_equal(
+            oscillator.tuning.frequency,
+            bent_target_directly
+        ));
+    }
+
+    #[test]
+    fn hard_sync_still_triggers_when_the_source_oscillator_is_pitch_modulated() {
+        let sync_buffer = Arc::new(AtomicBool::new(false));
+
+        let mut source = Oscillator::new(44100, WaveShape::Sine);
+        source.set_hard_sync_enabled(true);
+        source.set_hard_sync_role(HardSyncRole::Source(sync_buffer.clone()));
+        source.hard_sync.last_sample = -0.01;
+        assert!(!sync_buffer.load(Relaxed));
+
+        // The pitch-envelope argument shifts adjusted_frequency but must not bypass or otherwise
+        // interfere with the sign-crossing sync detection performed on the generated sample.
+        let _ = source.generate(None, Some(0.5));
+
+        assert!(
+            sync_buffer.load(Relaxed),
+            "sync flag should still be raised on a positive-going zero crossing while pitch-modulated"
+        );
+    }
+
+    #[test]
     fn set_synced_buffer_correctly_sets_sync_role() {
         let mut oscillator = Oscillator::new(44100, WaveShape::Sine);
         assert!(matches!(oscillator.hard_sync.sync_role, HardSyncRole::None));

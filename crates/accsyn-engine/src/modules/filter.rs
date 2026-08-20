@@ -628,6 +628,38 @@ mod tests {
     }
 
     #[test]
+    fn process_combines_key_tracking_envelope_and_modulation_into_the_final_cutoff_frequency() {
+        let mut filter = Filter::new(48_000);
+        let parameters = FilterParameters::default();
+        parameters.cutoff_frequency.store(1000.0);
+        parameters.key_tracking_amount.store(0.75); // above center: tracks upward with pitch
+        parameters.current_note_number.store(76, Relaxed); // above MIDI_CENTER_NOTE_NUMBER (64)
+        filter.set_parameters(&parameters);
+
+        let envelope_amount = 0.5;
+        let modulation_amount = 0.2;
+        let _ = filter.process(0.0, 0.0, envelope_amount, modulation_amount);
+
+        let expected_offset = get_tracking_offset_from_midi_note_number(76, 0.75);
+        assert!(
+            !f32s_are_equal(expected_offset, 1.0),
+            "test setup assumption: key tracking should actually shift the base cutoff here"
+        );
+
+        let key_tracked_cutoff = 1000.0 * expected_offset;
+        let envelope_cutoff =
+            key_tracked_cutoff + ((filter.max_frequency - key_tracked_cutoff) * envelope_amount);
+        let expected_cutoff = (envelope_cutoff + (envelope_cutoff * modulation_amount))
+            .clamp(Defaults::MIN_FILTER_CUTOFF, filter.max_frequency);
+
+        assert!(
+            f32s_are_equal(filter.cutoff_frequency, expected_cutoff),
+            "Expected: {expected_cutoff}, got: {:?}",
+            filter.cutoff_frequency
+        );
+    }
+
+    #[test]
     fn calculate_non_linear_saturation_returns_expected_values() {
         let expected_result = 0.0;
         let result = calculate_non_linear_saturation(0.0);

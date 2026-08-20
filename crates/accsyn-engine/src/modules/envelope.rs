@@ -937,6 +937,73 @@ mod tests {
     }
 
     #[test]
+    fn sustain_pedal_held_defers_gate_off_via_set_gate_until_pedal_released() {
+        let mut envelope = Envelope::new(44100);
+        envelope.set_sustain_pedal(true);
+        envelope.stage = Stage::Sustain;
+
+        let consumed = envelope.set_gate(2); // gate-off event
+        assert!(consumed, "set_gate should report the event was consumed");
+        assert!(
+            envelope.gate_hold,
+            "gate-off while the pedal is held should set gate_hold instead of releasing"
+        );
+        assert_eq!(
+            envelope.stage,
+            Stage::Sustain,
+            "should remain in Sustain while the pedal is held"
+        );
+
+        envelope.set_sustain_pedal(false);
+        assert_eq!(
+            envelope.stage,
+            Stage::Release,
+            "releasing the pedal after a deferred gate-off should trigger the release stage"
+        );
+    }
+
+    #[test]
+    fn sustain_pedal_released_while_not_in_sustain_does_not_force_a_release() {
+        let mut envelope = Envelope::new(44100);
+        envelope.set_sustain_pedal(true);
+        envelope.stage = Stage::Attack;
+
+        envelope.set_sustain_pedal(false);
+
+        assert_eq!(
+            envelope.stage,
+            Stage::Attack,
+            "releasing the pedal outside of Sustain should not interrupt the current stage"
+        );
+    }
+
+    #[test]
+    fn set_is_inverted_mid_attack_flips_the_current_level_and_attack_still_completes() {
+        let mut envelope = Envelope::new(44100);
+        envelope.set_attack_milliseconds(100);
+        envelope.gate_on();
+
+        let mut level_before_invert = 0.0;
+        for _ in 0..10 {
+            level_before_invert = envelope.generate();
+        }
+        assert_eq!(envelope.stage, Stage::Attack);
+
+        envelope.set_is_inverted(true);
+        let expected_level_after_invert = 1.0 - level_before_invert;
+        assert!(f32s_are_equal(envelope.level, expected_level_after_invert));
+
+        // The attack increment was computed for non-inverted mode before the flip; inverting
+        // mid-stage does not recompute it, so the (now-inverted) attack stage counts back down
+        // toward ENVELOPE_MIN_LEVEL using that same increment rather than climbing further.
+        while envelope.stage == Stage::Attack {
+            envelope.generate();
+        }
+        assert_eq!(envelope.stage, Stage::Decay);
+        assert!(f32s_are_equal(envelope.level, ENVELOPE_MIN_LEVEL));
+    }
+
+    #[test]
     fn assign_from_preserves_in_range_attack_ms() {
         let live = EnvelopeParameters::default();
         let preset = EnvelopeParameters::default();

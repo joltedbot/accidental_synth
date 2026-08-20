@@ -191,3 +191,53 @@ impl EffectParameters {
         effect_parameters
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use strum::EnumCount as StrumEnumCount;
+
+    #[test]
+    fn default_all_returns_one_entry_per_effect_index_in_declaration_order() {
+        let defaults = EffectParameters::default_all();
+        let indices: Vec<EffectIndex> = EffectIndex::iter().collect();
+
+        assert_eq!(defaults.len(), indices.len());
+        assert_eq!(defaults.len(), EffectIndex::COUNT);
+
+        for (position, (entry, index)) in defaults.iter().zip(indices.iter()).enumerate() {
+            assert_eq!(
+                entry.name,
+                index.to_string(),
+                "position {position}: entry name did not match its EffectIndex variant"
+            );
+            assert_eq!(
+                entry.parameters.len(),
+                PARAMETERS_PER_EFFECT,
+                "position {position} ({}): wrong parameter count",
+                entry.name
+            );
+            assert!(
+                !entry.is_enabled,
+                "position {position} ({}): default_all should ship every effect disabled",
+                entry.name
+            );
+        }
+    }
+
+    #[test]
+    fn effect_index_from_i32_round_trips_every_valid_discriminant() {
+        for index in EffectIndex::iter() {
+            let discriminant = index as i32;
+            assert_eq!(EffectIndex::from_i32(discriminant), Some(index));
+        }
+    }
+
+    #[test]
+    fn effect_index_from_i32_rejects_out_of_range_discriminants() {
+        assert_eq!(EffectIndex::from_i32(-1), None);
+        #[allow(clippy::cast_possible_wrap)]
+        let past_last_index = EffectIndex::COUNT as i32;
+        assert_eq!(EffectIndex::from_i32(past_last_index), None);
+    }
+}

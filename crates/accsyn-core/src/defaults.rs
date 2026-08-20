@@ -310,3 +310,63 @@ impl Defaults {
         (12543.854, "G9"),
     ];
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::math::f32s_are_equal;
+
+    #[test]
+    fn midi_note_frequencies_table_covers_the_full_seven_bit_midi_range() {
+        assert_eq!(Defaults::MIDI_NOTE_FREQUENCIES.len(), 128);
+    }
+
+    #[test]
+    fn midi_note_frequency_and_name_cover_the_lowest_and_highest_notes() {
+        let (first_frequency, first_name) = Defaults::MIDI_NOTE_FREQUENCIES[0];
+        assert!(f32s_are_equal(
+            Defaults::midi_note_frequency(0),
+            first_frequency
+        ));
+        assert_eq!(Defaults::midi_note_name(0), first_name);
+
+        let (last_frequency, last_name) = Defaults::MIDI_NOTE_FREQUENCIES[127];
+        assert!(f32s_are_equal(
+            Defaults::midi_note_frequency(127),
+            last_frequency
+        ));
+        assert_eq!(Defaults::midi_note_name(127), last_name);
+    }
+
+    #[test]
+    fn midi_note_frequency_masks_out_of_range_note_bytes_into_the_valid_table() {
+        // The lookup masks with MIDI_DATA_BYTE_7BIT_MASK (0x7F) rather than indexing directly,
+        // so a note byte with the high bit set wraps into the valid 0-127 range instead of
+        // panicking on an out-of-bounds index.
+        assert!(f32s_are_equal(
+            Defaults::midi_note_frequency(128),
+            Defaults::midi_note_frequency(0)
+        ));
+        assert!(f32s_are_equal(
+            Defaults::midi_note_frequency(255),
+            Defaults::midi_note_frequency(127)
+        ));
+        assert_eq!(Defaults::midi_note_name(128), Defaults::midi_note_name(0));
+        assert_eq!(Defaults::midi_note_name(255), Defaults::midi_note_name(127));
+    }
+
+    #[test]
+    fn midi_note_frequencies_are_monotonically_increasing() {
+        // Cheap sanity check on the hand-transcribed 128-entry table: a single mis-typed value
+        // (e.g. a decimal-point slip) would break this ordering.
+        for note in 1..128u8 {
+            let previous = Defaults::midi_note_frequency(note - 1);
+            let current = Defaults::midi_note_frequency(note);
+            assert!(
+                current > previous,
+                "note {note}: frequency {current} did not increase over note {}'s {previous}",
+                note - 1
+            );
+        }
+    }
+}

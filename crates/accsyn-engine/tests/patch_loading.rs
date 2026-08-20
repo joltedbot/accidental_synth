@@ -1,3 +1,4 @@
+use accsyn_core::math::f32s_are_equal;
 use accsyn_core::parameter_types::Hertz;
 use accsyn_engine::modules::effects::AudioEffectParameters;
 use accsyn_engine::modules::envelope::{Envelope, EnvelopeParameters, MAX_ATTACK_MILLISECONDS};
@@ -305,6 +306,74 @@ fn programmatic_nan_and_infinity_are_sanitized_through_assign_from() {
     assert!(live.oscillators[0].shape_parameter1.load().is_finite());
     assert!(live.filter.cutoff_frequency.load().is_finite());
     assert!(live.lfos[0].center_value.load().is_finite());
+}
+
+/// Strengthens the finiteness-only checks above: `apply_preset` must copy the *exact* value for
+/// a representative field from every parameter group, not merely "some finite number" -- this
+/// would catch a regression where a field silently stops being copied but happens to still land
+/// on a finite value (e.g. a leftover default).
+#[test]
+fn apply_preset_copies_exact_sentinel_values_for_a_representative_field_per_module() {
+    let preset = ModuleParameters::default();
+    preset.filter.cutoff_frequency.store(1234.5);
+    preset.mixer.level.store(0.42);
+    preset.keyboard.velocity_curve.store(2.5);
+    preset.lfos[0].frequency.store(3.75);
+    preset.envelopes[0].sustain_level.store(0.33);
+    preset.oscillators[0].fine_tune.store(17);
+
+    let live = apply_preset(&preset, preset.effects.len());
+
+    assert!(f32s_are_equal(live.filter.cutoff_frequency.load(), 1234.5));
+    assert!(f32s_are_equal(live.mixer.level.load(), 0.42));
+    assert!(f32s_are_equal(live.keyboard.velocity_curve.load(), 2.5));
+    assert!(f32s_are_equal(live.lfos[0].frequency.load(), 3.75));
+    assert!(f32s_are_equal(live.envelopes[0].sustain_level.load(), 0.33));
+    assert_eq!(live.oscillators[0].fine_tune.load(), 17);
+}
+
+/// Strengthens the effect-copying path specifically: every effect slot must be mapped by
+/// position, carrying over both its enabled state and all four parameters -- not just "some"
+/// slot ending up non-default, which a per-slot off-by-one (copying index N into slot N+1) could
+/// still pass.
+#[test]
+fn apply_preset_maps_every_effect_by_position_preserving_enabled_state_and_parameters() {
+    let effect_count = 3;
+    let preset = ModuleParameters {
+        effects: (0..effect_count)
+            .map(|index| {
+                let effect = AudioEffectParameters::default();
+                effect.is_enabled.store(index % 2 == 0, Relaxed);
+                for (parameter_index, parameter) in effect.parameters.iter().enumerate() {
+                    // Distinctive per (effect, parameter) fingerprint so a swapped index is caught.
+                    #[allow(clippy::cast_precision_loss)]
+                    parameter.store((index * 10 + parameter_index) as f32 / 100.0);
+                }
+                effect
+            })
+            .collect(),
+        ..ModuleParameters::default()
+    };
+
+    let live = apply_preset(&preset, effect_count);
+
+    for index in 0..effect_count {
+        assert_eq!(
+            live.effects[index].is_enabled.load(Relaxed),
+            preset.effects[index].is_enabled.load(Relaxed),
+            "effect at index {index} did not preserve its enabled state"
+        );
+        for (parameter_index, expected_parameter) in
+            preset.effects[index].parameters.iter().enumerate()
+        {
+            let expected = expected_parameter.load();
+            let actual = live.effects[index].parameters[parameter_index].load();
+            assert!(
+                f32s_are_equal(actual, expected),
+                "effect {index} parameter {parameter_index}: expected {expected}, got {actual}"
+            );
+        }
+    }
 }
 
 /// Drives an oscillator/envelope pair built from loaded patch parameters for a short burst and
