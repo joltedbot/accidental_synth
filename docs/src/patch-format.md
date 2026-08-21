@@ -20,7 +20,6 @@ A patch file has the following top-level keys:
 
 ```
 {
-  "clock": {...},
   "effects": [...],
   "envelopes": [...],
   "filter": {...},
@@ -33,21 +32,6 @@ A patch file has the following top-level keys:
 
 All keys are required. The following sections define the structure and valid ranges for each.
 
-## Clock
-
-Single clock object that stores the last known MIDI clock tempo. Used by the engine when no external MIDI clock is present. Changing this wont have any real impact on the synth though as it needs midi clock signal to work and that will just over write it.
-
-| Field | Type | Range | Description |
-|-------|------|-------|-------------|
-| `bpm` | number | > 0 | Tempo in beats per minute |
-
-### Example Clock
-
-```json
-{
-  "bpm": 120
-}
-```
 
 ## Oscillators
 
@@ -153,20 +137,20 @@ Array of 2 LFO objects: [LFO 1, LFO 2].
 
 Low-frequency oscillators provide modulation sources for other parameters.
 
-| Field | Type | Range | Description |
-|-------|------|-------|-------------|
-| `wave_shape` | integer | 0-11 | Waveform shape (see Waveforms table) |
-| `frequency` | number | 0.01-20000.0 | Oscillation frequency in Hz (used when `clock_synced` is false) |
-| `center_value` | number | -1.0 to 1.0 | Center point of modulation range |
-| `range` | number | 0.01-2.0 | Modulation depth (values near 0.01 are effectively no modulation) |
-| `phase` | number | 0.0-1.0 | Starting phase (0.0 to 1.0 wraps one cycle) |
-| `reset` | boolean | | Reset phase to 0 on note-on |
-| `clock_synced` | boolean | | When true, rate is determined by `thirty_second_notes` instead of `frequency` |
-| `thirty_second_notes` | integer | 1–128 | Rate in 32nd note subdivisions when `clock_synced` is true (e.g. 32 = one note per bar in 4/4) |
-| `key_synced` | boolean | | When true, LFO phase resets on MIDI note-on. If `clock_synced` is also true, the reset waits for the next 32nd-note trigger after the key press so the LFO stays on beat |
-| `synced_frequency` | number | | [Performance state](#performance-state-fields) — computed at runtime from clock and `thirty_second_notes`; leave as 0.5 |
-| `sync_triggered` | boolean | | [Performance state](#performance-state-fields) — set by the engine at each 32nd-note clock boundary; leave as false |
-| `gate_flag` | boolean | | [Performance state](#performance-state-fields) — leave as false |
+| Field                 | Type    | Range        | Description                                                                                                                                                              |
+|-----------------------|---------|--------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `wave_shape`          | integer | 0-11         | Waveform shape (see Waveforms table)                                                                                                                                     |
+| `frequency`           | number  | 0.01-20000.0 | Oscillation frequency in Hz (used when `clock_synced` is false)                                                                                                          |
+| `center_value`        | number  | -1.0 to 1.0  | Center point of modulation range                                                                                                                                         |
+| `range`               | number  | 0.01-2.0     | Modulation depth (values near 0.01 are effectively no modulation)                                                                                                        |
+| `phase`               | number  | 0.0-1.0      | Starting phase (0.0 to 1.0 wraps one cycle)                                                                                                                              |
+| `reset`               | boolean |              | Reset phase to 0 on note-on                                                                                                                                              |
+| `clock_synced`        | boolean |              | When true, rate is determined by `thirty_second_notes` instead of `frequency`                                                                                            |
+| `thirty_second_notes` | integer | 1–128        | Rate in 32nd note subdivisions when `clock_synced` is true (e.g. 32 = one note per bar in 4/4)                                                                           |
+| `key_synced`          | boolean |              | When true, LFO phase resets on MIDI note-on. If `clock_synced` is also true, the reset waits for the next 32nd-note trigger after the key press so the LFO stays on beat |
+| `synced_frequency`    | number  |              | [Performance state](#performance-state-fields) — computed at runtime from clock and `thirty_second_notes`; leave as 0.5                                                  |
+| `sync_triggered`      | boolean |              | [Performance state](#performance-state-fields) — set by the engine at each 32nd-note clock boundary; leave as false                                                      |
+| `gate_flag`           | boolean |              | [Performance state](#performance-state-fields) — leave as false                                                                                                          |
 
 ### Example LFO
 
@@ -228,13 +212,13 @@ Each `quad_mixer_inputs` object has:
 
 Single keyboard object controlling MIDI response and velocity sensitivity.
 
-| Field | Type | Range | Description |
-|-------|------|-------|-------------|
-| `pitch_bend_range` | integer | 2-12 | Maximum pitch bend in semitones |
-| `velocity_curve` | number | 0.0-1.0 | Velocity response curve (see [Velocity Curve](#velocity-curve)) |
-| `aftertouch_amount` | number | 0.0-1.0 | Aftertouch modulation depth |
-| `mod_wheel_amount` | number | 0.0-1.0 | Modulation wheel depth |
-| `polarity_flipped` | boolean | | Invert polarity of all pitch-related inputs |
+| Field               | Type    | Range   | Description                                                     |
+|---------------------|---------|---------|-----------------------------------------------------------------|
+| `pitch_bend_range`  | integer | 2-12    | Maximum pitch bend in semitones                                 |
+| `velocity_curve`    | number  | 0.0-1.0 | Velocity response curve (see [Velocity Curve](#velocity-curve)) |
+| `aftertouch_amount` | number  | 0.0-1.0 | Aftertouch modulation depth                                     |
+| `mod_wheel_amount`  | number  | 0.0-1.0 | Modulation wheel depth                                          |
+| `polarity_flipped`  | boolean |         | Invert polarity of all pitch-related inputs                     |
 
 ### Example Keyboard
 
@@ -401,13 +385,13 @@ A value of 0 means no pitch bend (center position). This is a [performance state
 
 `velocity_curve` controls how MIDI velocity maps to amplitude. The value 0.5 is the midpoint:
 
-| Value | Response | Behavior |
-|-------|----------|----------|
-| 0.0 | Fixed | All velocities produce maximum volume |
-| 0.0–0.5 | Compressed | Softer touch still produces relatively loud output |
-| 0.5 | Linear | Velocity maps 1:1 to amplitude |
-| 0.5–1.0 | Expanded | Requires harder touch for loud output |
-| 1.0 | Maximum expansion | Very sensitive to velocity differences |
+| Value   | Response          | Behavior                                           |
+|---------|-------------------|----------------------------------------------------|
+| 0.0     | Fixed             | All velocities produce maximum volume              |
+| 0.0–0.5 | Compressed        | Softer touch still produces relatively loud output |
+| 0.5     | Linear            | Velocity maps 1:1 to amplitude                     |
+| 0.5–1.0 | Expanded          | Requires harder touch for loud output              |
+| 1.0     | Maximum expansion | Very sensitive to velocity differences             |
 
 ### Parameter Validation
 
@@ -590,12 +574,11 @@ Here is a simplified example of a sawtooth lead patch with portamento:
     { "name": "Wave Rectifier", "is_enabled": false, "parameters": [0, 0, 0, 0] },
     { "name": "Chorus", "is_enabled": true, "parameters": [1.0, 0.2, 0.0, 0.3] },
     { "name": "Flanger", "is_enabled": false, "parameters": [0.5,0.0633,0.5,0.5] },
+    { "name": "Phaser", "is_enabled": false, "parameters": [0.5,0.0633,0.5,0.5] },
     { "name": "Auto-Pan", "is_enabled": false, "parameters": [0, 0, 0, 0] },
     { "name": "Tremolo", "is_enabled": false, "parameters": [0, 0, 0, 0] },
-    { "name": "Delay", "is_enabled": false, "parameters": [0, 0, 0, 0] }
-  ],
-  "clock": {
-    "bpm": 1
-  }
+    { "name": "Delay", "is_enabled": false, "parameters": [0, 0, 0, 0] },
+    { "name": "Utility Filter", "is_enabled": false, "parameters": [0, 0, 0, 0] }
+  ]
 }
 ```

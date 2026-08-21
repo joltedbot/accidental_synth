@@ -381,10 +381,6 @@ A multi-mode ZDF/TPT state-variable filter (Zavalishin/Simper). It is intended a
 sound 
 modifying elements, other than the final output soft clipper, to give you final control over the frequency of your sound design.
 
-### 13 — Delay
-
-A simple stereo delay
-
 | Control              | Description                                                               |
 |----------------------|---------------------------------------------------------------------------|
 | **Cutoff Frequency** | 20hz to somewhere between 16.8kHz and 20kHz depending on your sample rate |
