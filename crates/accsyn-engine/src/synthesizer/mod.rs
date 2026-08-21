@@ -222,7 +222,7 @@ pub struct ModuleParameters {
     #[serde(default)]
     pub effects: Vec<AudioEffectParameters>,
     /// Parameters for clock and clock synchronization
-    #[serde(default)]
+    #[serde(default, skip_serializing)]
     pub clock: ClockParameters,
 }
 
