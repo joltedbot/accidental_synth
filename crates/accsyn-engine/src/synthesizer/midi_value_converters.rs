@@ -3,8 +3,8 @@ use crate::modules::oscillator::{
     FIRST_WAVE_SHAPE_INDEX, LAST_WAVE_SHAPE_INDEX, OscillatorParameters,
 };
 use crate::synthesizer::constants::{
-    CENTS_PER_SEMITONE, MAX_MIDI_KEY_VELOCITY, MIDI_VALUE_TO_BOOL_SWITCH_ON_VALUE,
-    NORMAL_TO_BOOL_SWITCH_ON_VALUE, PITCH_BEND_AMOUNT_MAX_VALUE, PITCH_BEND_AMOUNT_ZERO_POINT,
+    MAX_MIDI_KEY_VELOCITY, MIDI_VALUE_TO_BOOL_SWITCH_ON_VALUE, NORMAL_TO_BOOL_SWITCH_ON_VALUE,
+    PITCH_BEND_AMOUNT_MAX_VALUE, PITCH_BEND_AMOUNT_ZERO_POINT,
 };
 use accsyn_core::casting::{
     f32_to_i16_clamped, f32_to_u8_clamped, f64_to_i32_clamped, f64_to_u32_clamped,
@@ -224,7 +224,7 @@ pub fn update_current_note_from_midi_pitch_bend(
     range_in_semitones: u8,
     oscillators: &[OscillatorParameters; 4],
 ) {
-    let max_bend_in_cents = u16::from(range_in_semitones) * CENTS_PER_SEMITONE;
+    let max_bend_in_cents = u16::from(range_in_semitones) * u16::from(Defaults::CENTS_PER_SEMITONE);
     for oscillator in oscillators {
         if pitch_bend_amount == PITCH_BEND_AMOUNT_ZERO_POINT {
             oscillator.pitch_bend.store(0);

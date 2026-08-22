@@ -420,8 +420,8 @@ pub fn start_ui_update_listener(
                     // Pitch bend range is bounded to a small value (MINIMUM..=MAXIMUM, e.g. 1–12), well within i32
                     let pitch_bend = u32_to_i32_clamped(normal_value_to_unsigned_integer_range(
                         range,
-                        Defaults::MIN_PITCH_BEND_RANGE,
-                        Defaults::MAX_PITCH_BEND_RANGE,
+                        Defaults::MIN_PITCH_BEND_RANGE as u32,
+                        Defaults::MAX_PITCH_BEND_RANGE as u32,
                     ));
                     global_options_values.pitch_bend_range = pitch_bend;
                     set_global_options_values(&ui_weak_thread, global_options_values);

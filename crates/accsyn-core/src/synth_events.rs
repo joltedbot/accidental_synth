@@ -1,7 +1,7 @@
 use crate::casting::f32_to_u16_clamped;
 use anyhow::{Result, anyhow};
 use strum::EnumCount as LfoEnumCount;
-use strum_macros::{EnumCount, EnumIter, FromRepr};
+use strum_macros::{Display, EnumCount, EnumIter, FromRepr};
 
 /// Parameter change events sent to the synthesizer from the UI and MIDI subsystems.
 #[derive(Debug)]
@@ -99,16 +99,20 @@ pub enum SynthesizerUpdateEvents {
 }
 
 /// Index identifying each oscillator in the synthesizer.
-#[derive(Debug, Clone, Copy, EnumCount, EnumIter, FromRepr)]
+#[derive(Debug, Clone, Copy, EnumCount, EnumIter, FromRepr, Display)]
 #[repr(i32)]
 pub enum OscillatorIndex {
     /// Sub-oscillator (index 0).
+    #[strum(to_string = "sub-oscillator")]
     Sub = 0,
     /// Oscillator 1 (index 1).
+    #[strum(to_string = "oscillator1")]
     One = 1,
     /// Oscillator 2 (index 2).
+    #[strum(to_string = "oscillator2")]
     Two = 2,
     /// Oscillator 3 (index 3).
+    #[strum(to_string = "oscillator3")]
     Three = 3,
 }
 
@@ -121,12 +125,14 @@ impl OscillatorIndex {
 }
 
 /// Index identifying each LFO in the synthesizer.
-#[derive(Debug, Clone, Copy, EnumCount, EnumIter, FromRepr)]
+#[derive(Debug, Clone, Copy, EnumCount, EnumIter, FromRepr, Display)]
 #[repr(i32)]
 pub enum LFOIndex {
     /// Mod wheel LFO (index 0).
+    #[strum(to_string = "modwheel")]
     ModWheel = 0,
     /// Filter modulation LFO (index 1).
+    #[strum(to_string = "filter")]
     Filter = 1,
 }
 
@@ -139,14 +145,17 @@ impl LFOIndex {
 }
 
 /// Index identifying each envelope generator in the synthesizer.
-#[derive(Debug, Clone, Copy, EnumCount, EnumIter, FromRepr)]
+#[derive(Debug, Clone, Copy, EnumCount, EnumIter, FromRepr, Display)]
 #[repr(i32)]
 pub enum EnvelopeIndex {
     /// Amplitude envelope (index 0).
+    #[strum(to_string = "amp")]
     Amp = 0,
     /// Filter modulation envelope (index 1).
+    #[strum(to_string = "filter")]
     Filter = 1,
     /// Pitch envelope (index 2)
+    #[strum(to_string = "pitch")]
     Pitch = 2,
 }
 

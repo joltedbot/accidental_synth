@@ -41,8 +41,12 @@ pub struct FilterParameters {
 impl FilterParameters {
     /// Replace all the values in this `FilterParameters` with the values from the provided `FilterParameters`.
     pub fn assign_from(&self, parameters: &FilterParameters) {
-        self.cutoff_frequency
-            .store(parameters.cutoff_frequency.load());
+        self.cutoff_frequency.store(
+            parameters
+                .cutoff_frequency
+                .load()
+                .clamp(Defaults::MIN_FILTER_CUTOFF, Defaults::MAX_FILTER_CUTOFF),
+        );
         self.resonance.store(parameters.resonance.load());
         self.filter_poles.store(parameters.filter_poles.load());
         self.key_tracking_amount

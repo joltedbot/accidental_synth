@@ -17,46 +17,46 @@ pub trait AudioEffect {
 #[repr(i32)]
 pub enum EffectIndex {
     /// Soft saturation distortion effect.
-    #[strum(to_string = "Saturation")]
+    #[strum(to_string = "saturation")]
     Saturation,
     /// Dynamic range compressor effect.
-    #[strum(to_string = "Colour Compressor")]
+    #[strum(to_string = "compressor")]
     Compressor,
     /// Wavefolder distortion effect.
-    #[strum(to_string = "Wave Folder")]
+    #[strum(to_string = "wavefolder")]
     WaveFolder,
     /// Bit-shifting digital distortion effect.
-    #[strum(to_string = "Bit Crusher")]
+    #[strum(to_string = "bitcrusher")]
     BitCrusher,
     /// Hard clipper distortion effect.
-    #[strum(to_string = "Clipper")]
+    #[strum(to_string = "clipper")]
     Clipper,
     /// Gate Clipping effect.
-    #[strum(to_string = "Gate Clipping")]
+    #[strum(to_string = "gate")]
     Gate,
     /// Full-wave rectifier distortion effect.
-    #[strum(to_string = "Wave Rectifier")]
+    #[strum(to_string = "rectifier")]
     Rectifier,
     /// Stereo Chorus effect.
-    #[strum(to_string = "Chorus")]
+    #[strum(to_string = "chorus")]
     Chorus,
     /// Flanger effect.
-    #[strum(to_string = "Flanger")]
+    #[strum(to_string = "flanger")]
     Flanger,
     /// Phaser effect.
-    #[strum(to_string = "Phaser")]
+    #[strum(to_string = "phaser")]
     Phaser,
     /// Automatic stereo panning effect.
-    #[strum(to_string = "Auto-Pan")]
+    #[strum(to_string = "autopan")]
     AutoPan,
     /// Amplitude tremolo modulation effect.
-    #[strum(to_string = "Tremolo")]
+    #[strum(to_string = "tremolo")]
     Tremolo,
     /// Stereo delay effect with feedback.
-    #[strum(to_string = "Delay")]
+    #[strum(to_string = "delay")]
     Delay,
     /// Multi-mode utility filter effect (lowpass/highpass/bandpass/notch).
-    #[strum(to_string = "Utility Filter")]
+    #[strum(to_string = "filter")]
     Filter,
 }
 

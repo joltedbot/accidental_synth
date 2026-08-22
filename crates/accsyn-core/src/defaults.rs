@@ -23,7 +23,8 @@ impl Defaults {
     pub const BUFFER_SIZE_INDEX: usize = 2;
     /// Available audio buffer sizes in samples.
     pub const SUPPORTED_BUFFER_SIZES: [u32; 5] = [64, 128, 256, 512, 1024];
-
+    /// Number of cents in a semitone
+    pub const CENTS_PER_SEMITONE: u8 = 100;
     // Mixer Defaults
     /// Default output mixer level (0.0–1.0).
     pub const OUTPUT_MIXER_LEVEL: f32 = 0.8;
@@ -62,10 +63,12 @@ impl Defaults {
     /// Maximum velocity curve exponent value
     pub const MAX_VELOCITY_CURVE_EXPONENT: f32 = 4.0;
     /// Minimum allowed pitch bend range in semitones.
-    pub const MIN_PITCH_BEND_RANGE: u32 = 2;
+    pub const MIN_PITCH_BEND_RANGE: u8 = 2;
     /// Maximum allowed pitch bend range in semitones.
-    pub const MAX_PITCH_BEND_RANGE: u32 = 12;
-
+    pub const MAX_PITCH_BEND_RANGE: u8 = 12;
+    /// Maximum Pitch Bend in Cents
+    pub const MAX_PITCH_BEND_CENTS: i16 =
+        Defaults::MAX_PITCH_BEND_RANGE as i16 * Defaults::CENTS_PER_SEMITONE as i16;
     // Effects Constants
     /// Default filter effect parameters: [cutoff, resonance, unused, unused].
     pub const FILTER_PARAMETERS: [f32; 4] = [1.0, 0.0, 0.0, 0.0];
@@ -123,6 +126,10 @@ impl Defaults {
     pub const MIN_FILTER_RESONANCE: f32 = 0.0;
     /// Maximum filter resonance (0.0–1.0).
     pub const MAX_FILTER_RESONANCE: f32 = 0.90;
+    /// Minimum Number of filter Poles
+    pub const MIN_FILTER_POLES: u8 = 1;
+    /// Maximum Number of filter Poles
+    pub const MAX_FILTER_POLES: u8 = 4;
     /// Minimum LFO frequency in Hz.
     pub const MIN_LFO_FREQUENCY: f32 = 0.01;
     /// Maximum LFO frequency in Hz.

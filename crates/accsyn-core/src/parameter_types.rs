@@ -454,8 +454,16 @@ impl PitchBend {
     #[must_use]
     pub fn new(bend: i16) -> Self {
         Self {
-            value: AtomicI16::new(bend),
+            value: AtomicI16::new(PitchBend::sanitize(bend)),
         }
+    }
+
+    #[inline]
+    fn sanitize(bend: i16) -> i16 {
+        bend.clamp(
+            -Defaults::MAX_PITCH_BEND_CENTS,
+            Defaults::MAX_PITCH_BEND_CENTS,
+        )
     }
 
     /// Loads the current pitch bend value.
@@ -467,7 +475,8 @@ impl PitchBend {
     /// Stores a new pitch bend value.
     #[inline]
     pub fn store(&self, bend: i16) {
-        self.value.store(bend, Ordering::Relaxed);
+        self.value
+            .store(PitchBend::sanitize(bend), Ordering::Relaxed);
     }
 }
 
@@ -504,8 +513,13 @@ impl FilterPoles {
     #[must_use]
     pub fn new(poles: u8) -> Self {
         Self {
-            value: AtomicU8::new(poles),
+            value: AtomicU8::new(FilterPoles::sanitize(poles)),
         }
+    }
+
+    #[inline]
+    fn sanitize(value: u8) -> u8 {
+        value.clamp(Defaults::MIN_FILTER_POLES, Defaults::MAX_FILTER_POLES)
     }
 
     /// Loads the current pole count.
@@ -517,7 +531,8 @@ impl FilterPoles {
     /// Stores a new pole count.
     #[inline]
     pub fn store(&self, poles: u8) {
-        self.value.store(poles, Ordering::Relaxed);
+        self.value
+            .store(FilterPoles::sanitize(poles), Ordering::Relaxed);
     }
 }
 
@@ -932,15 +947,37 @@ mod tests {
     }
 
     #[test]
-    fn pitch_bend_round_trips_the_full_i16_range_without_sanitizing() {
-        assert_eq!(PitchBend::new(i16::MIN).load(), i16::MIN);
-        assert_eq!(PitchBend::new(i16::MAX).load(), i16::MAX);
+    fn pitch_bend_clamps_to_the_defaults_max_pitch_bend_cents_range() {
+        assert_eq!(
+            PitchBend::new(i16::MIN).load(),
+            -Defaults::MAX_PITCH_BEND_CENTS
+        );
+        assert_eq!(
+            PitchBend::new(i16::MAX).load(),
+            Defaults::MAX_PITCH_BEND_CENTS
+        );
+        assert_eq!(PitchBend::new(0).load(), 0);
     }
 
     #[test]
-    fn filter_poles_round_trips_the_full_u8_range_without_sanitizing() {
-        assert_eq!(FilterPoles::new(0).load(), 0);
-        assert_eq!(FilterPoles::new(u8::MAX).load(), u8::MAX);
+    fn pitch_bend_store_re_sanitizes_on_every_call() {
+        let bend = PitchBend::new(0);
+        bend.store(i16::MIN);
+        assert_eq!(bend.load(), -Defaults::MAX_PITCH_BEND_CENTS);
+    }
+
+    #[test]
+    fn filter_poles_clamps_to_the_defaults_filter_poles_range() {
+        assert_eq!(FilterPoles::new(0).load(), Defaults::MIN_FILTER_POLES);
+        assert_eq!(FilterPoles::new(u8::MAX).load(), Defaults::MAX_FILTER_POLES);
+        assert_eq!(FilterPoles::new(3).load(), 3);
+    }
+
+    #[test]
+    fn filter_poles_store_re_sanitizes_on_every_call() {
+        let poles = FilterPoles::new(3);
+        poles.store(0);
+        assert_eq!(poles.load(), Defaults::MIN_FILTER_POLES);
     }
 
     #[test]
