@@ -14,11 +14,7 @@ impl BitCrusher {
 }
 
 impl AudioEffect for BitCrusher {
-    fn process_samples(
-        &mut self,
-        samples: (f32, f32),
-        effect: &Parameters,
-    ) -> (f32, f32) {
+    fn process_samples(&mut self, samples: (f32, f32), effect: &Parameters) -> (f32, f32) {
         if !effect.is_enabled {
             return samples;
         }
@@ -65,12 +61,7 @@ mod tests {
         let mut bitcrusher = BitCrusher::new();
         let effect = Parameters {
             is_enabled: false,
-            parameters: [
-                0.5,
-                0.0,
-                0.0,
-                0.0,
-            ],
+            parameters: [0.5, 0.0, 0.0, 0.0],
         };
         let input = (0.6, -0.4);
 

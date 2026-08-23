@@ -1,11 +1,10 @@
 use crate::modules::effects;
-use crate::modules::effects::{AudioEffect, Parameters};
 use crate::modules::effects::constants::{
     DELAY_SMOOTHING_FACTOR, MAX_DELAY_SAMPLES, MIN_DELAY_SAMPLES,
 };
+use crate::modules::effects::{AudioEffect, Parameters};
 use crate::synthesizer::midi_value_converters::normal_value_to_unsigned_integer_range;
 use accsyn_core::casting::f32_to_usize_clamped;
-
 
 // Ensure MAX_DELAY_SAMPLES is a power of 2 to guarantee the bitwise wrapping logic is safe
 const _: () = assert!(MAX_DELAY_SAMPLES.is_power_of_two());

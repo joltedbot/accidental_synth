@@ -1,10 +1,10 @@
 use crate::modules::effects;
 use crate::modules::effects::constants::{
     CHORUS_DEFAULT_DELAY_MILLISECONDS, CHORUS_DEFAULT_LFO_RANGE, CHORUS_FEEDBACK_SCALE_FACTOR,
-    CHORUS_LFO1_PHASE, CHORUS_LFO2_PHASE,
-    CHORUS_LFO_CENTER_VALUE, CHORUS_LFO_FREQUENCY_COEFFICIENT, CHORUS_LFO_FREQUENCY_SCALE_FACTOR, DELAY_SMOOTHING_FACTOR, MAX_CHORUS_DELAY_SAMPLES,
+    CHORUS_LFO_CENTER_VALUE, CHORUS_LFO_FREQUENCY_COEFFICIENT, CHORUS_LFO_FREQUENCY_SCALE_FACTOR,
+    CHORUS_LFO1_PHASE, CHORUS_LFO2_PHASE, DELAY_SMOOTHING_FACTOR, MAX_CHORUS_DELAY_SAMPLES,
 };
-use crate::modules::effects::{wet_dry_blend, AudioEffect, Parameters};
+use crate::modules::effects::{AudioEffect, Parameters, wet_dry_blend};
 use crate::modules::lfo::Lfo;
 use accsyn_core::casting::f32_to_usize_clamped;
 use accsyn_core::defaults::Defaults;

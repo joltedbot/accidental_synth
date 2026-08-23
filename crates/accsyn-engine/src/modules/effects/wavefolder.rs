@@ -1,6 +1,5 @@
-use crate::modules::effects::{AudioEffect, Parameters};
 use crate::modules::effects::constants::MAX_THRESHOLD;
-
+use crate::modules::effects::{AudioEffect, Parameters};
 
 pub struct WaveFolder {}
 impl WaveFolder {

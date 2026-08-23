@@ -56,12 +56,10 @@ impl EffectIndex {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use strum::{EnumCount as StrumEnumCount, IntoEnumIterator};
-
 
     #[test]
     fn effect_index_from_i32_round_trips_every_valid_discriminant() {

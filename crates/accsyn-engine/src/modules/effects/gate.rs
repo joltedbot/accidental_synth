@@ -1,7 +1,6 @@
 use crate::modules::effects::{AudioEffect, Parameters};
 use accsyn_core::defaults::Defaults;
 
-
 const THRESHOLD_INDEX: usize = 0;
 const PREGAIN_INDEX: usize = 1;
 const POSTGAIN_INDEX: usize = 2;

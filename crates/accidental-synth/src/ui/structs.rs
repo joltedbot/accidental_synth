@@ -1,4 +1,3 @@
-
 use crate::ui::constants::{DEFAULT_FINE_TUNE_NORMAL_VALUE, MIDI_CHANNEL_LIST};
 use accsyn_core::defaults::Defaults;
 use accsyn_core::math::{

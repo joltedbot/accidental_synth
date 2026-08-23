@@ -1,7 +1,7 @@
-use crate::modules::effects::{AudioEffect, Parameters};
 use crate::modules::effects::constants::{
     DEFAULT_LFO_WAVESHAPE_INDEX, TREMOLO_LFO_CENTER_VALUE, TREMOLO_LFO_RANGE, TREMOLO_MAX_DEPTH,
 };
+use crate::modules::effects::{AudioEffect, Parameters};
 use crate::modules::lfo::Lfo;
 use crate::synthesizer::midi_value_converters::{
     exponential_curve_lfo_frequency_from_normal_value, normal_value_to_wave_shape_index,

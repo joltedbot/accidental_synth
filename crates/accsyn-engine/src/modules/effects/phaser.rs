@@ -1,4 +1,4 @@
-use crate::modules::effects::{wet_dry_blend, AudioEffect, Parameters};
+use crate::modules::effects::{AudioEffect, Parameters, wet_dry_blend};
 use crate::modules::lfo::Lfo;
 use crate::modules::oscillator::WaveShape;
 use crate::modules::phase_shift_all_pass::PhaseShiftAllPass;

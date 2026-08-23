@@ -56,6 +56,7 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
     ("Bass Erosion*", include_str!("patches/bass-erosion.json")),
     ("Bright Lead*", include_str!("patches/bright-lead.json")),
     ("Buzz Brass*", include_str!("patches/buzz-brass.json")),
+    ("Celestial Pad*", include_str!("patches/celestial-pad.json")),
     ("Chorus Organ*", include_str!("patches/chorus-organ.json")),
     ("Deep Bass*", include_str!("patches/deep-bass.json")),
     (
@@ -76,6 +77,7 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
         include_str!("patches/electric-piano.json"),
     ),
     ("FM Bells*", include_str!("patches/fm-bells.json")),
+    ("FM Organ Lead*", include_str!("patches/fm-organ-lead.json")),
     (
         "Guys I Thing I Broke It*",
         include_str!("patches/guys-I-think-I-Broke-It.json"),
@@ -93,8 +95,17 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
         include_str!("patches/major-6-bounce.json"),
     ),
     (
+        "Modulated Bass*",
+        include_str!("patches/modulated-bass.json"),
+    ),
+    (
         "Noisecore Drone*",
         include_str!("patches/noisecore-drone.json"),
+    ),
+    ("Phase Bass*", include_str!("patches/phase-bass.json")),
+    (
+        "Phase Distortion Bass*",
+        include_str!("patches/phase-distortion-bass.json"),
     ),
     (
         "Phase Mod Bass Pulse*",
@@ -104,6 +115,7 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
     ("Plucky Keys*", include_str!("patches/plucky-keys.json")),
     ("Power Chords*", include_str!("patches/power-chords.json")),
     ("Rave Chord*", include_str!("patches/rave-chord.json")),
+    ("Reese Bass*", include_str!("patches/reese-bass.json")),
     (
         "Reverse Bass Swells*",
         include_str!("patches/reverse-bass-swells.json"),

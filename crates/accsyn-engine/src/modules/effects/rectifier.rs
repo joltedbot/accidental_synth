@@ -2,7 +2,6 @@ use crate::modules::effects;
 use crate::modules::effects::{AudioEffect, Parameters};
 use crate::synthesizer::midi_value_converters::normal_value_to_bool;
 
-
 pub struct Rectifier {}
 
 impl Rectifier {

@@ -2,9 +2,15 @@ use crate::ui::constants::{
     AUDIO_DEVICE_CHANNEL_INDEX_TO_NAME_OFFSET, AUDIO_DEVICE_CHANNEL_NULL_VALUE,
     MIDI_SCREEN_TOTAL_SLOTS, MONO_CHANNEL_COUNT,
 };
-use crate::ui::structs::{UIAudioDevice, UIEffect, UIEnvelope, UIFilterCutoff, UIFilterOptions, UIGlobalOptions, UILfo, UIMidiPort, UIMixer, UIOscillator};
-use crate::ui::{slint_effect_values_from_ui_effect_parameters, slint_patches_list_from_ui_patches_list, slint_patches_save_status_from_ui_patch_save_status};
-use crate::{ui, AccidentalSynth, Mixer};
+use crate::ui::structs::{
+    UIAudioDevice, UIEffect, UIEnvelope, UIFilterCutoff, UIFilterOptions, UIGlobalOptions, UILfo,
+    UIMidiPort, UIMixer, UIOscillator,
+};
+use crate::ui::{
+    slint_effect_values_from_ui_effect_parameters, slint_patches_list_from_ui_patches_list,
+    slint_patches_save_status_from_ui_patch_save_status,
+};
+use crate::{AccidentalSynth, Mixer, ui};
 use accsyn_core::synth_events::{EnvelopeIndex, LFOIndex};
 use accsyn_core::ui_events::EnvelopeStage;
 use accsyn_engine::synthesizer::midi_value_converters::normal_value_to_bool;
@@ -348,18 +354,15 @@ pub fn set_global_options_values(
     );
 }
 
-pub fn set_effect_values(
-    ui_weak_thread: &Weak<AccidentalSynth>,
-    effect_values: &Vec<UIEffect>,
-) {
+pub fn set_effect_values(ui_weak_thread: &Weak<AccidentalSynth>, effect_values: &[UIEffect]) {
     let ui_effect_values = effect_values.to_vec();
 
     log_ui_upgrade_failure(
         "set_effect_display",
         ui_weak_thread.upgrade_in_event_loop(move |ui| {
-            ui.set_effects_values(
-                slint_effect_values_from_ui_effect_parameters(&ui_effect_values),
-            );
+            ui.set_effects_values(slint_effect_values_from_ui_effect_parameters(
+                &ui_effect_values,
+            ));
         }),
     );
 }

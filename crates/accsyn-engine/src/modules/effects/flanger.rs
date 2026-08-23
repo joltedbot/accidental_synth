@@ -4,7 +4,7 @@ use crate::modules::effects::constants::{
     FLANGER_FEEDBACK_SCALE_FACTOR, FLANGER_LFO_CENTER_VALUE, FLANGER_LFO_FREQUENCY_COEFFICIENT,
     FLANGER_LFO_FREQUENCY_SCALE_FACTOR, FLANGER_LFO_PHASE, MAX_FLANGER_DELAY_SAMPLES,
 };
-use crate::modules::effects::{wet_dry_blend, AudioEffect, Parameters};
+use crate::modules::effects::{AudioEffect, Parameters, wet_dry_blend};
 use crate::modules::lfo::Lfo;
 use accsyn_core::casting::f32_to_usize_clamped;
 

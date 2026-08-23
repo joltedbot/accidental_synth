@@ -76,7 +76,6 @@
       "amount": 0.7,
       "attack_ms": 50,
       "decay_ms": 500,
-      "gate_flag": 0,
       "is_inverted": false,
       "release_ms": 1000,
       "sustain_level": 0.5,
@@ -86,7 +85,6 @@
       "amount": 0.6,
       "attack_ms": 10,
       "decay_ms": 800,
-      "gate_flag": 0,
       "is_inverted": true,
       "release_ms": 400,
       "sustain_level": 0.3,
@@ -96,7 +94,6 @@
       "amount": 1,
       "attack_ms": 1,
       "decay_ms": 200,
-      "gate_flag": 0,
       "is_inverted": false,
       "release_ms": 10,
       "sustain_level": 0,
@@ -104,7 +101,6 @@
     }
   ],
   "filter": {
-    "current_note_number": 0,
     "cutoff_frequency": 5000,
     "filter_poles": 2,
     "key_tracking_amount": 0.8,
@@ -122,29 +118,23 @@
       "center_value": 1.0,
       "frequency": 3.5,
       "synced_frequency": 0.5,
-      "sync_triggered": false,
       "thirty_second_notes": 32,
       "clock_synced": false,
       "key_synced": false,
       "phase": 0.25,
       "range": 2.0,
-      "reset": true,
-      "wave_shape": 3,
-      "gate_flag": false
+      "wave_shape": 3
     },
     {
       "center_value": 0,
       "frequency": 0.5,
       "synced_frequency": 0.5,
-      "sync_triggered": false,
       "thirty_second_notes": 32,
       "clock_synced": false,
       "key_synced": false,
       "phase": 0.5,
       "range": 0.8,
-      "reset": false,
-      "wave_shape": 1,
-      "gate_flag": false
+      "wave_shape": 1
     }
   ],
   "mixer": {
@@ -180,7 +170,6 @@
       "clipper_boost": 10,
       "course_tune": -7,
       "fine_tune": 20,
-      "gate_flag": false,
       "hard_sync_enabled": true,
       "key_sync_enabled": true,
       "pitch_bend": 0,
@@ -195,7 +184,6 @@
       "clipper_boost": 5,
       "course_tune": 5,
       "fine_tune": -30,
-      "gate_flag": false,
       "hard_sync_enabled": false,
       "key_sync_enabled": false,
       "pitch_bend": 0,
@@ -210,7 +198,6 @@
       "clipper_boost": 0,
       "course_tune": 12,
       "fine_tune": 0,
-      "gate_flag": false,
       "hard_sync_enabled": false,
       "key_sync_enabled": true,
       "pitch_bend": 0,
@@ -225,7 +212,6 @@
       "clipper_boost": 20,
       "course_tune": -12,
       "fine_tune": 50,
-      "gate_flag": false,
       "hard_sync_enabled": true,
       "key_sync_enabled": false,
       "pitch_bend": 0,
@@ -236,8 +222,5 @@
       "wave_shape_index": 8,
       "pitch_envelope_amount": 0
     }
-  ],
-  "clock": {
-    "bpm": 1
-  }
+  ]
 }

@@ -1,0 +1,286 @@
+{
+  "filter": {
+    "cutoff_frequency": 1771.0243,
+    "resonance": 0.0,
+    "filter_poles": 2,
+    "key_tracking_amount": 0.5
+  },
+  "mixer": {
+    "level": 1.0,
+    "balance": 0.0,
+    "is_muted": false,
+    "soft_clip_is_enabled": true,
+    "quad_mixer_inputs": [
+      {
+        "level": 0.0,
+        "balance": 0.0,
+        "mute": false
+      },
+      {
+        "level": 1.0,
+        "balance": 0.0,
+        "mute": false
+      },
+      {
+        "level": 1.0,
+        "balance": -0.09031248,
+        "mute": false
+      },
+      {
+        "level": 1.0,
+        "balance": 0.09984374,
+        "mute": false
+      }
+    ]
+  },
+  "keyboard": {
+    "mod_wheel_amount": 0.0,
+    "aftertouch_amount": 0.0,
+    "velocity_curve": 0.0,
+    "polarity_flipped": false,
+    "pitch_bend_range": 12
+  },
+  "lfos": [
+    {
+      "frequency": 2.0,
+      "synced_frequency": 0.5,
+      "thirty_second_notes": 32,
+      "clock_synced": false,
+      "key_synced": false,
+      "center_value": 1.0,
+      "range": 2.0,
+      "phase": 0.0,
+      "wave_shape": 0
+    },
+    {
+      "frequency": 0.75225794,
+      "synced_frequency": 0.5,
+      "thirty_second_notes": 256,
+      "clock_synced": false,
+      "key_synced": false,
+      "center_value": 0.0,
+      "range": 1.0,
+      "phase": 0.0,
+      "wave_shape": 0
+    }
+  ],
+  "envelopes": [
+    {
+      "attack_ms": 40,
+      "decay_ms": 2031,
+      "release_ms": 512,
+      "sustain_level": 0.6525608,
+      "amount": 1.0,
+      "sustain_pedal": false,
+      "is_inverted": false
+    },
+    {
+      "attack_ms": 52,
+      "decay_ms": 247,
+      "release_ms": 233,
+      "sustain_level": 0.0,
+      "amount": 0.0,
+      "sustain_pedal": false,
+      "is_inverted": false
+    },
+    {
+      "attack_ms": 1,
+      "decay_ms": 121,
+      "release_ms": 10,
+      "sustain_level": 0.0,
+      "amount": 1.0,
+      "sustain_pedal": false,
+      "is_inverted": false
+    }
+  ],
+  "oscillators": [
+    {
+      "fine_tune": 0,
+      "course_tune": 0,
+      "pitch_bend": 0,
+      "shape_parameter1": 0.0,
+      "shape_parameter2": 0.0,
+      "wave_shape_index": 0,
+      "key_sync_enabled": false,
+      "hard_sync_enabled": false,
+      "portamento_enabled": false,
+      "portamento_time": 7,
+      "clipper_boost": 0,
+      "pitch_envelope_amount": 0.0
+    },
+    {
+      "fine_tune": 0,
+      "course_tune": 0,
+      "pitch_bend": 0,
+      "shape_parameter1": 0.19329144,
+      "shape_parameter2": 0.5965523,
+      "wave_shape_index": 8,
+      "key_sync_enabled": false,
+      "hard_sync_enabled": false,
+      "portamento_enabled": false,
+      "portamento_time": 7,
+      "clipper_boost": 0,
+      "pitch_envelope_amount": 0.0
+    },
+    {
+      "fine_tune": -7,
+      "course_tune": 0,
+      "pitch_bend": 0,
+      "shape_parameter1": 0.70037365,
+      "shape_parameter2": 0.0,
+      "wave_shape_index": 9,
+      "key_sync_enabled": false,
+      "hard_sync_enabled": false,
+      "portamento_enabled": false,
+      "portamento_time": 7,
+      "clipper_boost": 0,
+      "pitch_envelope_amount": 0.0
+    },
+    {
+      "fine_tune": 7,
+      "course_tune": 0,
+      "pitch_bend": 0,
+      "shape_parameter1": 0.5033458,
+      "shape_parameter2": 0.49913383,
+      "wave_shape_index": 7,
+      "key_sync_enabled": false,
+      "hard_sync_enabled": false,
+      "portamento_enabled": false,
+      "portamento_time": 7,
+      "clipper_boost": 0,
+      "pitch_envelope_amount": 0.0
+    }
+  ],
+  "effects": [
+    {
+      "name": "Saturation",
+      "is_enabled": false,
+      "parameters": [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Colour Compressor",
+      "is_enabled": false,
+      "parameters": [
+        1.0,
+        0.06199049,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wave Folder",
+      "is_enabled": false,
+      "parameters": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Bit Crusher",
+      "is_enabled": false,
+      "parameters": [
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Clipper",
+      "is_enabled": false,
+      "parameters": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Gate Clipping",
+      "is_enabled": false,
+      "parameters": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Wave Rectifier",
+      "is_enabled": false,
+      "parameters": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Chorus",
+      "is_enabled": false,
+      "parameters": [
+        1.0,
+        0.2,
+        0.0,
+        0.30495924
+      ]
+    },
+    {
+      "name": "Flanger",
+      "is_enabled": true,
+      "parameters": [
+        1.0,
+        0.11331522,
+        0.31149796,
+        0.7414742
+      ]
+    },
+    {
+      "name": "Phaser",
+      "is_enabled": false,
+      "parameters": [
+        0.17058425,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Auto-Pan",
+      "is_enabled": true,
+      "parameters": [
+        0.15227582,
+        0.23731318,
+        0.09090909,
+        0.0
+      ]
+    },
+    {
+      "name": "Tremolo",
+      "is_enabled": true,
+      "parameters": [
+        0.08464674,
+        0.41034308,
+        0.09090909,
+        0.0
+      ]
+    },
+    {
+      "name": "Delay",
+      "is_enabled": false,
+      "parameters": [
+        0.5,
+        0.5,
+        0.5,
+        0.0
+      ]
+    }
+  ]
+}

@@ -9,7 +9,10 @@ use super::{
     GlobalOptions, LFOValues, MidiPort, Mixer, Oscillator, PatchStatus,
 };
 use crate::ui::callbacks::register_callbacks;
-use crate::ui::structs::{UIAudioDevice, UIEffect, UIEnvelope, UIFilterCutoff, UIFilterOptions, UILfo, UIMidiPort, UIMixer, UIOscillator};
+use crate::ui::structs::{
+    UIAudioDevice, UIEffect, UIEnvelope, UIFilterCutoff, UIFilterOptions, UILfo, UIMidiPort,
+    UIMixer, UIOscillator,
+};
 use crate::ui::update_listener::start_ui_update_listener;
 use accsyn_core::audio_events::AudioDeviceUpdateEvents;
 use accsyn_core::defaults::Defaults;

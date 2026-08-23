@@ -3,8 +3,7 @@
     "cutoff_frequency": 3625.9595,
     "resonance": 0.36463425,
     "filter_poles": 4,
-    "key_tracking_amount": 0.5,
-    "current_note_number": 47
+    "key_tracking_amount": 0.5
   },
   "mixer": {
     "level": 0.8,
@@ -45,30 +44,24 @@
     {
       "frequency": 2.0,
       "synced_frequency": 0.5,
-      "sync_triggered": false,
       "thirty_second_notes": 32,
       "clock_synced": false,
       "key_synced": false,
       "center_value": 1.0,
       "range": 2.0,
       "phase": 0.0,
-      "wave_shape": 0,
-      "reset": false,
-      "gate_flag": false
+      "wave_shape": 0
     },
     {
       "frequency": 0.1,
       "synced_frequency": 0.5,
-      "sync_triggered": true,
       "thirty_second_notes": 4,
       "clock_synced": false,
       "key_synced": false,
       "center_value": 0.0,
       "range": 0.0,
       "phase": 0.0,
-      "wave_shape": 0,
-      "reset": false,
-      "gate_flag": false
+      "wave_shape": 0
     }
   ],
   "envelopes": [
@@ -79,8 +72,7 @@
       "sustain_level": 1.0,
       "amount": 1.0,
       "sustain_pedal": false,
-      "is_inverted": false,
-      "gate_flag": 0
+      "is_inverted": false
     },
     {
       "attack_ms": 700,
@@ -89,8 +81,7 @@
       "sustain_level": 0.23745659,
       "amount": 0.43638822,
       "sustain_pedal": false,
-      "is_inverted": true,
-      "gate_flag": 0
+      "is_inverted": true
     },
     {
       "attack_ms": 1,
@@ -99,8 +90,7 @@
       "sustain_level": 0.0,
       "amount": 1.0,
       "sustain_pedal": false,
-      "is_inverted": false,
-      "gate_flag": 0
+      "is_inverted": false
     }
   ],
   "oscillators": [
@@ -111,7 +101,6 @@
       "shape_parameter1": 0.025866168,
       "shape_parameter2": 0.56543815,
       "wave_shape_index": 8,
-      "gate_flag": false,
       "key_sync_enabled": true,
       "hard_sync_enabled": false,
       "portamento_enabled": true,
@@ -126,7 +115,6 @@
       "shape_parameter1": 0.0,
       "shape_parameter2": 0.0,
       "wave_shape_index": 1,
-      "gate_flag": false,
       "key_sync_enabled": true,
       "hard_sync_enabled": false,
       "portamento_enabled": true,
@@ -141,7 +129,6 @@
       "shape_parameter1": 0.0,
       "shape_parameter2": 0.0,
       "wave_shape_index": 1,
-      "gate_flag": false,
       "key_sync_enabled": true,
       "hard_sync_enabled": false,
       "portamento_enabled": true,
@@ -156,7 +143,6 @@
       "shape_parameter1": 0.0,
       "shape_parameter2": 0.0,
       "wave_shape_index": 11,
-      "gate_flag": false,
       "key_sync_enabled": true,
       "hard_sync_enabled": false,
       "portamento_enabled": true,
@@ -306,8 +292,5 @@
         0
       ]
     }
-  ],
-  "clock": {
-    "bpm": 169
-  }
+  ]
 }

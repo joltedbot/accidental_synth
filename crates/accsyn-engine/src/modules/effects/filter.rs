@@ -154,7 +154,7 @@ mod tests {
     use super::*;
     use accsyn_core::math::f32s_are_equal;
 
-    fn effect_with(is_enabled: bool, parameters: [f32;4]) -> Parameters {
+    fn effect_with(is_enabled: bool, parameters: [f32; 4]) -> Parameters {
         Parameters {
             is_enabled,
             parameters,

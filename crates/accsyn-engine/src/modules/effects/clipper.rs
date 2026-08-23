@@ -2,7 +2,6 @@ use crate::modules::effects::{AudioEffect, Parameters};
 use crate::synthesizer::midi_value_converters::normal_value_to_bool;
 use accsyn_core::defaults::Defaults;
 
-
 pub struct Clipper {}
 
 impl Clipper {

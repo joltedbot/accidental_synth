@@ -1,4 +1,4 @@
-use crate::modules::effects::{EffectParameters, EffectIndex};
+use crate::modules::effects::{EffectIndex, EffectParameters};
 use crate::modules::envelope::{
     EnvelopeParameters, MAX_ATTACK_MILLISECONDS, MAX_DECAY_MILLISECONDS, MAX_RELEASE_MILLISECONDS,
     MIN_ATTACK_MILLISECONDS, MIN_DECAY_MILLISECONDS, MIN_RELEASE_MILLISECONDS,

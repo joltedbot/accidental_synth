@@ -1,13 +1,12 @@
 use crate::modules::effects;
-use crate::modules::effects::{AudioEffect, Parameters};
 use crate::modules::effects::constants::{
     MAX_MAKEUP_GAIN_FACTOR, MAX_RATIO, MIN_MAKEUP_GAIN_FACTOR, MIN_RATIO,
 };
+use crate::modules::effects::{AudioEffect, Parameters};
 use crate::synthesizer::midi_value_converters::{
     normal_value_to_f32_range, normal_value_to_unsigned_integer_range,
 };
 use accsyn_core::defaults::Defaults;
-
 
 pub struct Compressor {}
 

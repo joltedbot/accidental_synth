@@ -458,12 +458,10 @@ pub fn start_ui_update_listener(
                     #[allow(clippy::cast_sign_loss)]
                     let index = effect_index as usize;
                     values.effects[index].is_enabled = is_enabled;
-                    values.effects[index].parameters = vec![parameter1, parameter2, parameter3, parameter4];
-                    
-                    set_effect_values(
-                        &ui_weak_thread,
-                        &values.effects,
-                    );
+                    values.effects[index].parameters =
+                        vec![parameter1, parameter2, parameter3, parameter4];
+
+                    set_effect_values(&ui_weak_thread, &values.effects);
                 }
                 UIUpdates::Patches(index) => {
                     let unlocked_patches = patches.lock().unwrap_or_else(PoisonError::into_inner);
