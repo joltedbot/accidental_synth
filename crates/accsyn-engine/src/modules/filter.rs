@@ -35,6 +35,7 @@ pub struct FilterParameters {
     /// Key tracking amount controlling cutoff modulation by note pitch.
     pub key_tracking_amount: NormalizedValue,
     /// Current MIDI note number used for key tracking calculation.
+    #[serde(skip_serializing)]
     pub current_note_number: AtomicU8,
 }
 

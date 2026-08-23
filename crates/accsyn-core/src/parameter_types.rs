@@ -182,56 +182,6 @@ impl<'de> Deserialize<'de> for Hertz {
     }
 }
 
-/// Thread-safe LFO synced interval in thirty-second notes stored atomically.
-#[derive(Debug)]
-pub struct ThirtySecondNotes {
-    value: AtomicU16,
-}
-
-impl ThirtySecondNotes {
-    /// Creates a new thirty-second notes value.
-    #[inline]
-    #[must_use]
-    pub fn new(thirty_second_notes: u16) -> Self {
-        Self {
-            value: AtomicU16::new(thirty_second_notes),
-        }
-    }
-
-    /// Loads the current value in thirty-second notes.
-    #[inline]
-    pub fn load(&self) -> u16 {
-        self.value.load(Ordering::Relaxed)
-    }
-
-    /// Stores a new value in thirty-second notes.
-    #[inline]
-    pub fn store(&self, thirty_second_notes: u16) {
-        self.value.store(thirty_second_notes, Ordering::Relaxed);
-    }
-}
-
-impl Default for ThirtySecondNotes {
-    fn default() -> Self {
-        Self {
-            value: AtomicU16::new(0),
-        }
-    }
-}
-
-impl Serialize for ThirtySecondNotes {
-    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_u16(self.load())
-    }
-}
-
-impl<'de> Deserialize<'de> for ThirtySecondNotes {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let thirty_second_notes = u16::deserialize(deserializer)?;
-        Ok(Self::new(thirty_second_notes))
-    }
-}
-
 /// Thread-safe LFO modulation range parameter stored as atomic bits.
 #[derive(Debug)]
 pub struct LfoRange {
@@ -354,8 +304,16 @@ impl Cents {
     #[must_use]
     pub fn new(cents: i8) -> Self {
         Self {
-            value: AtomicI8::new(cents),
+            value: AtomicI8::new(Cents::sanitize(cents)),
         }
+    }
+
+    #[inline]
+    fn sanitize(value: i8) -> i8 {
+        value.clamp(
+            Defaults::OSCILLATOR_FINE_TUNE_MIN_CENTS,
+            Defaults::OSCILLATOR_FINE_TUNE_MAX_CENTS,
+        )
     }
 
     /// Loads the current value in cents.
@@ -367,7 +325,7 @@ impl Cents {
     /// Stores a new value in cents.
     #[inline]
     pub fn store(&self, cents: i8) {
-        self.value.store(cents, Ordering::Relaxed);
+        self.value.store(Cents::sanitize(cents), Ordering::Relaxed);
     }
 }
 
@@ -404,8 +362,16 @@ impl Semitones {
     #[must_use]
     pub fn new(semitones: i8) -> Self {
         Self {
-            value: AtomicI8::new(semitones),
+            value: AtomicI8::new(Semitones::sanitize(semitones)),
         }
+    }
+
+    #[inline]
+    fn sanitize(semitones: i8) -> i8 {
+        semitones.clamp(
+            Defaults::OSCILLATOR_COURSE_TUNE_MIN_INTERVAL,
+            Defaults::OSCILLATOR_COURSE_TUNE_MAX_INTERVAL,
+        )
     }
 
     /// Loads the current value in semitones.
@@ -417,7 +383,8 @@ impl Semitones {
     /// Stores a new value in semitones.
     #[inline]
     pub fn store(&self, semitones: i8) {
-        self.value.store(semitones, Ordering::Relaxed);
+        self.value
+            .store(Semitones::sanitize(semitones), Ordering::Relaxed);
     }
 }
 
@@ -916,34 +883,52 @@ mod tests {
     }
 
     #[test]
-    fn thirty_second_notes_round_trips_the_full_u16_range_without_sanitizing() {
-        // Unlike the f32-backed wrapper types above, this is a plain unclamped store/load --
-        // the LFO clock-sync interval accepts any u16, including 0 (handled downstream by the
-        // consuming frequency calculation, not by this type).
-        assert_eq!(ThirtySecondNotes::new(0).load(), 0);
-        assert_eq!(ThirtySecondNotes::new(u16::MAX).load(), u16::MAX);
-        let value = ThirtySecondNotes::new(4);
-        value.store(u16::MAX);
-        assert_eq!(value.load(), u16::MAX);
-    }
-
-    #[test]
     fn milliseconds_round_trips_the_full_u32_range_without_sanitizing() {
         assert_eq!(Milliseconds::new(0).load(), 0);
         assert_eq!(Milliseconds::new(u32::MAX).load(), u32::MAX);
     }
 
     #[test]
-    fn cents_round_trips_the_full_i8_range_without_sanitizing() {
-        assert_eq!(Cents::new(i8::MIN).load(), i8::MIN);
-        assert_eq!(Cents::new(i8::MAX).load(), i8::MAX);
+    fn cents_clamps_to_the_defaults_fine_tune_cents_range() {
+        assert_eq!(
+            Cents::new(i8::MIN).load(),
+            Defaults::OSCILLATOR_FINE_TUNE_MIN_CENTS
+        );
+        assert_eq!(
+            Cents::new(i8::MAX).load(),
+            Defaults::OSCILLATOR_FINE_TUNE_MAX_CENTS
+        );
         assert_eq!(Cents::new(0).load(), 0);
     }
 
     #[test]
-    fn semitones_round_trips_the_full_i8_range_without_sanitizing() {
-        assert_eq!(Semitones::new(i8::MIN).load(), i8::MIN);
-        assert_eq!(Semitones::new(i8::MAX).load(), i8::MAX);
+    fn cents_store_re_sanitizes_on_every_call() {
+        let cents = Cents::new(0);
+        cents.store(i8::MIN);
+        assert_eq!(cents.load(), Defaults::OSCILLATOR_FINE_TUNE_MIN_CENTS);
+    }
+
+    #[test]
+    fn semitones_clamps_to_the_defaults_course_tune_interval_range() {
+        assert_eq!(
+            Semitones::new(i8::MIN).load(),
+            Defaults::OSCILLATOR_COURSE_TUNE_MIN_INTERVAL
+        );
+        assert_eq!(
+            Semitones::new(i8::MAX).load(),
+            Defaults::OSCILLATOR_COURSE_TUNE_MAX_INTERVAL
+        );
+        assert_eq!(Semitones::new(0).load(), 0);
+    }
+
+    #[test]
+    fn semitones_store_re_sanitizes_on_every_call() {
+        let semitones = Semitones::new(0);
+        semitones.store(i8::MIN);
+        assert_eq!(
+            semitones.load(),
+            Defaults::OSCILLATOR_COURSE_TUNE_MIN_INTERVAL
+        );
     }
 
     #[test]

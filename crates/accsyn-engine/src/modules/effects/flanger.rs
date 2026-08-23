@@ -4,10 +4,10 @@ use crate::modules::effects::constants::{
     FLANGER_FEEDBACK_SCALE_FACTOR, FLANGER_LFO_CENTER_VALUE, FLANGER_LFO_FREQUENCY_COEFFICIENT,
     FLANGER_LFO_FREQUENCY_SCALE_FACTOR, FLANGER_LFO_PHASE, MAX_FLANGER_DELAY_SAMPLES,
 };
-use crate::modules::effects::wet_dry_blend;
+use crate::modules::effects::{wet_dry_blend, AudioEffect, Parameters};
 use crate::modules::lfo::Lfo;
 use accsyn_core::casting::f32_to_usize_clamped;
-use accsyn_core::effects::{AudioEffect, EffectParameters};
+
 use accsyn_core::math::{exponential_curve_from_normal_value_and_coefficient, f32s_are_equal};
 
 // Ensure MAX_DELAY_SAMPLES is a power of 2 to guarantee the bitwise wrapping logic is safe
@@ -81,7 +81,7 @@ impl Flanger {
 }
 
 impl AudioEffect for Flanger {
-    fn process_samples(&mut self, samples: (f32, f32), effect: &EffectParameters) -> (f32, f32) {
+    fn process_samples(&mut self, samples: (f32, f32), effect: &Parameters) -> (f32, f32) {
         if self.is_enabled && !effect.is_enabled {
             self.reset();
             self.is_enabled = false;
@@ -151,10 +151,9 @@ mod tests {
     fn flanger_process_samples_returns_original_when_disabled() {
         let sample_rate = 48_000;
         let mut flanger = Flanger::new(sample_rate);
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         let input = (0.7, -0.4);
 
@@ -168,10 +167,9 @@ mod tests {
     fn flanger_process_samples_fills_buffer_when_buffer_not_full() {
         let sample_rate = 48_000;
         let mut flanger = Flanger::new(sample_rate);
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         let input = (0.5, 0.5);
 
@@ -192,20 +190,18 @@ mod tests {
         let mut flanger = Flanger::new(sample_rate);
 
         // Enable and process samples to fill buffer
-        let enabled_effect = EffectParameters {
-            name: String::new(),
+        let enabled_effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         flanger.process_samples((0.5, 0.5), &enabled_effect);
         assert_eq!(flanger.write_index, 1);
         assert!(flanger.is_enabled);
 
         // Disable effect - should trigger reset
-        let disabled_effect = EffectParameters {
-            name: String::new(),
+        let disabled_effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         flanger.process_samples((0.5, 0.5), &disabled_effect);
 
@@ -231,10 +227,9 @@ mod tests {
         let initial_write_index = flanger.write_index;
 
         // Process with disabled effect - should not modify write index
-        let disabled_effect = EffectParameters {
-            name: String::new(),
+        let disabled_effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         flanger.process_samples((0.5, 0.5), &disabled_effect);
 
@@ -247,10 +242,9 @@ mod tests {
     fn flanger_process_samples_returns_original_when_buffer_filling() {
         let sample_rate = 48_000;
         let mut flanger = Flanger::new(sample_rate);
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         let input = (0.8, -0.6);
 
@@ -309,10 +303,9 @@ mod tests {
         let mut flanger = Flanger::new(48_000);
         let delay_center_value = flanger.delay_center;
 
-        let enabled_effect = EffectParameters {
-            name: String::new(),
+        let enabled_effect = Parameters {
             is_enabled: true,
-            parameters: vec![1.0, 0.8, 0.0, 1.0],
+            parameters: [1.0, 0.8, 0.0, 1.0],
         };
         for _ in 0..500 {
             flanger.process_samples((0.3, -0.3), &enabled_effect);
@@ -320,10 +313,9 @@ mod tests {
         // Confirm the voices actually drifted away from delay_center_value before disabling
         assert!(!f32s_are_equal(flanger.samples_count, delay_center_value));
 
-        let disabled_effect = EffectParameters {
-            name: String::new(),
+        let disabled_effect = Parameters {
             is_enabled: false,
-            parameters: vec![1.0, 0.8, 0.0, 1.0],
+            parameters: [1.0, 0.8, 0.0, 1.0],
         };
         flanger.process_samples((0.0, 0.0), &disabled_effect);
 
@@ -338,10 +330,9 @@ mod tests {
     #[test]
     fn flanger_process_samples_tracks_rate_changes() {
         let mut flanger = Flanger::new(48_000);
-        let mut effect = EffectParameters {
-            name: String::new(),
+        let mut effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.2, 0.0, 0.0],
+            parameters: [0.5, 0.2, 0.0, 0.0],
         };
 
         flanger.process_samples((0.0, 0.0), &effect);
@@ -373,14 +364,13 @@ mod tests {
     #[test]
     fn a_reset_flanger_matches_a_fresh_flanger_for_the_same_input() {
         let sample_rate = 48_000;
-        let enabled = EffectParameters {
-            name: String::new(),
+        let enabled = Parameters {
             is_enabled: true,
-            parameters: vec![0.7, 0.6, 0.4, 1.0],
+            parameters: [0.7, 0.6, 0.4, 1.0],
         };
-        let disabled = EffectParameters {
+        let disabled = Parameters {
             is_enabled: false,
-            ..enabled.clone()
+            ..enabled
         };
 
         let mut flanger = Flanger::new(sample_rate);

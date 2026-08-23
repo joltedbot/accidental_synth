@@ -1,5 +1,6 @@
+use crate::modules::effects::{AudioEffect, Parameters};
 use accsyn_core::defaults::Defaults;
-use accsyn_core::effects::{AudioEffect, EffectParameters};
+
 
 const THRESHOLD_INDEX: usize = 0;
 const PREGAIN_INDEX: usize = 1;
@@ -17,7 +18,7 @@ impl Gate {
 }
 
 impl AudioEffect for Gate {
-    fn process_samples(&mut self, samples: (f32, f32), effect: &EffectParameters) -> (f32, f32) {
+    fn process_samples(&mut self, samples: (f32, f32), effect: &Parameters) -> (f32, f32) {
         if !effect.is_enabled || effect.parameters[0] == 0.0 {
             return samples;
         }
@@ -59,10 +60,9 @@ mod tests {
     #[test]
     fn gate_process_samples_returns_original_when_disabled() {
         let mut gate = Gate::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.5, 0.0, 0.0, 0.0],
+            parameters: [0.5, 0.0, 0.0, 0.0],
         };
         let input = (0.8, -0.6);
         let expected_left = 0.8;
@@ -85,10 +85,9 @@ mod tests {
     #[test]
     fn gate_process_samples_returns_original_when_threshold_is_zero() {
         let mut gate = Gate::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.0, 1.0, 0.0, 1.0],
+            parameters: [0.0, 1.0, 0.0, 1.0],
         };
         let input = (0.8, -0.6);
         let expected_left = 0.8;
@@ -111,10 +110,9 @@ mod tests {
     #[test]
     fn gate_process_samples_gates_both_channels_with_notch() {
         let mut gate = Gate::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 1.0, 0.0, 1.0],
+            parameters: [0.5, 1.0, 0.0, 1.0],
         };
         let input = (0.8, 0.3);
         let expected_left = 0.8; // 0.8 is not below the 0.5 threshold, so it passes

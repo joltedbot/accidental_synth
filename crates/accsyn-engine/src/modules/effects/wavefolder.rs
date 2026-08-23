@@ -1,5 +1,6 @@
+use crate::modules::effects::{AudioEffect, Parameters};
 use crate::modules::effects::constants::MAX_THRESHOLD;
-use accsyn_core::effects::{AudioEffect, EffectParameters};
+
 
 pub struct WaveFolder {}
 impl WaveFolder {
@@ -11,7 +12,7 @@ impl WaveFolder {
 }
 
 impl AudioEffect for WaveFolder {
-    fn process_samples(&mut self, samples: (f32, f32), effect: &EffectParameters) -> (f32, f32) {
+    fn process_samples(&mut self, samples: (f32, f32), effect: &Parameters) -> (f32, f32) {
         if !effect.is_enabled {
             return samples;
         }
@@ -65,10 +66,9 @@ mod tests {
     #[test]
     fn wavefolder_process_samples_returns_original_when_disabled() {
         let mut wavefolder = WaveFolder::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.5, 0.5, 0.0, 0.0],
+            parameters: [0.5, 0.5, 0.0, 0.0],
         };
         let input = (0.8, -0.6);
 
@@ -81,10 +81,9 @@ mod tests {
     #[test]
     fn wavefolder_process_samples_passes_through_when_positive_threshold_at_maximum() {
         let mut wavefolder = WaveFolder::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![-0.1, 0.5, 0.0, 0.0],
+            parameters: [-0.1, 0.5, 0.0, 0.0],
         };
         let input = (0.8, -0.6);
 
@@ -97,10 +96,9 @@ mod tests {
     #[test]
     fn wavefolder_process_samples_uses_symmetrical_folding_when_parameter1_negative() {
         let mut wavefolder = WaveFolder::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, -1.0, 0.0, 0.0], // parameter[1] negative means symmetrical
+            parameters: [0.5, -1.0, 0.0, 0.0], // parameter[1] negative means symmetrical
         };
         let input = (0.8, -0.8);
 
@@ -118,10 +116,9 @@ mod tests {
     #[test]
     fn wavefolder_process_samples_uses_asymmetrical_folding_when_parameter1_positive() {
         let mut wavefolder = WaveFolder::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.7, 1.0, 0.3, 0.0], // Different positive values for asymmetry
+            parameters: [0.7, 1.0, 0.3, 0.0], // Different positive values for asymmetry
         };
         let input = (0.8, -0.9);
 

@@ -17,6 +17,7 @@ pub struct LfoParameters {
     /// LFO oscillation frequency in Hz based on clock sync interval and thirty second note duration
     pub synced_frequency: Hertz,
     /// A trigger condition to alert the LFO that a thirty second note event has occured
+    #[serde(skip_serializing)]
     pub sync_triggered: AtomicBool,
     /// LFO oscillation frequency in thirty-second notes when synced to a clock
     pub thirty_second_notes: AtomicU16,
@@ -33,8 +34,10 @@ pub struct LfoParameters {
     /// Index selecting the LFO wave shape.
     pub wave_shape: AtomicU8,
     /// Flag to trigger a phase reset on the next processing cycle.
+    #[serde(skip_serializing)]
     pub reset: AtomicBool,
     /// Gate state flag: 0 = waiting, 1 = gate triggered
+    #[serde(skip_serializing)]
     pub gate_flag: AtomicBool,
 }
 

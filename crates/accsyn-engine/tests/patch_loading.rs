@@ -1,6 +1,6 @@
 use accsyn_core::math::f32s_are_equal;
 use accsyn_core::parameter_types::Hertz;
-use accsyn_engine::modules::effects::AudioEffectParameters;
+use accsyn_engine::modules::effects::EffectParameters;
 use accsyn_engine::modules::envelope::{Envelope, EnvelopeParameters, MAX_ATTACK_MILLISECONDS};
 use accsyn_engine::modules::oscillator::{Oscillator, OscillatorParameters, WaveShape};
 use accsyn_engine::synthesizer::ModuleParameters;
@@ -33,7 +33,7 @@ const BURST_MIDI_NOTE: u8 = 69; // A4, arbitrary fixed note for reproducibility
 fn apply_preset(preset: &ModuleParameters, live_effect_count: usize) -> ModuleParameters {
     let live = ModuleParameters {
         effects: (0..live_effect_count)
-            .map(|_| AudioEffectParameters::default())
+            .map(|_| EffectParameters::default())
             .collect(),
         ..Default::default()
     };
@@ -342,7 +342,7 @@ fn apply_preset_maps_every_effect_by_position_preserving_enabled_state_and_param
     let preset = ModuleParameters {
         effects: (0..effect_count)
             .map(|index| {
-                let effect = AudioEffectParameters::default();
+                let effect = EffectParameters::default();
                 effect.is_enabled.store(index % 2 == 0, Relaxed);
                 for (parameter_index, parameter) in effect.parameters.iter().enumerate() {
                     // Distinctive per (effect, parameter) fingerprint so a swapped index is caught.

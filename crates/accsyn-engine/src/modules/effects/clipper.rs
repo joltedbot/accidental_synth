@@ -1,6 +1,7 @@
+use crate::modules::effects::{AudioEffect, Parameters};
 use crate::synthesizer::midi_value_converters::normal_value_to_bool;
 use accsyn_core::defaults::Defaults;
-use accsyn_core::effects::{AudioEffect, EffectParameters};
+
 
 pub struct Clipper {}
 
@@ -13,7 +14,7 @@ impl Clipper {
 }
 
 impl AudioEffect for Clipper {
-    fn process_samples(&mut self, samples: (f32, f32), effect: &EffectParameters) -> (f32, f32) {
+    fn process_samples(&mut self, samples: (f32, f32), effect: &Parameters) -> (f32, f32) {
         if !effect.is_enabled || effect.parameters[0] == Defaults::MAX_SAMPLE_VALUE {
             return samples;
         }
@@ -62,10 +63,9 @@ mod tests {
     #[test]
     fn clipper_process_samples_returns_original_when_disabled() {
         let mut clipper = Clipper::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.5, 0.0, 0.0, 0.0],
+            parameters: [0.5, 0.0, 0.0, 0.0],
         };
         let input = (0.8, -0.6);
         let expected_left = 0.8;

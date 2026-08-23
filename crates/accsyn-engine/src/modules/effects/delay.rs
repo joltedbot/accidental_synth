@@ -1,10 +1,11 @@
 use crate::modules::effects;
+use crate::modules::effects::{AudioEffect, Parameters};
 use crate::modules::effects::constants::{
     DELAY_SMOOTHING_FACTOR, MAX_DELAY_SAMPLES, MIN_DELAY_SAMPLES,
 };
 use crate::synthesizer::midi_value_converters::normal_value_to_unsigned_integer_range;
 use accsyn_core::casting::f32_to_usize_clamped;
-use accsyn_core::effects::{AudioEffect, EffectParameters};
+
 
 // Ensure MAX_DELAY_SAMPLES is a power of 2 to guarantee the bitwise wrapping logic is safe
 const _: () = assert!(MAX_DELAY_SAMPLES.is_power_of_two());
@@ -63,7 +64,7 @@ impl Delay {
 }
 
 impl AudioEffect for Delay {
-    fn process_samples(&mut self, samples: (f32, f32), effect: &EffectParameters) -> (f32, f32) {
+    fn process_samples(&mut self, samples: (f32, f32), effect: &Parameters) -> (f32, f32) {
         if self.is_enabled && !effect.is_enabled {
             self.reset();
         }
@@ -114,10 +115,9 @@ mod tests {
     #[test]
     fn delay_process_samples_returns_original_when_disabled() {
         let mut delay = Delay::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         let input = (0.7, -0.4);
 
@@ -130,10 +130,9 @@ mod tests {
     #[test]
     fn delay_process_samples_fills_buffer_when_buffer_not_full() {
         let mut delay = Delay::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         let input = (0.5, 0.5);
 
@@ -153,20 +152,18 @@ mod tests {
         let mut delay = Delay::new();
 
         // Enable and process samples to fill buffer
-        let enabled_effect = EffectParameters {
-            name: String::new(),
+        let enabled_effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         delay.process_samples((0.5, 0.5), &enabled_effect);
         assert_eq!(delay.write_index, 1);
         assert!(delay.is_enabled);
 
         // Disable effect - should trigger reset
-        let disabled_effect = EffectParameters {
-            name: String::new(),
+        let disabled_effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         delay.process_samples((0.5, 0.5), &disabled_effect);
 
@@ -191,10 +188,9 @@ mod tests {
         let initial_write_index = delay.write_index;
 
         // Process with disabled effect - should not modify write index
-        let disabled_effect = EffectParameters {
-            name: String::new(),
+        let disabled_effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         delay.process_samples((0.5, 0.5), &disabled_effect);
 
@@ -206,10 +202,9 @@ mod tests {
     #[test]
     fn delay_process_samples_returns_original_when_buffer_filling() {
         let mut delay = Delay::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         let input = (0.8, -0.6);
 
@@ -276,10 +271,9 @@ mod tests {
     fn delay_process_samples_outputs_impulse_after_delay_time_elapses() {
         let mut delay = Delay::new();
         // amount=1.0, position=0.0 (-> MIN_DELAY_SAMPLES), feedback=1.0
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![1.0, 0.0, 1.0, 0.0],
+            parameters: [1.0, 0.0, 1.0, 0.0],
         };
         let impulse = (0.9, -0.9);
         let silence = (0.0, 0.0);
@@ -321,14 +315,13 @@ mod tests {
     /// delay-time smoothing state) that a targeted field assertion might miss.
     #[test]
     fn a_reset_delay_matches_a_fresh_delay_for_the_same_input() {
-        let enabled = EffectParameters {
-            name: String::new(),
+        let enabled = Parameters {
             is_enabled: true,
-            parameters: vec![0.7, 0.5, 0.6, 0.0],
+            parameters: [0.7, 0.5, 0.6, 0.0],
         };
-        let disabled = EffectParameters {
+        let disabled = Parameters {
             is_enabled: false,
-            ..enabled.clone()
+            ..enabled
         };
 
         let mut delay = Delay::new();

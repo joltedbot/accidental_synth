@@ -1,4 +1,4 @@
-use crate::modules::effects::{AudioEffectParameters, EffectIndex};
+use crate::modules::effects::{EffectParameters, EffectIndex};
 use crate::modules::envelope::{
     EnvelopeParameters, MAX_ATTACK_MILLISECONDS, MAX_DECAY_MILLISECONDS, MAX_RELEASE_MILLISECONDS,
     MIN_ATTACK_MILLISECONDS, MIN_DECAY_MILLISECONDS, MIN_RELEASE_MILLISECONDS,
@@ -318,7 +318,7 @@ pub fn set_oscillator_wave_shape(parameters: &OscillatorParameters, normal_value
 }
 
 pub fn set_effect_is_enabled(
-    parameters: &[AudioEffectParameters],
+    parameters: &[EffectParameters],
     effect: EffectIndex,
     is_enabled: bool,
 ) {
@@ -328,7 +328,7 @@ pub fn set_effect_is_enabled(
 }
 
 pub fn set_effect_parameter(
-    parameters: &[AudioEffectParameters],
+    parameters: &[EffectParameters],
     effect: EffectIndex,
     parameter_index: i32,
     value: f32,

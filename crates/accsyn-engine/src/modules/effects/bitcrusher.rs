@@ -1,7 +1,7 @@
 use crate::modules::effects;
 use crate::modules::effects::constants::{MAX_BITSHIFT_BITS, MIN_BITSHIFT_BITS};
+use crate::modules::effects::{AudioEffect, Parameters};
 use crate::synthesizer::midi_value_converters::normal_value_to_unsigned_integer_range;
-use accsyn_core::effects::{AudioEffect, EffectParameters};
 
 pub struct BitCrusher {}
 
@@ -14,7 +14,11 @@ impl BitCrusher {
 }
 
 impl AudioEffect for BitCrusher {
-    fn process_samples(&mut self, samples: (f32, f32), effect: &EffectParameters) -> (f32, f32) {
+    fn process_samples(
+        &mut self,
+        samples: (f32, f32),
+        effect: &Parameters,
+    ) -> (f32, f32) {
         if !effect.is_enabled {
             return samples;
         }
@@ -36,7 +40,7 @@ impl AudioEffect for BitCrusher {
 }
 
 fn shift_sample(sample: f32, new_bit_depth: u32) -> f32 {
-    // Bit depth is at most 32, so 2^32/2 = 2^31 ≤ 2_147_483_648, within f32 precision (2²³ = 8_388_608)
+    // The Bit depth is at most 32, so 2^32/2 = 2^31 ≤ 2_147_483_648, within f32 precision (2²³ = 8_388_608)
     // for typical audio use (1–24 bits), values are well within safe range
     #[allow(clippy::cast_precision_loss)]
     let bits = (2_u32.pow(new_bit_depth) / 2) as f32;
@@ -59,10 +63,14 @@ mod tests {
     #[test]
     fn bitcrusher_process_samples_returns_original_when_disabled() {
         let mut bitcrusher = BitCrusher::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.5, 0.0, 0.0, 0.0],
+            parameters: [
+                0.5,
+                0.0,
+                0.0,
+                0.0,
+            ],
         };
         let input = (0.6, -0.4);
 

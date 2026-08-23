@@ -1,5 +1,6 @@
+use crate::modules::effects::{AudioEffect, Parameters};
 use accsyn_core::casting::f32_to_u32_clamped;
-use accsyn_core::effects::{AudioEffect, EffectParameters};
+
 use strum::EnumCount as saturationCount;
 use strum_macros::{EnumCount, EnumIter, FromRepr};
 
@@ -17,7 +18,7 @@ impl Saturation {
 }
 
 impl AudioEffect for Saturation {
-    fn process_samples(&mut self, samples: (f32, f32), effect: &EffectParameters) -> (f32, f32) {
+    fn process_samples(&mut self, samples: (f32, f32), effect: &Parameters) -> (f32, f32) {
         if !effect.is_enabled {
             return samples;
         }
@@ -155,10 +156,9 @@ mod tests {
     #[test]
     fn saturation_process_samples_returns_original_when_disabled() {
         let mut saturation = Saturation::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.0, 0.5, 1.0, 0.0],
+            parameters: [0.0, 0.5, 1.0, 0.0],
         };
         let input = (0.7, -0.4);
 
@@ -171,10 +171,9 @@ mod tests {
     #[test]
     fn saturation_process_samples_clamps_amount_to_minimum() {
         let mut saturation = Saturation::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.0, 0.0, 1.0, 0.0], // amount below MINIMUM_AMOUNT clamps to it
+            parameters: [0.0, 0.0, 1.0, 0.0], // amount below MINIMUM_AMOUNT clamps to it
         };
         let input = (0.7, -0.4);
 
@@ -198,10 +197,9 @@ mod tests {
     #[test]
     fn saturation_process_samples_clamps_amount_to_max() {
         let mut saturation = Saturation::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.0, 1.5, 0.5, 0.0], // amount > WAVE_SHAPER_MAX_AMOUNT
+            parameters: [0.0, 1.5, 0.5, 0.0], // amount > WAVE_SHAPER_MAX_AMOUNT
         };
         let input = (0.5, 0.5);
 
@@ -216,10 +214,9 @@ mod tests {
     #[test]
     fn saturation_process_samples_uses_analog_modeled_mode() {
         let mut saturation = Saturation::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.0, 0.5, 1.0, 0.0], // mode index 0 = AnalogModeled
+            parameters: [0.0, 0.5, 1.0, 0.0], // mode index 0 = AnalogModeled
         };
         let input = (0.5, -0.5);
 
@@ -233,10 +230,9 @@ mod tests {
     #[test]
     fn saturation_process_samples_uses_tube_like_mode() {
         let mut saturation = Saturation::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![1.0, 0.5, 1.0, 0.0], // mode index 1 = TubeLike
+            parameters: [1.0, 0.5, 1.0, 0.0], // mode index 1 = TubeLike
         };
         let input = (0.5, -0.5);
 
@@ -249,10 +245,9 @@ mod tests {
     #[test]
     fn saturation_process_samples_uses_soft_clipping_mode() {
         let mut saturation = Saturation::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![2.0, 0.5, 1.0, 0.0], // mode index 2 = CubicSoftClipping
+            parameters: [2.0, 0.5, 1.0, 0.0], // mode index 2 = CubicSoftClipping
         };
         let input = (0.5, -0.5);
 
@@ -265,10 +260,9 @@ mod tests {
     #[test]
     fn saturation_process_samples_uses_wave_shaping_mode() {
         let mut saturation = Saturation::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![3.0, 0.5, 1.0, 0.0], // mode index 3 = WaveShaping
+            parameters: [3.0, 0.5, 1.0, 0.0], // mode index 3 = WaveShaping
         };
         let input = (0.5, -0.5);
 
@@ -281,10 +275,9 @@ mod tests {
     #[test]
     fn saturation_process_samples_uses_sine_shaper_mode() {
         let mut saturation = Saturation::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![4.0, 0.5, 1.0, 0.0], // mode index 4 = SineShaper
+            parameters: [4.0, 0.5, 1.0, 0.0], // mode index 4 = SineShaper
         };
         let input = (0.5, -0.5);
 
@@ -297,10 +290,9 @@ mod tests {
     #[test]
     fn saturation_process_samples_uses_polynomial_mode() {
         let mut saturation = Saturation::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![5.0, 0.5, 1.0, 0.0], // mode index 5 = Polynomial
+            parameters: [5.0, 0.5, 1.0, 0.0], // mode index 5 = Polynomial
         };
         let input = (0.5, -0.5);
 
@@ -313,15 +305,13 @@ mod tests {
     #[test]
     fn saturation_process_samples_applies_gain_reduction() {
         let mut saturation = Saturation::new();
-        let effect_full_gain = EffectParameters {
-            name: String::new(),
+        let effect_full_gain = Parameters {
             is_enabled: true,
-            parameters: vec![0.0, 0.5, 1.0, 0.0], // gain_reduction = 1.0
+            parameters: [0.0, 0.5, 1.0, 0.0], // gain_reduction = 1.0
         };
-        let effect_half_gain = EffectParameters {
-            name: String::new(),
+        let effect_half_gain = Parameters {
             is_enabled: true,
-            parameters: vec![0.0, 0.5, 0.5, 0.0], // gain_reduction = 0.5
+            parameters: [0.0, 0.5, 0.5, 0.0], // gain_reduction = 0.5
         };
         let input = (0.5, 0.5);
 

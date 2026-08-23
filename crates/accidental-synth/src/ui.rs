@@ -9,21 +9,17 @@ use super::{
     GlobalOptions, LFOValues, MidiPort, Mixer, Oscillator, PatchStatus,
 };
 use crate::ui::callbacks::register_callbacks;
-use crate::ui::structs::{
-    UIAudioDevice, UIEnvelope, UIFilterCutoff, UIFilterOptions, UILfo, UIMidiPort, UIMixer,
-    UIOscillator,
-};
+use crate::ui::structs::{UIAudioDevice, UIEffect, UIEnvelope, UIFilterCutoff, UIFilterOptions, UILfo, UIMidiPort, UIMixer, UIOscillator};
 use crate::ui::update_listener::start_ui_update_listener;
 use accsyn_core::audio_events::AudioDeviceUpdateEvents;
 use accsyn_core::defaults::Defaults;
-use accsyn_core::effects::EffectParameters;
 use accsyn_core::math::{normal_value_from_exponential_level_curve, normalize_float_range};
 use accsyn_core::parameter_types::NormalizedValue;
 use accsyn_core::synth_events::{
     EnvelopeIndex, LFOIndex, OscillatorIndex, SynthesizerUpdateEvents,
 };
 use accsyn_core::ui_events::UIUpdates;
-use accsyn_engine::modules::effects::AudioEffectParameters;
+use accsyn_engine::modules::effects::EffectParameters;
 use accsyn_engine::modules::oscillator::OscillatorParameters;
 use accsyn_engine::synthesizer::midi_value_converters::{
     exponential_curve_lfo_frequency_from_normal_value,
@@ -60,7 +56,7 @@ pub(super) struct ParameterValues {
     oscillator_mixer: Vec<UIMixer>,
     global_options: UIGlobalOptions,
     midi_screen: Vec<String>,
-    effects: Vec<EffectParameters>,
+    effects: Vec<UIEffect>,
     selected_patch_index: Option<i32>,
 }
 
@@ -181,7 +177,7 @@ pub(super) fn push_values_to_ui(
         ui.set_pitch_envelope_values(slint_envelope_from_ui_envelope(
             &ui_default_values.pitch_envelope,
         ));
-        ui.set_effects_values(slint_effect_values_from_effect_parameters(
+        ui.set_effects_values(slint_effect_values_from_ui_effect_parameters(
             &ui_default_values.effects,
         ));
         ui.set_mod_wheel_lfo_values(slint_lfo_from_ui_lfo(&ui_default_values.mod_wheel_lfo));
@@ -286,11 +282,10 @@ fn oscillator_fine_tune_to_ui_oscillator_fine_tune(
         .collect()
 }
 
-fn synthesizer_effects_to_ui_effects(effects: &[AudioEffectParameters]) -> Vec<EffectParameters> {
-    let mut ui_effects: Vec<EffectParameters> = Vec::new();
+fn synthesizer_effects_to_ui_effects(effects: &[EffectParameters]) -> Vec<UIEffect> {
+    let mut ui_effects: Vec<UIEffect> = Vec::new();
     for effect in effects {
-        ui_effects.push(EffectParameters {
-            name: effect.name.clone(),
+        ui_effects.push(UIEffect {
             is_enabled: effect.is_enabled.load(Relaxed),
             parameters: effect
                 .parameters
@@ -457,14 +452,13 @@ fn slint_global_options_from_ui_global_options(
     }
 }
 
-fn slint_effect_values_from_effect_parameters(
-    input_values: &[EffectParameters],
+fn slint_effect_values_from_ui_effect_parameters(
+    input_values: &[UIEffect],
 ) -> ModelRc<EffectsValues> {
     ModelRc::new(VecModel::from(
         input_values
             .iter()
             .map(|effect| EffectsValues {
-                name: SharedString::from(effect.name.clone()),
                 is_enabled: effect.is_enabled,
                 parameters: ModelRc::new(VecModel::from(effect.parameters.clone())),
             })

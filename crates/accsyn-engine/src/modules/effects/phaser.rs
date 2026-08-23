@@ -1,8 +1,8 @@
-use crate::modules::effects::wet_dry_blend;
+use crate::modules::effects::{wet_dry_blend, AudioEffect, Parameters};
 use crate::modules::lfo::Lfo;
 use crate::modules::oscillator::WaveShape;
 use crate::modules::phase_shift_all_pass::PhaseShiftAllPass;
-use accsyn_core::effects::{AudioEffect, EffectParameters};
+
 use accsyn_core::math::{
     EXPONENTIAL_PHASER_COEFFICIENT, exponential_curve_from_normal_value_and_coefficient,
 };
@@ -33,7 +33,7 @@ impl Phaser {
 }
 
 impl AudioEffect for Phaser {
-    fn process_samples(&mut self, samples: (f32, f32), effect: &EffectParameters) -> (f32, f32) {
+    fn process_samples(&mut self, samples: (f32, f32), effect: &Parameters) -> (f32, f32) {
         if !effect.is_enabled {
             return samples;
         }
@@ -70,10 +70,9 @@ mod tests {
     fn phaser_process_samples_returns_original_when_disabled() {
         let sample_rate = 48_000;
         let mut phaser = Phaser::new(sample_rate);
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.5, 0.5],
+            parameters: [0.5, 0.5, 0.0, 0.0],
         };
         let input = (0.7, -0.4);
 
@@ -87,10 +86,9 @@ mod tests {
     fn phaser_process_samples_returns_original_when_blend_is_zero() {
         let sample_rate = 48_000;
         let mut phaser = Phaser::new(sample_rate);
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.0],
+            parameters: [0.5, 0.0, 0.0, 0.0],
         };
         let input = (0.7, -0.4);
 
@@ -106,10 +104,9 @@ mod tests {
     fn phaser_process_samples_changes_output_when_enabled_with_full_blend() {
         let sample_rate = 48_000;
         let mut phaser = Phaser::new(sample_rate);
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 1.0],
+            parameters: [0.5, 1.0, 0.0, 0.0],
         };
         let input = (0.7, -0.4);
 
@@ -125,10 +122,9 @@ mod tests {
     fn phaser_process_samples_output_evolves_over_time_due_to_lfo_sweep() {
         let sample_rate = 48_000;
         let mut phaser = Phaser::new(sample_rate);
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 1.0],
+            parameters: [0.5, 1.0, 0.0, 0.0],
         };
         let input = (0.3, -0.2);
 

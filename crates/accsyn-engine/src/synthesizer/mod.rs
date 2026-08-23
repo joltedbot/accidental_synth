@@ -17,7 +17,7 @@ use accsyn_core::midi_events::MidiEvent;
 use accsyn_core::synth_events::{OscillatorIndex, SynthesizerUpdateEvents};
 use accsyn_core::ui_events::UIUpdates;
 
-use crate::modules::effects::AudioEffectParameters;
+use crate::modules::effects::EffectParameters;
 use crate::modules::envelope::EnvelopeParameters;
 use crate::modules::filter::FilterParameters;
 use crate::modules::lfo::LfoParameters;
@@ -220,7 +220,7 @@ pub struct ModuleParameters {
     pub oscillators: [OscillatorParameters; OscillatorIndex::COUNT],
     /// Parameters for the audio effects chain.
     #[serde(default)]
-    pub effects: Vec<AudioEffectParameters>,
+    pub effects: Vec<EffectParameters>,
     /// Parameters for clock and clock synchronization
     #[serde(default, skip_serializing)]
     pub clock: ClockParameters,

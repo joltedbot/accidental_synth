@@ -1,4 +1,5 @@
 use crate::modules::effects;
+use crate::modules::effects::{AudioEffect, Parameters};
 use crate::modules::effects::constants::{
     MAX_MAKEUP_GAIN_FACTOR, MAX_RATIO, MIN_MAKEUP_GAIN_FACTOR, MIN_RATIO,
 };
@@ -6,7 +7,7 @@ use crate::synthesizer::midi_value_converters::{
     normal_value_to_f32_range, normal_value_to_unsigned_integer_range,
 };
 use accsyn_core::defaults::Defaults;
-use accsyn_core::effects::{AudioEffect, EffectParameters};
+
 
 pub struct Compressor {}
 
@@ -19,7 +20,7 @@ impl Compressor {
 }
 
 impl AudioEffect for Compressor {
-    fn process_samples(&mut self, samples: (f32, f32), effect: &EffectParameters) -> (f32, f32) {
+    fn process_samples(&mut self, samples: (f32, f32), effect: &Parameters) -> (f32, f32) {
         if !effect.is_enabled {
             return samples;
         }
@@ -80,10 +81,9 @@ mod tests {
     #[test]
     fn compressor_process_samples_returns_original_when_disabled() {
         let mut compressor = Compressor::new();
-        let effect = EffectParameters {
-            name: String::new(),
+        let effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.5, 0.5, 0.5, 0.0],
+            parameters: [0.5, 0.5, 0.5, 0.0],
         };
         let input = (0.7, -0.4);
 

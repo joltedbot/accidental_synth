@@ -1,6 +1,7 @@
+use crate::modules::effects::{AudioEffect, Parameters};
 use crate::synthesizer::midi_value_converters::normal_value_to_unsigned_integer_range;
 use accsyn_core::defaults::Defaults;
-use accsyn_core::effects::{AudioEffect, EffectParameters};
+
 use accsyn_core::math::exponential_curve_from_normal_value_and_coefficient;
 use std::f32::consts::PI;
 use strum::EnumCount as ModeCount;
@@ -49,7 +50,6 @@ impl Modes {
     }
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Default)]
 struct FilterOutputs {
     lowpass: f32,
@@ -86,7 +86,7 @@ impl Filter {
 }
 
 impl AudioEffect for Filter {
-    fn process_samples(&mut self, samples: (f32, f32), effect: &EffectParameters) -> (f32, f32) {
+    fn process_samples(&mut self, samples: (f32, f32), effect: &Parameters) -> (f32, f32) {
         if !effect.is_enabled {
             return samples;
         }
@@ -154,9 +154,8 @@ mod tests {
     use super::*;
     use accsyn_core::math::f32s_are_equal;
 
-    fn effect_with(is_enabled: bool, parameters: Vec<f32>) -> EffectParameters {
-        EffectParameters {
-            name: String::new(),
+    fn effect_with(is_enabled: bool, parameters: [f32;4]) -> Parameters {
+        Parameters {
             is_enabled,
             parameters,
         }
@@ -165,7 +164,7 @@ mod tests {
     #[test]
     fn process_samples_returns_original_when_disabled() {
         let mut filter = Filter::new(48000);
-        let effect = effect_with(false, vec![1.0, 0.0, 0.0, 0.0]);
+        let effect = effect_with(false, [1.0, 0.0, 0.0, 0.0]);
         let input = (0.7, -0.4);
 
         let result = filter.process_samples(input, &effect);
@@ -252,7 +251,7 @@ mod tests {
 
         for [cutoff, resonance] in corners {
             let mut filter = Filter::new(48000);
-            let effect = effect_with(true, vec![cutoff, resonance, 0.0, 0.0]);
+            let effect = effect_with(true, [cutoff, resonance, 0.0, 0.0]);
 
             let mut output = filter.process_samples((1.0, -1.0), &effect);
             for _ in 0..5000 {

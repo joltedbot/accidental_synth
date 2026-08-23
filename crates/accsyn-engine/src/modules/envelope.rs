@@ -54,6 +54,7 @@ pub struct EnvelopeParameters {
     /// Whether the envelope output is inverted.
     pub is_inverted: AtomicBool,
     /// Gate state flag: 0 = waiting, 1 = gate on, 2 = gate off.
+    #[serde(skip_serializing)]
     pub gate_flag: AtomicU8, // 0 - waiting, 1 - gate on, 2 - gate off
 }
 

@@ -1,3 +1,4 @@
+use crate::modules::effects::{AudioEffect, Parameters};
 use crate::modules::effects::constants::{
     AUTO_PAN_MAX_WIDTH, DEFAULT_LFO_WAVESHAPE_INDEX, EFFECTS_LFO_CENTER_VALUE,
 };
@@ -7,7 +8,6 @@ use crate::synthesizer::midi_value_converters::{
 };
 use accsyn_core::casting::f32_to_u8_clamped;
 use accsyn_core::defaults::Defaults;
-use accsyn_core::effects::{AudioEffect, EffectParameters};
 use accsyn_core::math::f32s_are_equal;
 use std::f32::consts::PI;
 
@@ -44,7 +44,7 @@ impl AutoPan {
 }
 
 impl AudioEffect for AutoPan {
-    fn process_samples(&mut self, samples: (f32, f32), effect: &EffectParameters) -> (f32, f32) {
+    fn process_samples(&mut self, samples: (f32, f32), effect: &Parameters) -> (f32, f32) {
         if !effect.is_enabled {
             return samples;
         }
@@ -91,10 +91,9 @@ mod tests {
     #[test]
     fn autopan_process_samples_returns_original_when_disabled() {
         let mut autopan = AutoPan::new(44100);
-        let effect = EffectParameters {
-            name: String::from("Auto Pan"),
+        let effect = Parameters {
             is_enabled: false,
-            parameters: vec![0.0, 0.0, 0.0, 0.0],
+            parameters: [0.0, 0.0, 0.0, 0.0],
         };
         let input = (0.5, -0.3);
 
@@ -107,10 +106,9 @@ mod tests {
     #[test]
     fn autopan_process_samples_updates_frequency_when_changed() {
         let mut autopan = AutoPan::new(44100);
-        let effect = EffectParameters {
-            name: String::from("Auto Pan"),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.5, 0.0, 0.0],
+            parameters: [0.5, 0.5, 0.0, 0.0],
         };
 
         // Process once to set initial frequency
@@ -118,10 +116,9 @@ mod tests {
         let initial_frequency = autopan.lfo_parameters.frequency;
 
         // Change frequency parameter
-        let new_effect = EffectParameters {
-            name: String::from("Auto Pan"),
+        let new_effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.8, 0.5, 0.0, 0.0],
+            parameters: [0.8, 0.5, 0.0, 0.0],
         };
         autopan.process_samples((0.5, 0.5), &new_effect);
 
@@ -135,10 +132,9 @@ mod tests {
     #[test]
     fn autopan_process_samples_updates_width_when_changed() {
         let mut autopan = AutoPan::new(44100);
-        let effect = EffectParameters {
-            name: String::from("Auto Pan"),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.3, 0.0, 0.0],
+            parameters: [0.5, 0.3, 0.0, 0.0],
         };
 
         // Process once to set initial width
@@ -146,10 +142,9 @@ mod tests {
         let initial_width = autopan.lfo_parameters.width;
 
         // Change width parameter
-        let new_effect = EffectParameters {
-            name: String::from("Auto Pan"),
+        let new_effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.7, 0.0, 0.0],
+            parameters: [0.5, 0.7, 0.0, 0.0],
         };
         autopan.process_samples((0.5, 0.5), &new_effect);
 
@@ -166,10 +161,9 @@ mod tests {
         #[allow(clippy::cast_precision_loss)]
         let test_shape_index = (WaveShape::COUNT - 1) as f32;
 
-        let effect = EffectParameters {
-            name: String::from("Auto Pan"),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.5, 0.0, 0.0],
+            parameters: [0.5, 0.5, 0.0, 0.0],
         };
 
         // Process once to set initial shape
@@ -177,10 +171,9 @@ mod tests {
         let initial_shape = autopan.lfo_parameters.waveshape_index;
 
         // Change shape parameter
-        let new_effect = EffectParameters {
-            name: String::from("Auto Pan"),
+        let new_effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.5, test_shape_normalized, 0.0],
+            parameters: [0.5, 0.5, test_shape_normalized, 0.0],
         };
         autopan.process_samples((0.5, 0.5), &new_effect);
 
@@ -200,10 +193,9 @@ mod tests {
     #[test]
     fn autopan_process_samples_does_not_update_when_parameters_unchanged() {
         let mut autopan = AutoPan::new(44100);
-        let effect = EffectParameters {
-            name: String::from("Auto Pan"),
+        let effect = Parameters {
             is_enabled: true,
-            parameters: vec![0.5, 0.6, 2.0, 0.0],
+            parameters: [0.5, 0.6, 2.0, 0.0],
         };
 
         // Process once to set parameters

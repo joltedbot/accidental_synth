@@ -12,13 +12,14 @@ use crate::modules::effects::rectifier::Rectifier;
 use crate::modules::effects::saturation::Saturation;
 use crate::modules::effects::tremolo::Tremolo;
 use crate::modules::effects::wavefolder::WaveFolder;
+use accsyn_core::defaults::Defaults;
 pub use accsyn_core::effects::EffectIndex;
-use accsyn_core::effects::{AudioEffect, EffectParameters, PARAMETERS_PER_EFFECT};
 use accsyn_core::parameter_types::NormalizedValue;
 use serde::{Deserialize, Serialize};
 use std::f32::consts::FRAC_PI_2;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering::Relaxed;
+use strum::IntoEnumIterator;
 
 mod autopan;
 mod bitcrusher;
@@ -36,21 +37,28 @@ mod saturation;
 mod tremolo;
 mod wavefolder;
 
+/// Number of adjustable parameters per audio effect.
+pub const PARAMETERS_PER_EFFECT: usize = 4;
+
+/// Trait for audio effects that process stereo sample pairs.
+pub trait AudioEffect {
+    /// Processes a stereo sample pair through the effect and returns the result.
+    fn process_samples(&mut self, samples: (f32, f32), effect: &Parameters) -> (f32, f32);
+}
+
 /// Shared atomic parameters for controlling a single audio effect from the UI thread.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(default)]
-pub struct AudioEffectParameters {
-    /// Effect name
-    pub name: String,
+pub struct EffectParameters {
     /// Whether this effect is active in the processing chain.
     pub is_enabled: AtomicBool,
     /// Effect-specific parameter values.
     pub parameters: [NormalizedValue; PARAMETERS_PER_EFFECT],
 }
 
-impl AudioEffectParameters {
+impl EffectParameters {
     /// Replace all the values in this `AudioEffectParameters` with the values from the provided `AudioEffectParameters`.
-    pub fn assign_from(&self, effects_parameters: &AudioEffectParameters) {
+    pub fn assign_from(&self, effects_parameters: &EffectParameters) {
         self.is_enabled
             .store(effects_parameters.is_enabled.load(Relaxed), Relaxed);
         self.parameters
@@ -62,10 +70,9 @@ impl AudioEffectParameters {
     }
 }
 
-impl Default for AudioEffectParameters {
+impl Default for EffectParameters {
     fn default() -> Self {
         Self {
-            name: String::new(),
             is_enabled: AtomicBool::new(false),
             parameters: [
                 NormalizedValue::default(),
@@ -77,10 +84,88 @@ impl Default for AudioEffectParameters {
     }
 }
 
+/// Parameters for the effects to be passed to the processing chain
+pub struct Parameters {
+    is_enabled: bool,
+    parameters: [f32; PARAMETERS_PER_EFFECT],
+}
+
+impl Parameters {
+    /// Creates default parameters for all effect types.
+    #[must_use]
+    #[allow(clippy::too_many_lines)]
+    pub fn default_all() -> Vec<Self> {
+        let mut effect_parameters = Vec::new();
+
+        for effect in EffectIndex::iter() {
+            match effect {
+                EffectIndex::WaveFolder => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::WAVEFOLDER_PARAMETERS,
+                }),
+                EffectIndex::Saturation => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::SATURATION_PARAMETERS,
+                }),
+                EffectIndex::Clipper => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::CLIPPER_PARAMETERS,
+                }),
+                EffectIndex::Gate => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::GATE_PARAMETERS,
+                }),
+                EffectIndex::Compressor => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::COMPRESSOR_PARAMETERS,
+                }),
+                EffectIndex::BitCrusher => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::BITCRUSHER_PARAMETERS,
+                }),
+                EffectIndex::Rectifier => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::RECTIFIER_PARAMETERS,
+                }),
+                EffectIndex::Chorus => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::CHORUS_PARAMETERS,
+                }),
+                EffectIndex::Flanger => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::FLANGER_PARAMETERS,
+                }),
+                EffectIndex::Phaser => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::PHASER_PARAMETERS,
+                }),
+                EffectIndex::AutoPan => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::AUTOPAN_PARAMETERS,
+                }),
+                EffectIndex::Tremolo => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::TREMOLO_PARAMETERS,
+                }),
+                EffectIndex::Delay => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::DELAY_PARAMETERS,
+                }),
+                EffectIndex::Filter => effect_parameters.push(Parameters {
+                    is_enabled: false,
+                    parameters: Defaults::FILTER_PARAMETERS,
+                }),
+            }
+        }
+
+        effect_parameters
+    }
+}
+
 /// Audio effects processing chain that applies enabled effects in sequence.
 pub struct Effects {
     effects: Vec<Box<dyn AudioEffect>>,
-    parameters: Vec<EffectParameters>,
+    parameters: Vec<Parameters>,
 }
 
 impl Effects {
@@ -106,12 +191,12 @@ impl Effects {
                 saturation, compressor, wavefolder, bitcrusher, clipper, gate, rectifier, chorus,
                 flanger, phaser, autopan, tremolo, delay, filter,
             ],
-            parameters: EffectParameters::default_all(),
+            parameters: Parameters::default_all(),
         }
     }
 
     /// Updates all effect parameters from the shared parameter array.
-    pub fn set_parameters(&mut self, parameters: &[AudioEffectParameters]) {
+    pub fn set_parameters(&mut self, parameters: &[EffectParameters]) {
         parameters
             .iter()
             .enumerate()
@@ -130,15 +215,15 @@ impl Effects {
     }
 }
 
-fn extract_parameters(source: &AudioEffectParameters) -> EffectParameters {
-    EffectParameters {
-        name: source.name.clone(),
+fn extract_parameters(source: &EffectParameters) -> Parameters {
+    Parameters {
         is_enabled: source.is_enabled.load(Relaxed),
-        parameters: source
-            .parameters
-            .iter()
-            .map(NormalizedValue::load)
-            .collect(),
+        parameters: [
+            source.parameters[0].load(),
+            source.parameters[1].load(),
+            source.parameters[2].load(),
+            source.parameters[3].load(),
+        ],
     }
 }
 
@@ -227,8 +312,7 @@ mod tests {
 
     #[test]
     fn extract_parameters_copies_is_enabled() {
-        let source = AudioEffectParameters {
-            name: String::new(),
+        let source = EffectParameters {
             is_enabled: AtomicBool::new(true),
             parameters: [
                 NormalizedValue::new(0.5_f32),
@@ -244,28 +328,8 @@ mod tests {
     }
 
     #[test]
-    fn extract_parameters_copies_name() {
-        let test_name = "Test Effect";
-        let source = AudioEffectParameters {
-            name: String::from(test_name),
-            is_enabled: AtomicBool::new(false),
-            parameters: [
-                NormalizedValue::new(0.5_f32),
-                NormalizedValue::new(0.3_f32),
-                NormalizedValue::new(0.7_f32),
-                NormalizedValue::new(0.1_f32),
-            ],
-        };
-
-        let result = extract_parameters(&source);
-
-        assert_eq!(result.name, test_name);
-    }
-
-    #[test]
     fn extract_parameters_copies_parameters() {
-        let source = AudioEffectParameters {
-            name: String::new(),
+        let source = EffectParameters {
             is_enabled: AtomicBool::new(false),
             parameters: [
                 NormalizedValue::new(0.5_f32),
@@ -287,10 +351,10 @@ mod tests {
     fn effects_process_returns_original_when_all_disabled() {
         let mut effects = Effects::new(48000);
         let params = vec![
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
         ];
         effects.set_parameters(&params);
         let input = (0.7, -0.5);
@@ -305,16 +369,16 @@ mod tests {
     fn effects_process_applies_enabled_effect() {
         let mut effects = Effects::new(48000);
         let mut params = vec![
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
         ];
         // Enable rectifier with half-wave mode
         params[EffectIndex::Rectifier as usize].is_enabled = AtomicBool::new(true);
@@ -346,13 +410,13 @@ mod tests {
     fn effects_process_chains_multiple_effects() {
         let mut effects = Effects::new(48000);
         let mut params = vec![
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
-            AudioEffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
+            EffectParameters::default(),
         ];
         // Enable rectifier with full-wave mode
         params[EffectIndex::Rectifier as usize].is_enabled = AtomicBool::new(true);
@@ -386,8 +450,8 @@ mod tests {
     #[test]
     fn bitcrusher_runs_before_clipper_in_the_processing_chain() {
         let mut effects = Effects::new(48000);
-        let mut params: Vec<AudioEffectParameters> =
-            (0..5).map(|_| AudioEffectParameters::default()).collect();
+        let mut params: Vec<EffectParameters> =
+            (0..5).map(|_| EffectParameters::default()).collect();
 
         // BitCrusher: 1.0 - 0.8 = 0.2 normalized -> bits = 2 + round(0.2 * 10) = 4 (8 quantization
         // levels), gain_factor 1.0, 100% wet.
@@ -428,7 +492,7 @@ mod tests {
 
     /// Parameter values, per effect, known to audibly change the probe signal used by
     /// `effect_index_positions_correspond_to_the_intended_concrete_effect`. Deliberately NOT
-    /// `EffectParameters::default_all`'s shipped UI defaults: several effects are intentionally
+    /// `AudioEffectParameters::default_all`'s shipped UI defaults: several effects are intentionally
     /// inert at their default knob position until a user turns it up (e.g. `WaveFolder`'s
     /// threshold defaults to the maximum, i.e. no folding; `Clipper` treats threshold == 1.0 as
     /// "disabled"; `Gate` treats threshold == 0.0 as "disabled"), so reusing those defaults would
@@ -459,9 +523,7 @@ mod tests {
 
     /// Builds the parameter set `Effects::set_parameters` expects, with every position disabled
     /// except optionally `enabled_index`, which is enabled with its `active_parameters_for` values.
-    fn effects_parameters_with_only(
-        enabled_index: Option<EffectIndex>,
-    ) -> Vec<AudioEffectParameters> {
+    fn effects_parameters_with_only(enabled_index: Option<EffectIndex>) -> Vec<EffectParameters> {
         EffectIndex::iter()
             .map(|index| {
                 let enabled = Some(index) == enabled_index;
@@ -470,8 +532,7 @@ mod tests {
                 } else {
                     [0.0, 0.0, 0.0, 0.0]
                 };
-                AudioEffectParameters {
-                    name: index.to_string(),
+                EffectParameters {
                     is_enabled: AtomicBool::new(enabled),
                     parameters: [
                         NormalizedValue::new(values[0]),
@@ -523,9 +584,9 @@ mod tests {
             "Effects::new's chain must have exactly one entry per EffectIndex variant"
         );
         assert_eq!(
-            EffectParameters::default_all().len(),
+            Parameters::default_all().len(),
             EffectIndex::COUNT,
-            "EffectParameters::default_all must cover exactly one entry per EffectIndex variant"
+            "AudioEffectParameters::default_all must cover exactly one entry per EffectIndex variant"
         );
 
         let baseline = run_sequence_with_only(None);

@@ -3,7 +3,7 @@ use crate::ui::ParameterValues;
 use crate::ui::constants::MAX_PHASE_VALUE;
 use crate::ui::set_slint_values::{
     set_audio_device_channel_indexes, set_audio_device_channel_list, set_audio_device_values,
-    set_effect_display, set_envelope_inverted, set_envelope_stage_value, set_filter_cutoff_values,
+    set_effect_values, set_envelope_inverted, set_envelope_stage_value, set_filter_cutoff_values,
     set_filter_options_values, set_global_options_values, set_lfo_frequency_display,
     set_lfo_phase_display, set_lfo_values, set_midi_clock_value, set_midi_port_values,
     set_midi_screen_values, set_oscillator_fine_tune_display, set_oscillator_mixer_values,
@@ -454,12 +454,15 @@ pub fn start_ui_update_listener(
                     parameter3,
                     parameter4,
                 ) => {
-                    set_effect_display(
+                    // effect_index is a Slint UI-sourced index, always non-negative and bounded by array size
+                    #[allow(clippy::cast_sign_loss)]
+                    let index = effect_index as usize;
+                    values.effects[index].is_enabled = is_enabled;
+                    values.effects[index].parameters = vec![parameter1, parameter2, parameter3, parameter4];
+                    
+                    set_effect_values(
                         &ui_weak_thread,
-                        &mut values.effects,
-                        effect_index,
-                        is_enabled,
-                        vec![parameter1, parameter2, parameter3, parameter4],
+                        &values.effects,
                     );
                 }
                 UIUpdates::Patches(index) => {

@@ -70,6 +70,8 @@ impl Defaults {
     pub const MAX_PITCH_BEND_CENTS: i16 =
         Defaults::MAX_PITCH_BEND_RANGE as i16 * Defaults::CENTS_PER_SEMITONE as i16;
     // Effects Constants
+    /// Default wavefolder parameters: [amount, asymmetrical, negative amount, unused].
+    pub const WAVEFOLDER_PARAMETERS: [f32; 4] = [0.0, 0.0, 0.0, 0.0];
     /// Default filter effect parameters: [cutoff, resonance, unused, unused].
     pub const FILTER_PARAMETERS: [f32; 4] = [1.0, 0.0, 0.0, 0.0];
     /// Default delay effect parameters: [amount, time, feedback, unused].
@@ -84,7 +86,7 @@ impl Defaults {
     pub const AUTOPAN_PARAMETERS: [f32; 4] = [0.1, 1.0, 0.0, 0.0];
     /// Default tremolo effect parameters: [rate, depth, unused, unused].
     pub const TREMOLO_PARAMETERS: [f32; 4] = [0.1, 1.0, 0.0, 0.0];
-    /// Default Saturation effect parameters: [Amount, Cut, unused, unused].
+    /// Default Saturation effect parameters: [amount, cut, unused, unused].
     pub const SATURATION_PARAMETERS: [f32; 4] = [0.0, 0.0, 1.0, 0.0];
     /// Default compressor effect parameters: [threshold, ratio, unused, unused].
     pub const COMPRESSOR_PARAMETERS: [f32; 4] = [0.0, 1.0, 0.0, 1.0];

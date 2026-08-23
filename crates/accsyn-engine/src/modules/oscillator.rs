@@ -167,6 +167,7 @@ pub struct OscillatorParameters {
     /// Index selecting the active wave shape.
     pub wave_shape_index: AtomicU8,
     /// Flag indicating a new note gate event has occurred.
+    #[serde(skip_serializing)]
     pub gate_flag: AtomicBool,
     /// Whether key sync (phase reset on note-on) is enabled.
     pub key_sync_enabled: AtomicBool,

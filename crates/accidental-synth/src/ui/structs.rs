@@ -1,4 +1,3 @@
-#![allow(dead_code)]
 
 use crate::ui::constants::{DEFAULT_FINE_TUNE_NORMAL_VALUE, MIDI_CHANNEL_LIST};
 use accsyn_core::defaults::Defaults;
@@ -294,22 +293,6 @@ pub struct UIMixer {
     pub is_muted: bool,
 }
 impl UIMixer {
-    fn output_default() -> Self {
-        Self {
-            level: Defaults::OUTPUT_MIXER_LEVEL,
-            balance: Defaults::OUTPUT_MIXER_BALANCE,
-            is_muted: Defaults::OUTPUT_MIXER_IS_MUTED,
-        }
-    }
-
-    fn quad_default() -> Self {
-        Self {
-            level: Defaults::QUAD_MIXER_LEVEL,
-            balance: Defaults::QUAD_MIXER_BALANCE,
-            is_muted: Defaults::QUAD_MIXER_IS_MUTED,
-        }
-    }
-
     pub fn from_synth_parameters(parameters: &MixerParameters) -> Self {
         Self {
             level: normal_value_from_exponential_level_curve(parameters.level.load()),
@@ -375,6 +358,21 @@ impl Default for UIGlobalOptions {
             polarity_is_flipped: DEFAULT_POLARITY_FLIPPED,
             soft_clip_is_enabled: Defaults::OUTPUT_SOFT_CLIP_ENABLED,
             sustain_is_enabled: DEFAULT_SUSTAIN_PEDAL_FLIPPED,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct UIEffect {
+    pub is_enabled: bool,
+    pub parameters: Vec<f32>,
+}
+
+impl Default for UIEffect {
+    fn default() -> Self {
+        Self {
+            is_enabled: false,
+            parameters: Defaults::EFFECT_PARAMETERS.to_vec(),
         }
     }
 }

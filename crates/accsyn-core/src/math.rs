@@ -1,4 +1,3 @@
-#![allow(dead_code)]
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::Ordering::Relaxed;
 
