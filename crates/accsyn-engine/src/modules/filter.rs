@@ -21,6 +21,7 @@ pub const DEFAULT_KEY_TRACKING_FREQUENCY_OFFSET: f32 = 1.0;
 const DEFAULT_FILTER_POLES: u8 = 4;
 const DEFAULT_FILTER_FREQUENCY: f32 = 16_800.0;
 const MAX_FILTER_PERCENT_OF_NYQUIST: f32 = 0.35;
+const POLE_GAIN_COMPENSATION: [f32; 4] = [0.45, 0.55, 0.70, 1.0];
 
 /// Shared atomic parameters for controlling the filter from the UI thread.
 #[derive(Debug, Serialize, Deserialize)]
@@ -168,19 +169,22 @@ impl Filter {
         self.cutoff_modulation_amount = modulation_amount.clamp(-1.0, 1.0);
         self.cutoff_envelope_amount = envelope_value.clamp(-1.0, 1.0);
         self.cutoff_frequency = self.calculate_cutoff_frequency();
+        let gain_compensation = 1.0
+            + ((POLE_GAIN_COMPENSATION[(self.poles - 1) as usize])
+                + self.coefficients.feedback_gain);
 
         let left_output = apply_ladder_filter(
             left_sample,
             &mut self.left_ladder_state,
             &self.coefficients,
             self.poles,
-        );
+        ) * gain_compensation;
         let right_output = apply_ladder_filter(
             right_sample,
             &mut self.right_ladder_state,
             &self.coefficients,
             self.poles,
-        );
+        ) * gain_compensation;
 
         (left_output, right_output)
     }
