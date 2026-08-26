@@ -21,3 +21,4 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 sanitize-filename = { workspace = true }
 dirs = { workspace = true }
+toml = { workspace = true }
