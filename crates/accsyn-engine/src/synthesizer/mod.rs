@@ -4,6 +4,8 @@ mod event_listener;
 mod midi_messages;
 /// Functions for converting normalized MIDI values to synthesizer parameter ranges.
 pub mod midi_value_converters;
+mod patch_format;
+mod patch_format_structs;
 /// Patch and preset file management for saving and loading synthesizer state.
 pub mod patches;
 mod sample_generator;
@@ -43,7 +45,7 @@ use rtrb::Producer;
 use serde::{Deserialize, Serialize};
 use std::default::Default;
 use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8, AtomicU32};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use strum::EnumCount;
@@ -122,29 +124,34 @@ impl Default for KeyboardParameters {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct QuadMixerInput {
+    /// Index id from the `OscillatorIndex` enum
+    pub index: AtomicI32,
     /// Output level for this mixer input.
     pub level: NormalizedValue,
     /// Stereo balance position for this mixer input.
     pub balance: Balance,
     /// Whether this mixer input is muted.
-    pub mute: AtomicBool,
+    pub is_muted: AtomicBool,
 }
 
 impl QuadMixerInput {
     /// Replace all the values in this `QuadMixerInput` with the values from the provided `QuadMixerInput`.
     pub fn assign_from(&self, parameters: &QuadMixerInput) {
+        self.index.store(parameters.index.load(Relaxed), Relaxed);
         self.level.store(parameters.level.load());
         self.balance.store(parameters.balance.load());
-        self.mute.store(parameters.mute.load(Relaxed), Relaxed);
+        self.is_muted
+            .store(parameters.is_muted.load(Relaxed), Relaxed);
     }
 }
 
 impl Default for QuadMixerInput {
     fn default() -> Self {
         Self {
+            index: AtomicI32::new(0),
             level: NormalizedValue::new(Defaults::QUAD_MIXER_LEVEL),
             balance: Balance::new(Defaults::QUAD_MIXER_BALANCE),
-            mute: AtomicBool::new(false),
+            is_muted: AtomicBool::new(false),
         }
     }
 }
@@ -452,7 +459,7 @@ fn create_mixer_input_from_oscillator_parameters(
             .balance
             .load(),
         mute: parameters.quad_mixer_inputs[oscillator as usize]
-            .mute
+            .is_muted
             .load(Relaxed),
     }
 }

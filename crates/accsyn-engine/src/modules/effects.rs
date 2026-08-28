@@ -17,8 +17,8 @@ pub use accsyn_core::effects::EffectIndex;
 use accsyn_core::parameter_types::NormalizedValue;
 use serde::{Deserialize, Serialize};
 use std::f32::consts::FRAC_PI_2;
-use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::{AtomicBool, AtomicI32};
 use strum::IntoEnumIterator;
 
 mod autopan;
@@ -50,6 +50,8 @@ pub trait AudioEffect {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct EffectParameters {
+    /// Index id from the `EffectIndex` enum
+    pub index: AtomicI32,
     /// Whether this effect is active in the processing chain.
     pub is_enabled: AtomicBool,
     /// Effect-specific parameter values.
@@ -59,6 +61,8 @@ pub struct EffectParameters {
 impl EffectParameters {
     /// Replace all the values in this `AudioEffectParameters` with the values from the provided `AudioEffectParameters`.
     pub fn assign_from(&self, effects_parameters: &EffectParameters) {
+        self.index
+            .store(effects_parameters.index.load(Relaxed), Relaxed);
         self.is_enabled
             .store(effects_parameters.is_enabled.load(Relaxed), Relaxed);
         self.parameters
@@ -73,6 +77,7 @@ impl EffectParameters {
 impl Default for EffectParameters {
     fn default() -> Self {
         Self {
+            index: AtomicI32::new(0),
             is_enabled: AtomicBool::new(false),
             parameters: [
                 NormalizedValue::default(),
@@ -313,6 +318,7 @@ mod tests {
     #[test]
     fn extract_parameters_copies_is_enabled() {
         let source = EffectParameters {
+            index: AtomicI32::new(0),
             is_enabled: AtomicBool::new(true),
             parameters: [
                 NormalizedValue::new(0.5_f32),
@@ -330,6 +336,7 @@ mod tests {
     #[test]
     fn extract_parameters_copies_parameters() {
         let source = EffectParameters {
+            index: AtomicI32::new(0),
             is_enabled: AtomicBool::new(false),
             parameters: [
                 NormalizedValue::new(0.5_f32),
@@ -533,6 +540,7 @@ mod tests {
                     [0.0, 0.0, 0.0, 0.0]
                 };
                 EffectParameters {
+                    index: AtomicI32::new(0),
                     is_enabled: AtomicBool::new(enabled),
                     parameters: [
                         NormalizedValue::new(values[0]),

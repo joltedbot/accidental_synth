@@ -34,7 +34,7 @@ pub const PATCH_DELETE_FILE_DOES_NOT_EXIST: &str = "Invalid patch, file does not
 pub const PATCH_DELETE_FAILURE: &str = "Failed to delete patch!";
 pub const SYSTEM_PATCH_INIT_PARAMETERS: &str = SYSTEM_PATCHES[0].1;
 pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
-    ("Init*", include_str!("patches/init.json")),
+    ("Init*", include_str!("patches/init.toml")),
     (
         "A Slightly Warmer FM*",
         include_str!("patches/a-slightly-warmer-fm.json"),

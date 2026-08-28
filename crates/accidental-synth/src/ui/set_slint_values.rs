@@ -11,7 +11,7 @@ use crate::ui::{
     slint_patches_save_status_from_ui_patch_save_status,
 };
 use crate::{AccidentalSynth, Mixer, ui};
-use accsyn_core::synth_events::{EnvelopeIndex, LFOIndex};
+use accsyn_core::synth_events::{EnvelopeIndex, LfoIndex};
 use accsyn_core::ui_events::EnvelopeStage;
 use accsyn_engine::synthesizer::midi_value_converters::normal_value_to_bool;
 use slint::{ModelRc, VecModel, Weak};
@@ -174,45 +174,45 @@ pub fn set_oscillator_values(
 
 pub fn set_lfo_values(
     ui_weak_thread: &Weak<AccidentalSynth>,
-    lfo_index: LFOIndex,
+    lfo_index: LfoIndex,
     lfo_values: &mut UILfo,
 ) {
     let ui_lfo_values = lfo_values.clone();
     log_ui_upgrade_failure(
         "set_lfo_values",
         ui_weak_thread.upgrade_in_event_loop(move |ui| match lfo_index {
-            LFOIndex::ModWheel => {
+            LfoIndex::ModWheel => {
                 ui.set_mod_wheel_lfo_values(ui::slint_lfo_from_ui_lfo(&ui_lfo_values));
             }
-            LFOIndex::Filter => ui.set_filter_lfo_values(ui::slint_lfo_from_ui_lfo(&ui_lfo_values)),
+            LfoIndex::Filter => ui.set_filter_lfo_values(ui::slint_lfo_from_ui_lfo(&ui_lfo_values)),
         }),
     );
 }
 
 pub fn set_lfo_frequency_display(
     ui_weak_thread: &Weak<AccidentalSynth>,
-    lfo_index: LFOIndex,
+    lfo_index: LfoIndex,
     frequency: f32,
 ) {
     log_ui_upgrade_failure(
         "set_lfo_frequency_display",
         ui_weak_thread.upgrade_in_event_loop(move |ui| match lfo_index {
-            LFOIndex::ModWheel => ui.set_mod_wheel_lfo_frequency_display(frequency),
-            LFOIndex::Filter => ui.set_filter_lfo_frequency_display(frequency),
+            LfoIndex::ModWheel => ui.set_mod_wheel_lfo_frequency_display(frequency),
+            LfoIndex::Filter => ui.set_filter_lfo_frequency_display(frequency),
         }),
     );
 }
 
 pub fn set_lfo_phase_display(
     ui_weak_thread: &Weak<AccidentalSynth>,
-    lfo_index: LFOIndex,
+    lfo_index: LfoIndex,
     degrees: i32,
 ) {
     log_ui_upgrade_failure(
         "set_lfo_phase_display",
         ui_weak_thread.upgrade_in_event_loop(move |ui| match lfo_index {
-            LFOIndex::ModWheel => ui.set_mod_wheel_lfo_phase_display(degrees),
-            LFOIndex::Filter => ui.set_filter_lfo_phase_display(degrees),
+            LfoIndex::ModWheel => ui.set_mod_wheel_lfo_phase_display(degrees),
+            LfoIndex::Filter => ui.set_filter_lfo_phase_display(degrees),
         }),
     );
 }

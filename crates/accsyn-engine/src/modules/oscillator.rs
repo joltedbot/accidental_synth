@@ -61,7 +61,7 @@ use generate_wave_trait::GenerateWave;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::sync::atomic::Ordering::{Acquire, Relaxed, Release};
-use std::sync::atomic::{AtomicBool, AtomicU8};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8};
 use strum::EnumCount as StrumEnumCount;
 use strum_macros::{EnumCount, EnumIter, FromRepr};
 
@@ -154,6 +154,8 @@ pub enum HardSyncRole {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct OscillatorParameters {
+    /// Index id from the `OscillatorIndex` enum
+    pub index: AtomicI32,
     /// Fine tuning offset in cents.
     pub fine_tune: Cents,
     /// Coarse tuning offset in semitones.
@@ -186,6 +188,7 @@ pub struct OscillatorParameters {
 impl OscillatorParameters {
     /// Replace all the values in this `OscillatorParameters` with the values from the provided `OscillatorParameters`.
     pub fn assign_from(&self, parameters: &OscillatorParameters) {
+        self.index.store(parameters.index.load(Relaxed), Relaxed);
         self.fine_tune.store(parameters.fine_tune.load());
         self.course_tune.store(parameters.course_tune.load());
         self.pitch_bend.store(parameters.pitch_bend.load());
@@ -215,6 +218,7 @@ impl OscillatorParameters {
 impl Default for OscillatorParameters {
     fn default() -> Self {
         Self {
+            index: AtomicI32::new(0),
             fine_tune: Cents::default(),
             course_tune: Semitones::default(),
             pitch_bend: PitchBend::default(),

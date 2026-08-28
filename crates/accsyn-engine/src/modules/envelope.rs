@@ -1,7 +1,7 @@
 use accsyn_core::parameter_types::{Milliseconds, NormalizedValue};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::{AtomicBool, AtomicU8};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8};
 
 const ENVELOPE_MAX_LEVEL: f32 = 1.0;
 const ENVELOPE_MIN_LEVEL: f32 = 0.0;
@@ -39,6 +39,8 @@ pub const MAX_RELEASE_MILLISECONDS: u32 = 10000;
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct EnvelopeParameters {
+    /// Index id from the `EnvelopeIndex` enum
+    pub index: AtomicI32,
     /// Attack time in milliseconds.
     pub attack_ms: Milliseconds,
     /// Decay time in milliseconds.
@@ -60,12 +62,8 @@ pub struct EnvelopeParameters {
 
 impl EnvelopeParameters {
     /// Replace all the values in this `EnvelopeParameters` with the values from the provided `EnvelopeParameters`.
-    ///
-    /// Attack/decay/release times are clamped to their `MIN_/MAX_*_MILLISECONDS` range here,
-    /// same as the UI-driven `set_envelope_*_time` path — a patch loaded from JSON bypasses that
-    /// path entirely, so without this clamp an out-of-range value in a patch file would be
-    /// stored and used as-is.
     pub fn assign_from(&self, parameters: &EnvelopeParameters) {
+        self.index.store(parameters.index.load(Relaxed), Relaxed);
         self.attack_ms.store(
             parameters
                 .attack_ms
@@ -98,6 +96,7 @@ impl EnvelopeParameters {
 impl Default for EnvelopeParameters {
     fn default() -> Self {
         Self {
+            index: AtomicI32::new(0),
             attack_ms: Milliseconds::new(DEFAULT_ENVELOPE_MILLISECONDS),
             decay_ms: Milliseconds::new(DEFAULT_ENVELOPE_MILLISECONDS),
             sustain_level: NormalizedValue::new(DEFAULT_ENVELOPE_SUSTAIN_LEVEL),

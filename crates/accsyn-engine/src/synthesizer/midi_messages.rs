@@ -23,7 +23,7 @@ use accsyn_core::defaults::Defaults;
 use accsyn_core::math::{normalize_midi_value, store_f32_as_atomic_u32};
 use accsyn_core::midi_events::CC;
 use accsyn_core::synth_events::{
-    EnvelopeIndex, LFOIndex, OscillatorIndex, SynthesizerUpdateEvents,
+    EnvelopeIndex, LfoIndex, OscillatorIndex, SynthesizerUpdateEvents,
 };
 use accsyn_core::ui_events::UIUpdates;
 use crossbeam_channel::Sender;
@@ -795,88 +795,88 @@ pub fn process_midi_cc_values(
             let is_enabled = midi_value_to_bool(value);
 
             set_lfo_clock_sync(
-                &module_parameters.lfos[LFOIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::ModWheel as usize],
                 is_enabled,
             );
 
             send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOClockSync(LFOIndex::ModWheel as i32, is_enabled),
+                UIUpdates::LFOClockSync(LfoIndex::ModWheel as i32, is_enabled),
             );
         }
         CC::ModWheelLFOFrequency(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_frequency(
-                &module_parameters.lfos[LFOIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::ModWheel as usize],
                 normal_value,
             );
 
             send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOFrequency(LFOIndex::ModWheel as i32, normal_value),
+                UIUpdates::LFOFrequency(LfoIndex::ModWheel as i32, normal_value),
             );
         }
         CC::ModWheelLFOCenterValue(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_center_value(
-                &module_parameters.lfos[LFOIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::ModWheel as usize],
                 normal_value,
             );
         }
         CC::ModWheelLFORange(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_range(
-                &module_parameters.lfos[LFOIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::ModWheel as usize],
                 normal_value,
             );
         }
         CC::ModWheelLFOWaveShape(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_wave_shape(
-                &module_parameters.lfos[LFOIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::ModWheel as usize],
                 normal_value,
             );
 
             send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOWaveShape(LFOIndex::ModWheel as i32, normal_value),
+                UIUpdates::LFOWaveShape(LfoIndex::ModWheel as i32, normal_value),
             );
         }
         CC::ModWheelLFOPhase(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_phase(
-                &module_parameters.lfos[LFOIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::ModWheel as usize],
                 normal_value,
             );
 
             send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOPhase(LFOIndex::ModWheel as i32, normal_value),
+                UIUpdates::LFOPhase(LfoIndex::ModWheel as i32, normal_value),
             );
         }
         CC::ModWheelLFOReset => {
-            set_lfo_phase_reset(&module_parameters.lfos[LFOIndex::ModWheel as usize]);
+            set_lfo_phase_reset(&module_parameters.lfos[LfoIndex::ModWheel as usize]);
             send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOPhase(LFOIndex::ModWheel as i32, Defaults::LFO_PHASE),
+                UIUpdates::LFOPhase(LfoIndex::ModWheel as i32, Defaults::LFO_PHASE),
             );
         }
         CC::FilterModLFOFrequency(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_frequency(
-                &module_parameters.lfos[LFOIndex::Filter as usize],
+                &module_parameters.lfos[LfoIndex::Filter as usize],
                 normal_value,
             );
 
             send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOFrequency(LFOIndex::Filter as i32, normal_value),
+                UIUpdates::LFOFrequency(LfoIndex::Filter as i32, normal_value),
             );
         }
         CC::FilterModLFOAmount(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_range(
-                &module_parameters.lfos[LFOIndex::Filter as usize],
+                &module_parameters.lfos[LfoIndex::Filter as usize],
                 normal_value,
             );
             send_ui_update(ui_update_sender, UIUpdates::FilterLFOAmount(normal_value));
@@ -884,72 +884,72 @@ pub fn process_midi_cc_values(
         CC::FilterModLFOWaveShape(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_wave_shape(
-                &module_parameters.lfos[LFOIndex::Filter as usize],
+                &module_parameters.lfos[LfoIndex::Filter as usize],
                 normal_value,
             );
 
             send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOWaveShape(LFOIndex::Filter as i32, normal_value),
+                UIUpdates::LFOWaveShape(LfoIndex::Filter as i32, normal_value),
             );
         }
         CC::FilterModLFOPhase(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_phase(
-                &module_parameters.lfos[LFOIndex::Filter as usize],
+                &module_parameters.lfos[LfoIndex::Filter as usize],
                 normal_value,
             );
 
             send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOPhase(LFOIndex::Filter as i32, normal_value),
+                UIUpdates::LFOPhase(LfoIndex::Filter as i32, normal_value),
             );
         }
         CC::FilterModLFOReset => {
-            set_lfo_phase_reset(&module_parameters.lfos[LFOIndex::Filter as usize]);
+            set_lfo_phase_reset(&module_parameters.lfos[LfoIndex::Filter as usize]);
 
             send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOPhase(LFOIndex::Filter as i32, Defaults::LFO_PHASE),
+                UIUpdates::LFOPhase(LfoIndex::Filter as i32, Defaults::LFO_PHASE),
             );
         }
         CC::FilterModLFOClockSync(value) => {
             let is_enabled = midi_value_to_bool(value);
 
             set_lfo_clock_sync(
-                &module_parameters.lfos[LFOIndex::Filter as usize],
+                &module_parameters.lfos[LfoIndex::Filter as usize],
                 is_enabled,
             );
 
             send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOClockSync(LFOIndex::Filter as i32, is_enabled),
+                UIUpdates::LFOClockSync(LfoIndex::Filter as i32, is_enabled),
             );
         }
         CC::FilterModLFOKeySync(value) => {
             let is_enabled = midi_value_to_bool(value);
 
             set_lfo_key_sync(
-                &module_parameters.lfos[LFOIndex::Filter as usize],
+                &module_parameters.lfos[LfoIndex::Filter as usize],
                 is_enabled,
             );
 
             send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOKeySync(LFOIndex::Filter as i32, is_enabled),
+                UIUpdates::LFOKeySync(LfoIndex::Filter as i32, is_enabled),
             );
         }
         CC::ModWheelLFOKeySync(value) => {
             let is_enabled = midi_value_to_bool(value);
 
             set_lfo_key_sync(
-                &module_parameters.lfos[LFOIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::ModWheel as usize],
                 is_enabled,
             );
 
             send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOKeySync(LFOIndex::ModWheel as i32, is_enabled),
+                UIUpdates::LFOKeySync(LfoIndex::ModWheel as i32, is_enabled),
             );
         }
         CC::AllNotesOff => {

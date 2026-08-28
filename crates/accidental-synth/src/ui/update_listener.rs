@@ -13,7 +13,7 @@ use crate::ui::set_slint_values::{
 use crate::ui::{push_values_to_ui, update_ui_values_from_module_parameters};
 use accsyn_core::casting::{f32_to_i32_clamped, u32_to_i32_clamped};
 use accsyn_core::defaults::Defaults;
-use accsyn_core::synth_events::{EnvelopeIndex, LFOIndex};
+use accsyn_core::synth_events::{EnvelopeIndex, LfoIndex};
 use accsyn_core::ui_events::{EnvelopeStage, UIUpdates};
 use accsyn_engine::synthesizer::midi_value_converters::{
     exponential_curve_lfo_frequency_from_normal_value, normal_value_to_bool,
@@ -176,10 +176,10 @@ pub fn start_ui_update_listener(
                     set_oscillator_values(&ui_weak_thread, &mut values.oscillators);
                 }
                 UIUpdates::LFOFrequency(lfo_index, value) => {
-                    if let Some(lfo_index) = LFOIndex::from_i32(lfo_index) {
+                    if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
-                            LFOIndex::ModWheel => &mut values.mod_wheel_lfo,
-                            LFOIndex::Filter => &mut values.filter_lfo,
+                            LfoIndex::ModWheel => &mut values.mod_wheel_lfo,
+                            LfoIndex::Filter => &mut values.filter_lfo,
                         };
                         lfo_values.frequency = value;
                         set_lfo_values(&ui_weak_thread, lfo_index, lfo_values);
@@ -189,15 +189,15 @@ pub fn start_ui_update_listener(
                     }
                 }
                 UIUpdates::LFOFrequencyDisplay(lfo_index, value) => {
-                    if let Some(lfo_index) = LFOIndex::from_i32(lfo_index) {
+                    if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         set_lfo_frequency_display(&ui_weak_thread, lfo_index, value);
                     }
                 }
                 UIUpdates::LFOClockSyncIntervalDisplay(lfo_index, value) => {
-                    if let Some(lfo_index) = LFOIndex::from_i32(lfo_index) {
+                    if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
-                            LFOIndex::ModWheel => &mut values.mod_wheel_lfo,
-                            LFOIndex::Filter => &mut values.filter_lfo,
+                            LfoIndex::ModWheel => &mut values.mod_wheel_lfo,
+                            LfoIndex::Filter => &mut values.filter_lfo,
                         };
                         lfo_values.thirty_second_notes = value;
                         set_lfo_values(&ui_weak_thread, lfo_index, lfo_values);
@@ -205,10 +205,10 @@ pub fn start_ui_update_listener(
                 }
 
                 UIUpdates::LFOWaveShape(lfo_index, value) => {
-                    if let Some(lfo_index) = LFOIndex::from_i32(lfo_index) {
+                    if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
-                            LFOIndex::ModWheel => &mut values.mod_wheel_lfo,
-                            LFOIndex::Filter => &mut values.filter_lfo,
+                            LfoIndex::ModWheel => &mut values.mod_wheel_lfo,
+                            LfoIndex::Filter => &mut values.filter_lfo,
                         };
                         lfo_values.wave_shape_index =
                             i32::from(normal_value_to_wave_shape_index(value));
@@ -216,10 +216,10 @@ pub fn start_ui_update_listener(
                     }
                 }
                 UIUpdates::LFOPhase(lfo_index, value) => {
-                    if let Some(lfo_index) = LFOIndex::from_i32(lfo_index) {
+                    if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
-                            LFOIndex::ModWheel => &mut values.mod_wheel_lfo,
-                            LFOIndex::Filter => &mut values.filter_lfo,
+                            LfoIndex::ModWheel => &mut values.mod_wheel_lfo,
+                            LfoIndex::Filter => &mut values.filter_lfo,
                         };
                         lfo_values.phase = value;
                         set_lfo_values(&ui_weak_thread, lfo_index, lfo_values);
@@ -231,20 +231,20 @@ pub fn start_ui_update_listener(
                     }
                 }
                 UIUpdates::LFOClockSync(lfo_index, value) => {
-                    if let Some(lfo_index) = LFOIndex::from_i32(lfo_index) {
+                    if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
-                            LFOIndex::ModWheel => &mut values.mod_wheel_lfo,
-                            LFOIndex::Filter => &mut values.filter_lfo,
+                            LfoIndex::ModWheel => &mut values.mod_wheel_lfo,
+                            LfoIndex::Filter => &mut values.filter_lfo,
                         };
                         lfo_values.clock_synced = value;
                         set_lfo_values(&ui_weak_thread, lfo_index, lfo_values);
                     }
                 }
                 UIUpdates::LFOKeySync(lfo_index, value) => {
-                    if let Some(lfo_index) = LFOIndex::from_i32(lfo_index) {
+                    if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
-                            LFOIndex::ModWheel => &mut values.mod_wheel_lfo,
-                            LFOIndex::Filter => &mut values.filter_lfo,
+                            LfoIndex::ModWheel => &mut values.mod_wheel_lfo,
+                            LfoIndex::Filter => &mut values.filter_lfo,
                         };
                         lfo_values.key_synced = value;
                         set_lfo_values(&ui_weak_thread, lfo_index, lfo_values);
@@ -420,8 +420,8 @@ pub fn start_ui_update_listener(
                     // Pitch bend range is bounded to a small value (MINIMUM..=MAXIMUM, e.g. 1–12), well within i32
                     let pitch_bend = u32_to_i32_clamped(normal_value_to_unsigned_integer_range(
                         range,
-                        Defaults::MIN_PITCH_BEND_RANGE as u32,
-                        Defaults::MAX_PITCH_BEND_RANGE as u32,
+                        u32::from(Defaults::MIN_PITCH_BEND_RANGE),
+                        u32::from(Defaults::MAX_PITCH_BEND_RANGE),
                     ));
                     global_options_values.pitch_bend_range = pitch_bend;
                     set_global_options_values(&ui_weak_thread, global_options_values);

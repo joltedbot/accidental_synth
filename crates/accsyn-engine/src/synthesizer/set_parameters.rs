@@ -272,7 +272,7 @@ pub fn set_oscillator_mute(
 ) {
     let mute = normal_value_to_bool(normal_value);
     parameters.quad_mixer_inputs[oscillator as usize]
-        .mute
+        .is_muted
         .swap(mute, Relaxed);
 }
 

@@ -19,7 +19,7 @@ use accsyn_core::defaults::Defaults;
 use accsyn_core::math::{normal_value_from_exponential_level_curve, normalize_float_range};
 use accsyn_core::parameter_types::NormalizedValue;
 use accsyn_core::synth_events::{
-    EnvelopeIndex, LFOIndex, OscillatorIndex, SynthesizerUpdateEvents,
+    EnvelopeIndex, LfoIndex, OscillatorIndex, SynthesizerUpdateEvents,
 };
 use accsyn_core::ui_events::UIUpdates;
 use accsyn_engine::modules::effects::EffectParameters;
@@ -242,13 +242,13 @@ pub(super) fn update_ui_values_from_module_parameters(
         pitch_envelope: UIEnvelope::from_synth_parameters(
             &parameters.envelopes[EnvelopeIndex::Pitch as usize],
         ),
-        mod_wheel_lfo: UILfo::from_synth_parameters(&parameters.lfos[LFOIndex::ModWheel as usize]),
-        filter_lfo: UILfo::from_synth_parameters(&parameters.lfos[LFOIndex::Filter as usize]),
+        mod_wheel_lfo: UILfo::from_synth_parameters(&parameters.lfos[LfoIndex::ModWheel as usize]),
+        filter_lfo: UILfo::from_synth_parameters(&parameters.lfos[LfoIndex::Filter as usize]),
         filter_cutoff: UIFilterCutoff::from_synth_parameters(&parameters.filter),
         filter_options: UIFilterOptions::from_synth_parameters(
             &parameters.filter,
             &parameters.envelopes[EnvelopeIndex::Filter as usize],
-            &parameters.lfos[LFOIndex::Filter as usize],
+            &parameters.lfos[LfoIndex::Filter as usize],
         ),
         output_mixer: UIMixer::from_synth_parameters(&parameters.mixer),
         oscillator_mixer: oscillator_mixer_to_ui_oscillator_mixer(
@@ -311,7 +311,7 @@ fn oscillator_mixer_to_ui_oscillator_mixer(quad_mixer: &[QuadMixerInput]) -> Vec
                 Defaults::MIN_BALANCE_RANGE,
                 Defaults::MAX_BALANCE_RANGE,
             ),
-            is_muted: strip.mute.load(Relaxed),
+            is_muted: strip.is_muted.load(Relaxed),
         });
     }
     ui_quad_mixer_values

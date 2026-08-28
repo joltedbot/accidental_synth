@@ -2,6 +2,7 @@ use crate::synthesizer::ModuleParameters;
 use crate::synthesizer::constants::{
     MAX_PATCH_FILE_SIZE, MAX_PATCH_NAME_LENGTH, SYSTEM_PATCH_INIT_PARAMETERS, SYSTEM_PATCHES,
 };
+use crate::synthesizer::patch_format::{PatchSnapShot, create_module_parameters};
 use anyhow::{Result, anyhow};
 use std::fs::{DirEntry, read_to_string};
 use std::io::Write;
@@ -11,7 +12,7 @@ use thiserror::Error;
 const APP_SUPPORT_DIRECTORY: &str = "Library/Application Support";
 const DATA_DIRECTORY: &str = "AccidentalSynthesizer";
 const USER_PATCH_DIRECTORY: &str = "patches";
-const PATCH_FILE_EXTENSION: &str = "json";
+const PATCH_FILE_EXTENSION: &str = "toml";
 
 /// Errors that can occur during patch file operations.
 #[derive(Debug, Clone, Error, PartialEq)]
@@ -235,19 +236,20 @@ pub fn system_patches() -> &'static [(&'static str, &'static str)] {
 ///
 /// # Errors
 ///
-/// Returns an error if patch's index is incorrect or if the json is incorrect and cannot be serialized back into
+/// Returns an error if patch's index is incorrect or if the toml is incorrect and cannot be serialized back into
 /// module parameters
 pub fn get_module_parameters_from_patch_index(
     index: usize,
     patch_list: &PatchList,
 ) -> Result<ModuleParameters> {
     let patch = &patch_list.all()[index];
-    let preset = serde_json::from_str(&patch.content).map_err(|err| {
+    let patch_parameters: PatchSnapShot = toml::from_str(&patch.content).map_err(|err| {
         log::error!(target: "synthesizer::patches", "Failed to parse preset '{}' (index {index}): {err}", patch.name);
         err
     })?;
     log::info!(target: "synthesizer::patches", "Loaded preset '{}' (index {index})", patch.name);
-    Ok(preset)
+    let parameters = create_module_parameters(&patch_parameters);
+    Ok(parameters)
 }
 
 fn validate_patch_file_path(
@@ -350,11 +352,12 @@ fn load_patches(patch_directory: &Path) -> Vec<Patch> {
 }
 
 pub(crate) fn init_module_parameters() -> Result<ModuleParameters> {
-    let parameters = serde_json::from_str(SYSTEM_PATCH_INIT_PARAMETERS).map_err(|e| {
+    let patch_parameters = toml::from_str(SYSTEM_PATCH_INIT_PARAMETERS).map_err(|e| {
         log::error!(target: "synthesizer::patches", "Failed to parse init parameters: {e}");
         e
     })?;
     log::debug!(target: "synthesizer::patches", "Loaded init parameters");
+    let parameters = create_module_parameters(&patch_parameters);
     Ok(parameters)
 }
 
@@ -409,10 +412,9 @@ fn initialize_application_storage(paths: &mut Paths) -> Result<()> {
     Ok(())
 }
 
-fn create_patch_from_parameters(
-    parameters: &ModuleParameters,
-) -> Result<String, serde_json::Error> {
-    serde_json::to_string_pretty(&parameters)
+fn create_patch_from_parameters(parameters: &ModuleParameters) -> Result<String, toml::ser::Error> {
+    let patch = PatchSnapShot::new(parameters);
+    toml::to_string_pretty(&patch)
 }
 
 #[cfg(test)]
@@ -529,9 +531,9 @@ mod tests {
     }
 
     #[test]
-    fn load_patches_loads_valid_json_file() {
+    fn load_patches_loads_valid_toml_file() {
         let dir = TempDir::new("valid");
-        let expected_path = dir.write_file("My Patch.json", r#"{"test":true}"#);
+        let expected_path = dir.write_file("My Patch.toml", r#"{"test":true}"#);
         let result = load_patches(dir.path());
         assert_eq!(result.len(), 1);
         assert_eq!(result[0].name, "My Patch");
@@ -540,8 +542,8 @@ mod tests {
     }
 
     #[test]
-    fn load_patches_skips_non_json_extension() {
-        let dir = TempDir::new("non_json");
+    fn load_patches_skips_non_toml_extension() {
+        let dir = TempDir::new("non_toml");
         dir.write_file("My Patch.txt", "content");
         assert!(load_patches(dir.path()).is_empty());
     }
@@ -549,7 +551,7 @@ mod tests {
     #[test]
     fn load_patches_sanitizes_dots_in_filename() {
         let dir = TempDir::new("dots_in_name");
-        dir.write_file("My.Patch.json", r"{}");
+        dir.write_file("My.Patch.toml", r"{}");
         let result = load_patches(dir.path());
         assert_eq!(result.len(), 1);
         assert_eq!(result[0].name, "MyPatch");
@@ -562,7 +564,7 @@ mod tests {
         // Constant value MAX_PATCH_FILE_SIZE is manually set and will always be well below the 32 bit usize limit
         #[allow(clippy::cast_possible_truncation)]
         let content = "x".repeat(MAX_PATCH_FILE_SIZE as usize + 1);
-        dir.write_file("Big Patch.json", &content);
+        dir.write_file("Big Patch.toml", &content);
         assert!(load_patches(dir.path()).is_empty());
     }
 
@@ -570,8 +572,8 @@ mod tests {
     fn load_patches_skips_symlinks() {
         use std::os::unix::fs::symlink;
         let dir = TempDir::new("symlinks");
-        let real_path = dir.write_file("real.json", r"{}");
-        let link_path = dir.path().join("link.json");
+        let real_path = dir.write_file("real.toml", r"{}");
+        let link_path = dir.path().join("link.toml");
         symlink(&real_path, &link_path).unwrap();
         let result = load_patches(dir.path());
         assert_eq!(result.len(), 1);

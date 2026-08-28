@@ -10,7 +10,7 @@ use crate::synthesizer::constants::SAMPLE_PRODUCER_LOOP_SLEEP_DURATION_MICROSECO
 use crate::synthesizer::{CurrentNote, ModuleParameters};
 use accsyn_core::audio_events::OutputStreamParameters;
 use accsyn_core::math::load_f32_from_atomic_u32;
-use accsyn_core::synth_events::{EnvelopeIndex, LFOIndex, OscillatorIndex};
+use accsyn_core::synth_events::{EnvelopeIndex, LfoIndex, OscillatorIndex};
 use anyhow::Result;
 use crossbeam_channel::Receiver;
 use rtrb::Producer;
@@ -132,11 +132,11 @@ fn generate_audio_samples(
             .set_parameters(&module_parameters.envelopes[EnvelopeIndex::Pitch as usize]);
         modules
             .filter_lfo
-            .set_parameters(&module_parameters.lfos[LFOIndex::Filter as usize]);
+            .set_parameters(&module_parameters.lfos[LfoIndex::Filter as usize]);
         modules.filter.set_parameters(&module_parameters.filter);
         modules
             .mod_wheel_lfo
-            .set_parameters(&module_parameters.lfos[LFOIndex::ModWheel as usize]);
+            .set_parameters(&module_parameters.lfos[LfoIndex::ModWheel as usize]);
 
         modules.effects.set_parameters(&module_parameters.effects);
 

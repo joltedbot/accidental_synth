@@ -166,7 +166,7 @@ fn assert_all_f32_fields_finite(parameters: &ModuleParameters, patch_name: &str)
 #[test]
 fn all_factory_patches_load_without_panicking_and_produce_finite_values() {
     for (name, content) in system_patches() {
-        let preset: ModuleParameters = serde_json::from_str(content)
+        let preset: ModuleParameters = toml::from_str(content)
             .unwrap_or_else(|err| panic!("factory patch '{name}' failed to deserialize: {err}"));
         let live = apply_preset(&preset, preset.effects.len());
         assert_all_f32_fields_finite(&live, name);
@@ -414,7 +414,7 @@ fn assert_short_audio_burst_is_finite(
 #[test]
 fn first_factory_patch_produces_finite_audio_burst() {
     let (name, content) = system_patches()[0];
-    let preset: ModuleParameters = serde_json::from_str(content)
+    let preset: ModuleParameters = toml::from_str(content)
         .unwrap_or_else(|err| panic!("factory patch '{name}' failed to deserialize: {err}"));
     let live = apply_preset(&preset, preset.effects.len());
 
@@ -468,9 +468,9 @@ fn frozen_schema_snapshot_still_deserializes() {
 fn frozen_schema_snapshot_loads_safely_into_current_effects_chain() {
     let (_, current_content) = system_patches()[0];
     let current: ModuleParameters =
-        serde_json::from_str(current_content).expect("current factory patch should deserialize");
+        toml::from_str(current_content).expect("current factory patch should deserialize");
 
-    let preset: ModuleParameters = serde_json::from_str(SCHEMA_SNAPSHOT_JSON)
+    let preset: ModuleParameters = toml::from_str(SCHEMA_SNAPSHOT_JSON)
         .expect("frozen schema snapshot should deserialize");
     assert!(
         preset.effects.len() < current.effects.len(),

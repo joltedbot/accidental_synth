@@ -6,12 +6,14 @@ use accsyn_core::parameter_types::{Balance, Hertz, LfoRange, NormalizedValue};
 use serde::{Deserialize, Serialize};
 use std::default::Default;
 use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU16};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8, AtomicU16};
 
 /// Shared atomic parameters for controlling an LFO from the UI thread.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct LfoParameters {
+    /// Index id from the `LfoIndex` enum
+    pub index: AtomicI32,
     /// LFO oscillation frequency in Hz.
     pub frequency: Hertz,
     /// LFO oscillation frequency in Hz based on clock sync interval and thirty second note duration
@@ -44,6 +46,7 @@ pub struct LfoParameters {
 impl LfoParameters {
     /// Replace all the values in these `LfoParameters` with the values from the provided `LfoParameters`.
     pub fn assign_from(&self, parameters: &LfoParameters) {
+        self.index.store(parameters.index.load(Relaxed), Relaxed);
         self.frequency.store(parameters.frequency.load());
         self.synced_frequency
             .store(parameters.synced_frequency.load());
@@ -63,6 +66,7 @@ impl LfoParameters {
 impl Default for LfoParameters {
     fn default() -> Self {
         Self {
+            index: AtomicI32::new(0),
             frequency: Hertz::new(Defaults::LFO_FREQUENCY),
             synced_frequency: Hertz::new(Defaults::LFO_SYNCED_FREQUENCY),
             sync_triggered: AtomicBool::new(false),
