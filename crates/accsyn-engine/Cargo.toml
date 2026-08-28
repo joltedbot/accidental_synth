@@ -18,7 +18,11 @@ strum = { workspace = true }
 strum_macros = { workspace = true }
 thiserror = { workspace = true }
 serde = { workspace = true }
-serde_json = { workspace = true }
 sanitize-filename = { workspace = true }
 dirs = { workspace = true }
 toml = { workspace = true }
+
+[dev-dependencies]
+# Test-only: whole-struct deep-equality comparison of ModuleParameters in
+# set_parameters.rs tests. Patch files are TOML; nothing loads JSON at runtime.
+serde_json = { workspace = true }

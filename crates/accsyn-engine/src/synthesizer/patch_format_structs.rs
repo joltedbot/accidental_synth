@@ -1,17 +1,23 @@
 use crate::modules::effects::{EffectParameters, PARAMETERS_PER_EFFECT};
-use crate::modules::envelope::{EnvelopeParameters, DEFAULT_ENVELOPE_MILLISECONDS, DEFAULT_ENVELOPE_SUSTAIN_LEVEL, DEFAULT_ENVELOPE_AMOUNT};
+use crate::modules::envelope::{
+    DEFAULT_ENVELOPE_AMOUNT, DEFAULT_ENVELOPE_MILLISECONDS, DEFAULT_ENVELOPE_SUSTAIN_LEVEL,
+    EnvelopeParameters,
+};
 use crate::modules::filter::FilterParameters;
 use crate::modules::lfo::LfoParameters;
+use crate::modules::oscillator::constants::{
+    DEFAULT_HARD_SYNC_ENABLED, DEFAULT_KEY_SYNC_ENABLED, DEFAULT_PORTAMENTO_ENABLED,
+    DEFAULT_PORTAMENTO_TIME_IN_BUFFERS,
+};
 use crate::modules::oscillator::{OscillatorParameters, WaveShape};
 use crate::synthesizer::{KeyboardParameters, MixerParameters, QuadMixerInput};
-use accsyn_core::parameter_types::{Balance, BiPolarNormalizedValue, Cents, FilterPoles, Hertz, LfoRange, Milliseconds, NormalizedValue, PitchBend, PortamentoBuffers, Semitones, VelocityCurve};
+use accsyn_core::defaults::Defaults;
+use accsyn_core::parameter_types::{Balance, FilterPoles, Hertz, NormalizedValue, VelocityCurve};
 use accsyn_core::synth_events::OscillatorIndex;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU16, AtomicU8};
-use accsyn_core::defaults::Defaults;
-use crate::modules::oscillator::constants::{DEFAULT_HARD_SYNC_ENABLED, DEFAULT_KEY_SYNC_ENABLED, DEFAULT_PORTAMENTO_ENABLED, DEFAULT_PORTAMENTO_TIME_IN_BUFFERS};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8};
 
 #[derive(Debug, Copy, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -174,7 +180,7 @@ impl Default for PatchMixerOutput {
     }
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct PatchMixer {
     output: PatchMixerOutput,
@@ -241,15 +247,6 @@ impl PatchMixer {
             is_muted: AtomicBool::new(self.output.is_muted),
             soft_clip_is_enabled: AtomicBool::new(self.output.soft_clip_is_enabled),
             quad_mixer_inputs,
-        }
-    }
-}
-
-impl Default for PatchMixer {
-    fn default() -> Self {
-        Self {
-            output: Default::default(),
-            oscillator: Default::default(),
         }
     }
 }
@@ -406,4 +403,3 @@ impl PatchEffect {
         }
     }
 }
-

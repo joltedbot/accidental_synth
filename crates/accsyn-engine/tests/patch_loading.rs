@@ -4,7 +4,7 @@ use accsyn_engine::modules::effects::EffectParameters;
 use accsyn_engine::modules::envelope::{Envelope, EnvelopeParameters, MAX_ATTACK_MILLISECONDS};
 use accsyn_engine::modules::oscillator::{Oscillator, OscillatorParameters, WaveShape};
 use accsyn_engine::synthesizer::ModuleParameters;
-use accsyn_engine::synthesizer::patches::system_patches;
+use accsyn_engine::synthesizer::patches::{parse_patch_str, system_patches};
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::Duration;
 
@@ -17,16 +17,15 @@ const BURST_MIDI_NOTE: u8 = 69; // A4, arbitrary fixed note for reproducibility
 /// `assign_from`. `clock` is intentionally left untouched — the real preset-load path never
 /// assigns it either, since clock/bpm is live MIDI-clock state, not a per-patch value.
 ///
-/// `ModuleParameters::default()` gives an empty `effects` Vec (unlike a running `Synthesizer`,
-/// whose live parameters are always sized from the init patch first) — `live_effect_count`
-/// controls how many default-initialized effect slots `live` starts with, so the `assign_from`
-/// loop below actually copies every effect rather than silently iterating zero elements. Callers
-/// applying a patch to itself pass `preset.effects.len()`; callers simulating an older, smaller
-/// patch loading into the current (larger) effects chain pass the current chain's length instead
-/// — mirroring how a real `Synthesizer`'s live `effects` is already sized before a preset loads.
+/// Used by the tests below that build a `ModuleParameters` *by hand* to exercise the
+/// `assign_from` copy/clamp path directly. Patch-file loading goes through
+/// `patches::parse_patch_str` instead (TOML → `PatchSnapShot` → `create_module_parameters`),
+/// which already produces a full, clamped, 14-effect `ModuleParameters`.
 ///
-/// This duplicates `set_module_parameters_from_preset` rather than calling it because that
-/// function lives in a private module and isn't reachable from this external test crate.
+/// `ModuleParameters::default()` gives an empty `effects` Vec, so `live_effect_count` controls
+/// how many default-initialized effect slots `live` starts with, so the `assign_from` loop below
+/// actually copies every effect rather than silently iterating zero elements.
+///
 /// **If a new module is ever added to `ModuleParameters`, update both this function and
 /// `set_module_parameters_from_preset` together** — nothing else will catch the two silently
 /// drifting apart.
@@ -159,36 +158,38 @@ fn assert_all_f32_fields_finite(parameters: &ModuleParameters, patch_name: &str)
     }
 }
 
-/// Every embedded factory patch must deserialize into `ModuleParameters` and apply via the real
-/// `assign_from` path without panicking, and every resulting f32-backed field must be finite.
-/// This is the exact path a real patch load takes (see `set_module_parameters_from_preset`),
-/// exercised here without needing a running `Synthesizer` or audio thread.
+/// Every embedded factory patch must load through the real `parse_patch_str` path
+/// (TOML → `PatchSnapShot` → `create_module_parameters`) without panicking, and every
+/// resulting f32-backed field must be finite.
 #[test]
 fn all_factory_patches_load_without_panicking_and_produce_finite_values() {
     for (name, content) in system_patches() {
-        let preset: ModuleParameters = toml::from_str(content)
-            .unwrap_or_else(|err| panic!("factory patch '{name}' failed to deserialize: {err}"));
-        let live = apply_preset(&preset, preset.effects.len());
-        assert_all_f32_fields_finite(&live, name);
+        let loaded = parse_patch_str(content)
+            .unwrap_or_else(|err| panic!("factory patch '{name}' failed to load: {err}"));
+        assert_eq!(
+            loaded.effects.len(),
+            14,
+            "{name}: loaded patch should have a full effects chain"
+        );
+        assert_all_f32_fields_finite(&loaded, name);
     }
 }
 
 /// A hand-authored patch combining four out-of-range values in one file: an envelope attack
-/// time far beyond `MAX_ATTACK_MILLISECONDS`, an LFO with `clock_synced: true` and
-/// `thirty_second_notes: 0` (a division-by-zero input to the clock-sync frequency calculation
+/// time far beyond `MAX_ATTACK_MILLISECONDS`, an LFO with `clock_synced = true` and
+/// `thirty_second_notes = 0` (a division-by-zero input to the clock-sync frequency calculation
 /// in `event_listener.rs`), an oscillator `wave_shape_index` far beyond the last valid
-/// `WaveShape` variant, and that same oscillator with `portamento_enabled: true` and
-/// `portamento_time: 0` (a division-by-zero input to `recalculate_portamento_increment`). None
-/// of these come from a real factory patch — this fixture exists to exercise combinations the
-/// shipped patches don't.
-const ADVERSARIAL_PATCH_JSON: &str = include_str!("fixtures/adversarial-patch.json");
+/// `WaveShape` variant, and that same oscillator with `portamento_enabled = true` and
+/// `portamento_time = 0` (a division-by-zero input to `recalculate_portamento_increment`). Only
+/// the adversarial fields are written; every other table/field falls back to its
+/// `#[serde(default)]`. None of these come from a real factory patch — this fixture exists to
+/// exercise combinations the shipped patches don't.
+const ADVERSARIAL_PATCH_TOML: &str = include_str!("fixtures/adversarial-patch.toml");
 
-/// Deserializes and applies the adversarial fixture. Shared by every
-/// `adversarial_patch_*` test below to avoid repeating the same three lines.
+/// Loads the adversarial fixture through the real patch-load path. Shared by every
+/// `adversarial_patch_*` test below.
 fn load_adversarial_patch() -> ModuleParameters {
-    let preset: ModuleParameters = serde_json::from_str(ADVERSARIAL_PATCH_JSON)
-        .expect("adversarial fixture patch failed to deserialize");
-    apply_preset(&preset, preset.effects.len())
+    parse_patch_str(ADVERSARIAL_PATCH_TOML).expect("adversarial fixture patch failed to load")
 }
 
 #[test]
@@ -414,11 +415,10 @@ fn assert_short_audio_burst_is_finite(
 #[test]
 fn first_factory_patch_produces_finite_audio_burst() {
     let (name, content) = system_patches()[0];
-    let preset: ModuleParameters = toml::from_str(content)
-        .unwrap_or_else(|err| panic!("factory patch '{name}' failed to deserialize: {err}"));
-    let live = apply_preset(&preset, preset.effects.len());
+    let loaded = parse_patch_str(content)
+        .unwrap_or_else(|err| panic!("factory patch '{name}' failed to load: {err}"));
 
-    assert_short_audio_burst_is_finite(&live.oscillators[0], &live.envelopes[0], name);
+    assert_short_audio_burst_is_finite(&loaded.oscillators[0], &loaded.envelopes[0], name);
 }
 
 /// Burst-tests oscillator 0 / envelope 0 from the adversarial fixture — the same slots that
@@ -435,55 +435,38 @@ fn adversarial_patch_produces_finite_audio_burst() {
     );
 }
 
-/// A `ModuleParameters` JSON snapshot frozen as of 2026-07-04, standing in for a patch a user
-/// saved with an older version of the app. Deliberately NOT kept in sync with the currently
-/// shipped factory patches — the whole point of this fixture is that nobody thinks to update it
-/// when adding a new field, the same way nobody can update every patch a user has already saved
-/// to disk. If this test starts failing after adding a field to `ModuleParameters` or any nested
-/// struct, do not edit this fixture: add `#[serde(default)]` to the new field instead, so
-/// previously-saved user patches keep loading.
-const SCHEMA_SNAPSHOT_JSON: &str = include_str!("fixtures/schema-snapshot.json");
+/// A TOML patch frozen as a stand-in for one a user saved with an older version of the app:
+/// it omits `pitch_envelope_amount` from every oscillator, omits the whole `[lfo.filter]`
+/// table, and carries only 9 `[effect.*]` tables (predating five currently-shipped effects).
+/// Deliberately NOT kept in sync with the current schema — the point is that a real
+/// previously-saved patch never gets updated. If this test starts failing after adding a field,
+/// do not edit this fixture: add `#[serde(default)]` to the new field (and a hand-written
+/// `Default` impl for its `Patch*` struct if the derived zero is wrong) so old patches keep
+/// loading.
+const SCHEMA_SNAPSHOT_TOML: &str = include_str!("fixtures/schema-snapshot.toml");
 
+/// A patch missing newer fields and whole tables must still load: `#[serde(default)]` on every
+/// `Patch*` struct fills the gaps, and `create_module_parameters` fills absent `[effect.*]`
+/// tables from defaults up to the full 14-effect chain.
 #[test]
-fn frozen_schema_snapshot_still_deserializes() {
-    let result = serde_json::from_str::<ModuleParameters>(SCHEMA_SNAPSHOT_JSON);
-    assert!(
-        result.is_ok(),
-        "frozen schema snapshot failed to deserialize: {:?}. This means a field was added to \
-         ModuleParameters (or a nested struct) without #[serde(default)], which will also break \
-         every previously-saved user patch that predates the new field. Add #[serde(default)] \
-         to the new field rather than editing this fixture.",
-        result.err()
+fn frozen_schema_snapshot_still_loads_and_fills_missing_schema() {
+    let loaded = parse_patch_str(SCHEMA_SNAPSHOT_TOML).unwrap_or_else(|err| {
+        panic!(
+            "frozen schema snapshot failed to load: {err}. A field was likely added to a Patch* \
+             struct without #[serde(default)], which also breaks every previously-saved user \
+             patch that predates it. Fix the struct, not this fixture."
+        )
+    });
+
+    assert_eq!(
+        loaded.effects.len(),
+        14,
+        "missing [effect.*] tables must fill from default up to the full chain"
     );
-}
-
-/// The snapshot above only proves the *shape* still deserializes — it says nothing about
-/// whether an old patch with fewer effects than the current chain (e.g. one predating the Chorus
-/// effect) is actually safe to load and play. That safety comes from a guard in production's
-/// `set_module_parameters_from_preset` (`if index < preset.effects.len()`), which isn't reachable
-/// from this external test crate — this test reproduces the same guard via `apply_preset`, sized
-/// to the *current* factory patch's effect count rather than the snapshot's own (smaller) count,
-/// and drives real audio generation to prove nothing panics or goes non-finite.
-#[test]
-fn frozen_schema_snapshot_loads_safely_into_current_effects_chain() {
-    let (_, current_content) = system_patches()[0];
-    let current: ModuleParameters =
-        toml::from_str(current_content).expect("current factory patch should deserialize");
-
-    let preset: ModuleParameters = toml::from_str(SCHEMA_SNAPSHOT_JSON)
-        .expect("frozen schema snapshot should deserialize");
-    assert!(
-        preset.effects.len() < current.effects.len(),
-        "fixture is expected to predate at least one currently shipped effect (e.g. Chorus) — \
-         if this now fails, update this assertion (not the fixture) to reflect why the counts \
-         converged"
-    );
-
-    let live = apply_preset(&preset, current.effects.len());
-
+    assert_all_f32_fields_finite(&loaded, "schema-snapshot");
     assert_short_audio_burst_is_finite(
-        &live.oscillators[0],
-        &live.envelopes[0],
-        "frozen-schema-snapshot",
+        &loaded.oscillators[0],
+        &loaded.envelopes[0],
+        "schema-snapshot",
     );
 }

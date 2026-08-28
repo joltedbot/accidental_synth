@@ -377,12 +377,12 @@ pub fn set_module_parameters_from_preset(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::synthesizer::patches::system_patches;
+    use crate::synthesizer::patches::{parse_patch_str, system_patches};
     use serde_json::Value;
 
     /// Looks up a factory patch by a substring of its name (names carry a trailing `*`, e.g.
-    /// `"Acid Squelch*"`) and deserializes it. Panics with the available names if not found, so a
-    /// typo doesn't fail as a confusing JSON-parse error instead.
+    /// `"Acid Squelch*"`) and parses it through the real TOML patch-load path. Panics with the
+    /// available names if not found, so a typo doesn't fail as a confusing parse error instead.
     fn parse_patch(name_substring: &str) -> ModuleParameters {
         let (name, content) = system_patches()
             .iter()
@@ -391,8 +391,8 @@ mod tests {
                 let available: Vec<&str> = system_patches().iter().map(|(name, _)| *name).collect();
                 panic!("no system patch named like '{name_substring}'; available: {available:?}")
             });
-        serde_json::from_str(content)
-            .unwrap_or_else(|err| panic!("factory patch '{name}' failed to deserialize: {err}"))
+        parse_patch_str(content)
+            .unwrap_or_else(|err| panic!("factory patch '{name}' failed to parse: {err}"))
     }
 
     /// `clock` is intentionally never copied by `set_module_parameters_from_preset` — it's live
@@ -492,7 +492,7 @@ mod tests {
 
         let untouched_before: Vec<Value> = destination.effects[historical_effect_count..]
             .iter()
-            .map(|effect| ::to_value(effect).unwrap())
+            .map(|effect| serde_json::to_value(effect).unwrap())
             .collect();
 
         set_module_parameters_from_preset(&destination, &preset);

@@ -36,7 +36,7 @@ One table per oscillator, keyed by name: `[oscillator.sub]`, `[oscillator.one]`,
 
 | Field | Type | Range | Description |
 |-------|------|-------|-------------|
-| `wave_shape_index` | integer | 0-11 | Waveform shape (see Waveforms table) |
+| `wave_shape_index` | integer | 0-13 | Waveform shape (see Waveforms table) |
 | `course_tune` | integer | -12 to +12 | Coarse pitch in semitones |
 | `fine_tune` | integer | -63 to +63 | Fine pitch in cents |
 | `clipper_boost` | integer | 0-30 | Clipper output boost in dB |
@@ -127,7 +127,7 @@ Low-frequency oscillators provide modulation sources for other parameters.
 
 | Field                 | Type    | Range        | Description                                                                                                                                                              |
 |-----------------------|---------|--------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `wave_shape`          | integer | 0-11         | Waveform shape (see Waveforms table)                                                                                                                                     |
+| `wave_shape`          | integer | 0-13         | Waveform shape (see Waveforms table)                                                                                                                                     |
 | `frequency`           | number  | 0.01-20000.0 | Oscillation frequency in Hz (used when `clock_synced` is false)                                                                                                          |
 | `center_value`        | number  | -1.0 to 1.0  | Center point of modulation range                                                                                                                                         |
 | `range`               | number  | 0.01-2.0     | Modulation depth (values near 0.01 are effectively no modulation)                                                                                                        |

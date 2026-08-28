@@ -1,5 +1,8 @@
 use crate::modules::effects::EffectParameters;
-use crate::modules::envelope::{EnvelopeParameters, MAX_ATTACK_MILLISECONDS, MAX_DECAY_MILLISECONDS, MAX_RELEASE_MILLISECONDS, MIN_ATTACK_MILLISECONDS, MIN_DECAY_MILLISECONDS, MIN_RELEASE_MILLISECONDS};
+use crate::modules::envelope::{
+    EnvelopeParameters, MAX_ATTACK_MILLISECONDS, MAX_DECAY_MILLISECONDS, MAX_RELEASE_MILLISECONDS,
+    MIN_ATTACK_MILLISECONDS, MIN_DECAY_MILLISECONDS, MIN_RELEASE_MILLISECONDS,
+};
 use crate::modules::lfo::LfoParameters;
 use crate::modules::oscillator::OscillatorParameters;
 use crate::synthesizer::ModuleParameters;
@@ -240,9 +243,21 @@ fn create_envelope_parameters(
 ) -> EnvelopeParameters {
     EnvelopeParameters {
         index: AtomicI32::new(envelope as i32),
-        attack_ms: Milliseconds::new(parameters.attack_ms.clamp(MIN_ATTACK_MILLISECONDS, MAX_ATTACK_MILLISECONDS)),
-        decay_ms: Milliseconds::new(parameters.decay_ms.clamp(MIN_DECAY_MILLISECONDS, MAX_DECAY_MILLISECONDS)),
-        release_ms: Milliseconds::new(parameters.release_ms.clamp(MIN_RELEASE_MILLISECONDS, MAX_RELEASE_MILLISECONDS)),
+        attack_ms: Milliseconds::new(
+            parameters
+                .attack_ms
+                .clamp(MIN_ATTACK_MILLISECONDS, MAX_ATTACK_MILLISECONDS),
+        ),
+        decay_ms: Milliseconds::new(
+            parameters
+                .decay_ms
+                .clamp(MIN_DECAY_MILLISECONDS, MAX_DECAY_MILLISECONDS),
+        ),
+        release_ms: Milliseconds::new(
+            parameters
+                .release_ms
+                .clamp(MIN_RELEASE_MILLISECONDS, MAX_RELEASE_MILLISECONDS),
+        ),
         sustain_level: NormalizedValue::new(parameters.sustain_level),
         amount: NormalizedValue::new(parameters.amount),
         sustain_pedal: AtomicBool::new(parameters.sustain_pedal),
@@ -296,5 +311,326 @@ fn create_lfo_parameters(lfo: LfoIndex, parameters: PatchLfo) -> LfoParameters {
         wave_shape: AtomicU8::new(parameters.wave_shape),
         reset: AtomicBool::new(false),
         gate_flag: AtomicBool::new(false),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::modules::filter::FilterParameters;
+    use crate::modules::lfo::LfoParameters;
+    use crate::synthesizer::clock::ClockParameters;
+    use crate::synthesizer::patches::parse_patch_str;
+    use crate::synthesizer::{KeyboardParameters, MixerParameters};
+    use accsyn_core::math::f32s_are_equal;
+
+    fn assert_f32_eq(actual: f32, expected: f32, what: &str) {
+        assert!(
+            f32s_are_equal(actual, expected),
+            "{what}: expected {expected}, got {actual:?}"
+        );
+    }
+
+    // ---- table key <-> array position ------------------------------------------------
+
+    #[test]
+    fn oscillator_table_keys_map_to_array_positions() {
+        let parameters = parse_patch_str(
+            "[oscillator.sub]\nfine_tune = 11\n\
+             [oscillator.one]\nfine_tune = 22\n\
+             [oscillator.two]\nfine_tune = 33\n\
+             [oscillator.three]\nfine_tune = 44\n",
+        )
+        .unwrap();
+
+        let tunes: Vec<i8> = parameters
+            .oscillators
+            .iter()
+            .map(|oscillator| oscillator.fine_tune.load())
+            .collect();
+        assert_eq!(
+            tunes,
+            [11, 22, 33, 44],
+            "sub/one/two/three -> positions 0..4"
+        );
+
+        // Oscillator Index is a statically set enum value with a max of 4 it can't wrap i32
+        #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
+        for (position, oscillator) in parameters.oscillators.iter().enumerate() {
+            assert_eq!(oscillator.index.load(Relaxed), position as i32);
+        }
+    }
+
+    #[test]
+    fn envelope_and_lfo_table_keys_map_to_array_positions() {
+        let parameters = parse_patch_str(
+            "[envelope.amp]\nattack_ms = 101\n\
+             [envelope.filter]\nattack_ms = 202\n\
+             [envelope.pitch]\nattack_ms = 303\n\
+             [lfo.modwheel]\nfrequency = 3.0\n\
+             [lfo.filter]\nfrequency = 7.0\n",
+        )
+        .unwrap();
+
+        let attacks: Vec<u32> = parameters
+            .envelopes
+            .iter()
+            .map(|envelope| envelope.attack_ms.load())
+            .collect();
+        assert_eq!(
+            attacks,
+            [101, 202, 303],
+            "amp/filter/pitch -> positions 0..3"
+        );
+
+        assert_f32_eq(
+            parameters.lfos[0].frequency.load(),
+            3.0,
+            "lfo.modwheel -> lfos[0]",
+        );
+        assert_f32_eq(
+            parameters.lfos[1].frequency.load(),
+            7.0,
+            "lfo.filter -> lfos[1]",
+        );
+
+        // Envelope Index is a statically set enum it can't wrap i32
+        #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
+        for (position, envelope) in parameters.envelopes.iter().enumerate() {
+            assert_eq!(envelope.index.load(Relaxed), position as i32);
+        }
+
+        // LFo Index is a statically set enum it can't wrap i32
+        #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
+        for (position, lfo) in parameters.lfos.iter().enumerate() {
+            assert_eq!(lfo.index.load(Relaxed), position as i32);
+        }
+    }
+
+    #[test]
+    fn effect_table_keys_map_to_effect_index_positions() {
+        // saturation is EffectIndex 0, delay is 12, filter (utility) is 13.
+        let parameters = parse_patch_str(
+            "[effect.saturation]\nis_enabled = true\n\
+             [effect.delay]\nis_enabled = true\n\
+             [effect.filter]\nis_enabled = true\n",
+        )
+        .unwrap();
+
+        assert_eq!(parameters.effects.len(), 14);
+
+        // Effect Index is a statically set enum it can't wrap i32
+        #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
+        for (position, effect) in parameters.effects.iter().enumerate() {
+            assert_eq!(effect.index.load(Relaxed), position as i32);
+        }
+        assert!(parameters.effects[0].is_enabled.load(Relaxed), "saturation");
+        assert!(parameters.effects[12].is_enabled.load(Relaxed), "delay");
+        assert!(
+            parameters.effects[13].is_enabled.load(Relaxed),
+            "utility filter"
+        );
+        assert!(
+            !parameters.effects[1].is_enabled.load(Relaxed),
+            "compressor absent from the patch -> disabled default"
+        );
+    }
+
+    #[test]
+    fn snapshot_from_module_parameters_emits_every_table_key() {
+        let snapshot = PatchSnapShot::new(&parse_patch_str("").unwrap());
+
+        let mut oscillators: Vec<&str> = snapshot.oscillator.keys().map(String::as_str).collect();
+        oscillators.sort_unstable();
+        assert_eq!(oscillators, ["one", "sub", "three", "two"]);
+
+        let mut envelopes: Vec<&str> = snapshot.envelope.keys().map(String::as_str).collect();
+        envelopes.sort_unstable();
+        assert_eq!(envelopes, ["amp", "filter", "pitch"]);
+
+        let mut lfos: Vec<&str> = snapshot.lfo.keys().map(String::as_str).collect();
+        lfos.sort_unstable();
+        assert_eq!(lfos, ["filter", "modwheel"]);
+
+        assert_eq!(snapshot.effect.len(), 14, "every effect gets a table");
+    }
+
+    // ---- round trips ----------------------------------------------------------------
+
+    #[test]
+    fn module_parameters_round_trip_through_snapshot_preserves_persisted_fields() {
+        let source = parse_patch_str(
+            "[filter]\ncutoff_frequency = 1234.5\nresonance = 0.42\nfilter_poles = 2\nkey_tracking_amount = 0.63\n\
+             [keyboard]\nvelocity_curve = 0.7\npitch_bend_range = 5\npolarity_flipped = true\n\
+             [mixer.output]\nlevel = 0.55\nbalance = -0.2\nsoft_clip_is_enabled = false\n\
+             [mixer.oscillator.two]\nlevel = 0.33\nbalance = 0.1\nis_muted = true\n\
+             [oscillator.two]\nfine_tune = 17\ncourse_tune = -4\nwave_shape_index = 5\nhard_sync_enabled = true\nclipper_boost = 6\n\
+             [envelope.filter]\nattack_ms = 111\ndecay_ms = 222\nrelease_ms = 333\nsustain_level = 0.4\namount = 0.6\nis_inverted = true\n\
+             [lfo.modwheel]\nfrequency = 6.5\nrange = 1.25\nphase = 0.3\nclock_synced = true\nthirty_second_notes = 16\n\
+             [effect.chorus]\nis_enabled = true\nparameters = [0.9, 0.1, 0.2, 0.3]\n",
+        )
+        .unwrap();
+
+        let round_tripped = create_module_parameters(&PatchSnapShot::new(&source));
+
+        assert_eq!(
+            serde_json::to_value(&source).unwrap(),
+            serde_json::to_value(&round_tripped).unwrap(),
+            "every persisted field must survive ModuleParameters -> PatchSnapShot -> ModuleParameters"
+        );
+    }
+
+    #[test]
+    fn snapshot_survives_a_toml_text_round_trip() {
+        let snapshot = PatchSnapShot::new(
+            &parse_patch_str(
+                "[oscillator.sub]\nfine_tune = 9\n[effect.phaser]\nis_enabled = true\n",
+            )
+            .unwrap(),
+        );
+
+        let text = toml::to_string_pretty(&snapshot).unwrap();
+        let reparsed: PatchSnapShot = toml::from_str(&text).unwrap();
+
+        assert_eq!(
+            serde_json::to_value(&snapshot).unwrap(),
+            serde_json::to_value(&reparsed).unwrap(),
+        );
+    }
+
+    // ---- #[serde(default)] resilience ----------------------------------------------
+
+    #[test]
+    fn empty_patch_loads_musically_sensible_defaults_not_zeros() {
+        let parameters = parse_patch_str("").unwrap();
+
+        assert_f32_eq(
+            parameters.filter.cutoff_frequency.load(),
+            FilterParameters::default().cutoff_frequency.load(),
+            "filter cutoff must default to the live default, not 0",
+        );
+        assert_eq!(
+            parameters.filter.filter_poles.load(),
+            FilterParameters::default().filter_poles.load(),
+        );
+        assert_f32_eq(
+            parameters.mixer.level.load(),
+            MixerParameters::default().level.load(),
+            "mixer output level",
+        );
+        assert!(
+            parameters.mixer.soft_clip_is_enabled.load(Relaxed),
+            "soft clip defaults on",
+        );
+        for input in &parameters.mixer.quad_mixer_inputs {
+            assert_f32_eq(
+                input.level.load(),
+                1.0,
+                "mixer input level defaults to unity",
+            );
+        }
+        assert_f32_eq(
+            parameters.keyboard.velocity_curve.load(),
+            KeyboardParameters::default().velocity_curve.load(),
+            "velocity curve",
+        );
+        for lfo in &parameters.lfos {
+            assert_f32_eq(
+                lfo.range.load(),
+                LfoParameters::default().range.load(),
+                "lfo range must default to the live default, not 0",
+            );
+        }
+    }
+
+    #[test]
+    fn missing_fields_fall_back_per_field_not_whole_table() {
+        // The table is present but only names `resonance`; every other filter field must still
+        // come from the default rather than collapsing to zero.
+        let parameters = parse_patch_str("[filter]\nresonance = 0.5\n").unwrap();
+
+        assert_f32_eq(
+            parameters.filter.resonance.load(),
+            0.5,
+            "explicit field kept",
+        );
+        assert_f32_eq(
+            parameters.filter.cutoff_frequency.load(),
+            FilterParameters::default().cutoff_frequency.load(),
+            "omitted field defaulted",
+        );
+    }
+
+    #[test]
+    fn unknown_fields_and_tables_are_ignored_for_forward_compat() {
+        let parameters = parse_patch_str(
+            "[filter]\ncutoff_frequency = 5000.0\nsome_future_field = 42\n\
+             [a_table_from_the_future]\nx = 1\n",
+        );
+
+        assert!(parameters.is_ok(), "unknown keys must not fail the load");
+        assert_f32_eq(
+            parameters.unwrap().filter.cutoff_frequency.load(),
+            5000.0,
+            "known fields still parse alongside unknown ones",
+        );
+    }
+
+    #[test]
+    fn missing_effect_tables_fill_to_the_full_chain() {
+        let parameters = parse_patch_str("[effect.saturation]\nis_enabled = true\n").unwrap();
+
+        assert_eq!(parameters.effects.len(), 14);
+        assert!(parameters.effects[0].is_enabled.load(Relaxed));
+        for effect in &parameters.effects[1..] {
+            assert!(
+                !effect.is_enabled.load(Relaxed),
+                "filled slots are disabled"
+            );
+        }
+    }
+
+    // ---- clamping / live-state ------------------------------------------------------
+
+    #[test]
+    fn out_of_range_values_are_clamped_on_load() {
+        let parameters = parse_patch_str(
+            "[envelope.amp]\nattack_ms = 9999999\ndecay_ms = 1\nrelease_ms = 1\n\
+             [filter]\ncutoff_frequency = 999999.0\n",
+        )
+        .unwrap();
+
+        assert_eq!(
+            parameters.envelopes[0].attack_ms.load(),
+            MAX_ATTACK_MILLISECONDS
+        );
+        assert_eq!(
+            parameters.envelopes[0].decay_ms.load(),
+            MIN_DECAY_MILLISECONDS
+        );
+        assert_eq!(
+            parameters.envelopes[0].release_ms.load(),
+            MIN_RELEASE_MILLISECONDS
+        );
+
+        // `create_module_parameters` sanitizes through the field newtype only: `Hertz::new`
+        // clamps to `MAX_HERTZ_VALUE` (20 kHz), NOT the filter's own `MAX_FILTER_CUTOFF`
+        // (16.8 kHz) — that tighter clamp is applied later by `FilterParameters::assign_from`
+        // on the preset-apply path. Either way the raw 999999.0 never survives.
+        let cutoff = parameters.filter.cutoff_frequency.load();
+        assert!(
+            cutoff.is_finite() && cutoff <= accsyn_core::defaults::Defaults::MAX_HERTZ_VALUE,
+            "cutoff sanitized through Hertz::new, got {cutoff}",
+        );
+    }
+
+    #[test]
+    fn clock_is_never_taken_from_a_patch() {
+        // ClockParameters is live MIDI-clock state; a loaded patch always gets the default.
+        let parameters = create_module_parameters(&PatchSnapShot::default());
+        assert_eq!(
+            parameters.clock.bpm.load(Relaxed),
+            ClockParameters::default().bpm.load(Relaxed),
+        );
     }
 }

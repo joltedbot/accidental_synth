@@ -1,0 +1,15 @@
+# Hand-authored adversarial fixture. Only the out-of-range fields are written; every other
+# table and field falls back to its #[serde(default)]. See patch_loading.rs for what each
+# value exercises.
+
+[oscillator.sub]
+wave_shape_index = 200        # far past the last valid WaveShape variant
+portamento_enabled = true
+portamento_time = 0           # divide-by-zero input to recalculate_portamento_increment
+
+[envelope.amp]
+attack_ms = 999999            # far beyond MAX_ATTACK_MILLISECONDS
+
+[lfo.filter]
+clock_synced = true
+thirty_second_notes = 0       # divide-by-zero input to the clock-sync frequency calculation

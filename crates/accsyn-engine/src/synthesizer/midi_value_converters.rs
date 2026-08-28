@@ -91,9 +91,9 @@ pub fn bool_to_normal_value(value: bool) -> f32 {
 pub fn normal_value_to_number_of_filter_poles(normal_value: f32) -> u8 {
     // Post-clamp to [1.0, NUMBER_OF_FILER_POLES] (max 4.0), safely within u8 range
     f32_to_u8_clamped(
-        (Defaults::FILTER_POLES as f32 * normal_value)
+        (f32::from(Defaults::FILTER_POLES) * normal_value)
             .ceil()
-            .clamp(1.0, Defaults::FILTER_POLES as f32),
+            .clamp(1.0, f32::from(Defaults::FILTER_POLES)),
     )
 }
 
