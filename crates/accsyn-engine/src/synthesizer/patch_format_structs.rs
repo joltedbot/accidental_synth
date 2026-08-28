@@ -1,17 +1,20 @@
 use crate::modules::effects::{EffectParameters, PARAMETERS_PER_EFFECT};
-use crate::modules::envelope::EnvelopeParameters;
+use crate::modules::envelope::{EnvelopeParameters, DEFAULT_ENVELOPE_MILLISECONDS, DEFAULT_ENVELOPE_SUSTAIN_LEVEL, DEFAULT_ENVELOPE_AMOUNT};
 use crate::modules::filter::FilterParameters;
 use crate::modules::lfo::LfoParameters;
-use crate::modules::oscillator::OscillatorParameters;
+use crate::modules::oscillator::{OscillatorParameters, WaveShape};
 use crate::synthesizer::{KeyboardParameters, MixerParameters, QuadMixerInput};
-use accsyn_core::parameter_types::{Balance, FilterPoles, Hertz, NormalizedValue, VelocityCurve};
+use accsyn_core::parameter_types::{Balance, BiPolarNormalizedValue, Cents, FilterPoles, Hertz, LfoRange, Milliseconds, NormalizedValue, PitchBend, PortamentoBuffers, Semitones, VelocityCurve};
 use accsyn_core::synth_events::OscillatorIndex;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU16, AtomicU8};
+use accsyn_core::defaults::Defaults;
+use crate::modules::oscillator::constants::{DEFAULT_HARD_SYNC_ENABLED, DEFAULT_KEY_SYNC_ENABLED, DEFAULT_PORTAMENTO_ENABLED, DEFAULT_PORTAMENTO_TIME_IN_BUFFERS};
 
-#[derive(Debug, Copy, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Copy, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub(crate) struct PatchOscillator {
     pub(crate) fine_tune: i8,
     pub(crate) course_tune: i8,
@@ -47,7 +50,27 @@ impl PatchOscillator {
     }
 }
 
+impl Default for PatchOscillator {
+    fn default() -> Self {
+        Self {
+            fine_tune: 0,
+            course_tune: 0,
+            pitch_bend: 0,
+            shape_parameter1: 0.0,
+            shape_parameter2: 0.0,
+            wave_shape_index: WaveShape::default() as u8,
+            key_sync_enabled: DEFAULT_KEY_SYNC_ENABLED,
+            hard_sync_enabled: DEFAULT_HARD_SYNC_ENABLED,
+            portamento_enabled: DEFAULT_PORTAMENTO_ENABLED,
+            portamento_time: DEFAULT_PORTAMENTO_TIME_IN_BUFFERS,
+            clipper_boost: 0,
+            pitch_envelope_amount: 0.0,
+        }
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(default)]
 pub(crate) struct PatchKeyboard {
     mod_wheel_amount: f32,
     aftertouch_amount: f32,
@@ -80,7 +103,20 @@ impl PatchKeyboard {
     }
 }
 
-#[derive(Debug, Copy, Clone, Default, Serialize, Deserialize)]
+impl Default for PatchKeyboard {
+    fn default() -> Self {
+        Self {
+            mod_wheel_amount: 0.0,
+            aftertouch_amount: 0.0,
+            velocity_curve: Defaults::LINEAR_VELOCITY_CURVE_EXPONENT,
+            polarity_flipped: false,
+            pitch_bend_range: Defaults::PITCH_BEND_RANGE,
+        }
+    }
+}
+
+#[derive(Debug, Copy, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub(crate) struct PatchMixerInput {
     pub level: f32,
     pub balance: f32,
@@ -108,7 +144,18 @@ impl PatchMixerInput {
     }
 }
 
+impl Default for PatchMixerInput {
+    fn default() -> Self {
+        Self {
+            level: Defaults::QUAD_MIXER_LEVEL,
+            balance: Defaults::QUAD_MIXER_BALANCE,
+            is_muted: Defaults::QUAD_MIXER_IS_MUTED,
+        }
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(default)]
 pub(crate) struct PatchMixerOutput {
     level: f32,
     balance: f32,
@@ -116,7 +163,19 @@ pub(crate) struct PatchMixerOutput {
     soft_clip_is_enabled: bool,
 }
 
+impl Default for PatchMixerOutput {
+    fn default() -> Self {
+        Self {
+            level: Defaults::OUTPUT_MIXER_LEVEL,
+            balance: Defaults::OUTPUT_MIXER_BALANCE,
+            is_muted: Defaults::OUTPUT_MIXER_IS_MUTED,
+            soft_clip_is_enabled: Defaults::OUTPUT_SOFT_CLIP_ENABLED,
+        }
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(default)]
 pub(crate) struct PatchMixer {
     output: PatchMixerOutput,
     oscillator: HashMap<String, PatchMixerInput>,
@@ -186,7 +245,17 @@ impl PatchMixer {
     }
 }
 
+impl Default for PatchMixer {
+    fn default() -> Self {
+        Self {
+            output: Default::default(),
+            oscillator: Default::default(),
+        }
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(default)]
 pub(crate) struct PatchFilter {
     cutoff_frequency: f32,
     resonance: f32,
@@ -217,7 +286,19 @@ impl PatchFilter {
     }
 }
 
-#[derive(Debug, Default, Copy, Clone, Serialize, Deserialize)]
+impl Default for PatchFilter {
+    fn default() -> Self {
+        Self {
+            cutoff_frequency: Defaults::FILTER_FREQUENCY,
+            resonance: 0.0,
+            filter_poles: Defaults::FILTER_POLES,
+            key_tracking_amount: Defaults::KEY_TRACKING_AMOUNT,
+        }
+    }
+}
+
+#[derive(Debug, Copy, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub(crate) struct PatchEnvelope {
     pub(crate) attack_ms: u32,
     pub(crate) decay_ms: u32,
@@ -243,7 +324,22 @@ impl PatchEnvelope {
     }
 }
 
-#[derive(Debug, Copy, Clone, Default, Serialize, Deserialize)]
+impl Default for PatchEnvelope {
+    fn default() -> Self {
+        Self {
+            attack_ms: DEFAULT_ENVELOPE_MILLISECONDS,
+            decay_ms: DEFAULT_ENVELOPE_MILLISECONDS,
+            sustain_level: DEFAULT_ENVELOPE_SUSTAIN_LEVEL,
+            release_ms: DEFAULT_ENVELOPE_MILLISECONDS,
+            amount: DEFAULT_ENVELOPE_AMOUNT,
+            is_inverted: false,
+            sustain_pedal: false,
+        }
+    }
+}
+
+#[derive(Debug, Copy, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub(crate) struct PatchLfo {
     pub(crate) frequency: f32,
     pub(crate) synced_frequency: f32,
@@ -273,7 +369,24 @@ impl PatchLfo {
     }
 }
 
+impl Default for PatchLfo {
+    fn default() -> Self {
+        Self {
+            frequency: Defaults::LFO_FREQUENCY,
+            synced_frequency: Defaults::LFO_SYNCED_FREQUENCY,
+            thirty_second_notes: Defaults::LFO_THIRTY_SECOND_NOTES,
+            clock_synced: Defaults::CLOCK_SYNCED_STATE,
+            key_synced: Defaults::KEY_SYNCED_STATE,
+            center_value: Defaults::LFO_CENTER_VALUE,
+            range: Defaults::LFO_RANGE,
+            phase: Defaults::LFO_PHASE,
+            wave_shape: WaveShape::default() as u8,
+        }
+    }
+}
+
 #[derive(Debug, Copy, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub(crate) struct PatchEffect {
     pub(crate) is_enabled: bool,
     pub(crate) parameters: [f32; PARAMETERS_PER_EFFECT],
@@ -293,3 +406,4 @@ impl PatchEffect {
         }
     }
 }
+

@@ -14,12 +14,8 @@ const NATURAL_LOG_OF_4: f32 = 1.386_294_3;
 const DENORMAL_GUARD: f32 = 1e-25_f32;
 const MIDI_CENTER_NOTE_NUMBER: u8 = 64;
 const NOTES_PER_OCTAVE: u8 = 12;
-/// Default key tracking amount (0.5 = center, no tracking offset).
-pub const DEFAULT_KEY_TRACKING_AMOUNT: f32 = 0.5;
 /// Default frequency offset multiplier from key tracking.
 pub const DEFAULT_KEY_TRACKING_FREQUENCY_OFFSET: f32 = 1.0;
-const DEFAULT_FILTER_POLES: u8 = 4;
-const DEFAULT_FILTER_FREQUENCY: f32 = 16_800.0;
 const MAX_FILTER_PERCENT_OF_NYQUIST: f32 = 0.35;
 const POLE_GAIN_COMPENSATION: [f32; 4] = [0.45, 0.55, 0.70, 1.0];
 
@@ -59,10 +55,10 @@ impl FilterParameters {
 impl Default for FilterParameters {
     fn default() -> Self {
         Self {
-            cutoff_frequency: Hertz::new(DEFAULT_FILTER_FREQUENCY),
+            cutoff_frequency: Hertz::new(Defaults::FILTER_FREQUENCY),
             resonance: NormalizedValue::default(),
-            filter_poles: FilterPoles::new(DEFAULT_FILTER_POLES),
-            key_tracking_amount: NormalizedValue::new(DEFAULT_KEY_TRACKING_AMOUNT),
+            filter_poles: FilterPoles::new(Defaults::FILTER_POLES),
+            key_tracking_amount: NormalizedValue::new(Defaults::KEY_TRACKING_AMOUNT),
             current_note_number: AtomicU8::new(0),
         }
     }
@@ -136,8 +132,8 @@ impl Filter {
             base_cutoff_frequency: max_frequency,
             max_frequency,
             resonance: DEFAULT_RESONANCE,
-            poles: DEFAULT_FILTER_POLES,
-            key_tracking_amount: DEFAULT_KEY_TRACKING_AMOUNT,
+            poles: Defaults::FILTER_POLES,
+            key_tracking_amount: Defaults::KEY_TRACKING_AMOUNT,
             key_tracking_frequency_offset: DEFAULT_KEY_TRACKING_FREQUENCY_OFFSET,
             current_note_frequency: DEFAULT_NOTE_FREQUENCY,
             coefficients: Coefficients {
@@ -307,7 +303,7 @@ fn calculate_ladder_stage1(
 fn get_tracking_offset_from_midi_note_number(midi_note: u8, key_tracking_amount: f32) -> f32 {
     let delta_from_tracking_reference_note =
         f32::from(midi_note) - f32::from(MIDI_CENTER_NOTE_NUMBER);
-    let key_tracking_bipolar = (key_tracking_amount - DEFAULT_KEY_TRACKING_AMOUNT) * 2.0;
+    let key_tracking_bipolar = (key_tracking_amount - Defaults::KEY_TRACKING_AMOUNT) * 2.0;
     2.0_f32.powf(
         key_tracking_bipolar * delta_from_tracking_reference_note / f32::from(NOTES_PER_OCTAVE),
     )

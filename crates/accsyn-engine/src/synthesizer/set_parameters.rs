@@ -492,7 +492,7 @@ mod tests {
 
         let untouched_before: Vec<Value> = destination.effects[historical_effect_count..]
             .iter()
-            .map(|effect| serde_json::to_value(effect).unwrap())
+            .map(|effect| ::to_value(effect).unwrap())
             .collect();
 
         set_module_parameters_from_preset(&destination, &preset);

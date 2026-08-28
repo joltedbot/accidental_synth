@@ -25,6 +25,7 @@ impl Defaults {
     pub const SUPPORTED_BUFFER_SIZES: [u32; 5] = [64, 128, 256, 512, 1024];
     /// Number of cents in a semitone
     pub const CENTS_PER_SEMITONE: u8 = 100;
+    
     // Mixer Defaults
     /// Default output mixer level (0.0–1.0).
     pub const OUTPUT_MIXER_LEVEL: f32 = 0.8;
@@ -49,6 +50,14 @@ impl Defaults {
     /// Default per-oscillator mute state.
     pub const QUAD_MIXER_IS_MUTED: bool = false;
 
+    // Filter Constants
+    /// Default key tracking amount (0.5 = center, no tracking offset).
+    pub const KEY_TRACKING_AMOUNT: f32 = 0.5;
+    /// Default number of filter poles for the main filter
+    pub const FILTER_POLES: u8 = 4;
+    /// Default filter frequency for the main filter
+    pub const FILTER_FREQUENCY: f32 = 16_800.0;
+    
     // Global Panel Constants
     /// Default pitch bend range in semitones.
     pub const PITCH_BEND_RANGE: u8 = 12;

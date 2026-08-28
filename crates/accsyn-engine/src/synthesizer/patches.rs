@@ -243,13 +243,27 @@ pub fn get_module_parameters_from_patch_index(
     patch_list: &PatchList,
 ) -> Result<ModuleParameters> {
     let patch = &patch_list.all()[index];
-    let patch_parameters: PatchSnapShot = toml::from_str(&patch.content).map_err(|err| {
+    let parameters = parse_patch_str(&patch.content).map_err(|err| {
         log::error!(target: "synthesizer::patches", "Failed to parse preset '{}' (index {index}): {err}", patch.name);
         err
     })?;
     log::info!(target: "synthesizer::patches", "Loaded preset '{}' (index {index})", patch.name);
-    let parameters = create_module_parameters(&patch_parameters);
     Ok(parameters)
+}
+
+/// Parses a patch TOML document into live [`ModuleParameters`].
+///
+/// This is the single canonical patch-load path: TOML text → [`PatchSnapShot`] →
+/// [`create_module_parameters`]. Exposed so tests can exercise it against embedded
+/// factory patches and fixtures without a running `Synthesizer`.
+///
+/// # Errors
+///
+/// Returns an error if `content` is not valid TOML or does not match the
+/// `PatchSnapShot` schema.
+pub fn parse_patch_str(content: &str) -> Result<ModuleParameters> {
+    let patch_parameters: PatchSnapShot = toml::from_str(content)?;
+    Ok(create_module_parameters(&patch_parameters))
 }
 
 fn validate_patch_file_path(
@@ -352,12 +366,11 @@ fn load_patches(patch_directory: &Path) -> Vec<Patch> {
 }
 
 pub(crate) fn init_module_parameters() -> Result<ModuleParameters> {
-    let patch_parameters = toml::from_str(SYSTEM_PATCH_INIT_PARAMETERS).map_err(|e| {
+    let parameters = parse_patch_str(SYSTEM_PATCH_INIT_PARAMETERS).map_err(|e| {
         log::error!(target: "synthesizer::patches", "Failed to parse init parameters: {e}");
         e
     })?;
     log::debug!(target: "synthesizer::patches", "Loaded init parameters");
-    let parameters = create_module_parameters(&patch_parameters);
     Ok(parameters)
 }
 

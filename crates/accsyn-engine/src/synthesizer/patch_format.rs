@@ -1,5 +1,5 @@
 use crate::modules::effects::EffectParameters;
-use crate::modules::envelope::EnvelopeParameters;
+use crate::modules::envelope::{EnvelopeParameters, MAX_ATTACK_MILLISECONDS, MAX_DECAY_MILLISECONDS, MAX_RELEASE_MILLISECONDS, MIN_ATTACK_MILLISECONDS, MIN_DECAY_MILLISECONDS, MIN_RELEASE_MILLISECONDS};
 use crate::modules::lfo::LfoParameters;
 use crate::modules::oscillator::OscillatorParameters;
 use crate::synthesizer::ModuleParameters;
@@ -19,7 +19,8 @@ use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8, AtomicU16};
 use strum::IntoEnumIterator;
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct PatchSnapShot {
     oscillator: HashMap<String, PatchOscillator>,
     keyboard: PatchKeyboard,
@@ -239,9 +240,9 @@ fn create_envelope_parameters(
 ) -> EnvelopeParameters {
     EnvelopeParameters {
         index: AtomicI32::new(envelope as i32),
-        attack_ms: Milliseconds::new(parameters.attack_ms),
-        decay_ms: Milliseconds::new(parameters.decay_ms),
-        release_ms: Milliseconds::new(parameters.release_ms),
+        attack_ms: Milliseconds::new(parameters.attack_ms.clamp(MIN_ATTACK_MILLISECONDS, MAX_ATTACK_MILLISECONDS)),
+        decay_ms: Milliseconds::new(parameters.decay_ms.clamp(MIN_DECAY_MILLISECONDS, MAX_DECAY_MILLISECONDS)),
+        release_ms: Milliseconds::new(parameters.release_ms.clamp(MIN_RELEASE_MILLISECONDS, MAX_RELEASE_MILLISECONDS)),
         sustain_level: NormalizedValue::new(parameters.sustain_level),
         amount: NormalizedValue::new(parameters.amount),
         sustain_pedal: AtomicBool::new(parameters.sustain_pedal),
