@@ -67,7 +67,7 @@ impl GenerateWave for Supersaw {
         for (voice, (frequency_offset, level_offset)) in VOICE_FREQUENCY_OFFSETS.iter().enumerate()
         {
             let voice_frequency =
-                tone_frequency_f64 * (1.0 + self.detune * (frequency_offset - 1.0));
+                tone_frequency_f64 * self.detune.mul_add(frequency_offset - 1.0, 1.0);
 
             let voice_period = sample_rate_f64 / voice_frequency;
             let normalized_voice_x_increment = new_x_increment / voice_period;
@@ -77,7 +77,7 @@ impl GenerateWave for Supersaw {
                 - poly_blep(normalized_voice_x_coordinate, normalized_voice_x_increment);
             self.x_coordinates[voice] += new_x_increment;
 
-            voice_mix += sample * level_offset * self.blend;
+            voice_mix = (sample * level_offset).mul_add(self.blend, voice_mix);
 
             if tone_frequency_f64 > 0.0 && self.x_coordinates[voice] >= voice_period {
                 self.x_coordinates[voice] -= voice_period;
@@ -108,5 +108,5 @@ impl GenerateWave for Supersaw {
 }
 
 fn single_saw_sample(normalized_x_coordinate: f64) -> f64 {
-    2.0 * normalized_x_coordinate - 1.0
+    2.0f64.mul_add(normalized_x_coordinate, -1.0)
 }

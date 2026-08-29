@@ -17,7 +17,7 @@ use std::time::Duration;
 
 #[allow(clippy::too_many_lines)]
 pub fn start_control_listener(
-    mut output_stream_parameters: OutputStreamParameters,
+    output_stream_parameters: OutputStreamParameters,
     ui_update_sender: Sender<UIUpdates>,
     device_update_receiver: Receiver<AudioDeviceUpdateEvents>,
     sample_producer_sender: Sender<Producer<f32>>,
@@ -67,7 +67,7 @@ pub fn start_control_listener(
 
                     if new_output_device_list.contains(&current_output_device_name) {
                         crate::update_ui_with_new_device_index(
-                            &mut current_output_device_name,
+                            &current_output_device_name,
                             &ui_update_sender,
                             &new_output_device_list,
                         );
@@ -86,7 +86,7 @@ pub fn start_control_listener(
                         &current_output_channels,
                         &mut current_output_device_name,
                         Option::from(&new_output_device),
-                        &mut output_stream_parameters,
+                        &output_stream_parameters,
                     );
 
                     if let Some(mut audio_unit) = audio_output_stream {
@@ -122,7 +122,7 @@ pub fn start_control_listener(
                         &current_output_channels,
                         &mut current_output_device_name,
                         Option::from(&new_output_device),
-                        &mut output_stream_parameters,
+                        &output_stream_parameters,
                     );
 
                     if let Some(mut audio_unit) = audio_output_stream {

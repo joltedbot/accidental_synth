@@ -659,8 +659,7 @@ pub fn start_update_event_listener(
                     }
                 }
                 SynthesizerUpdateEvents::PatchChanged(preset_index) => {
-                    let thread_patches = patches.lock().unwrap_or_else(PoisonError::into_inner);
-                    let patch_list = thread_patches.patch_list();
+                    let patch_list = patches.lock().unwrap_or_else(PoisonError::into_inner).patch_list();
 
                     let Some(preset_idx) = usize::try_from(preset_index)
                         .ok()

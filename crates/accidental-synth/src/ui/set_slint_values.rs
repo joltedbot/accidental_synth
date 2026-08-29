@@ -59,7 +59,7 @@ pub fn set_midi_clock_value(ui_weak_thread: &Weak<AccidentalSynth>, clock_value:
 
 pub fn set_midi_port_values(
     ui_weak_thread: &Weak<AccidentalSynth>,
-    midi_port_values: &mut UIMidiPort,
+    midi_port_values: &UIMidiPort,
 ) {
     let ui_midi_ports = midi_port_values.clone();
     log_ui_upgrade_failure(
@@ -72,7 +72,7 @@ pub fn set_midi_port_values(
 
 pub fn set_audio_device_values(
     ui_weak_thread: &Weak<AccidentalSynth>,
-    audio_device_values: &mut UIAudioDevice,
+    audio_device_values: &UIAudioDevice,
 ) {
     let ui_audio_devices = audio_device_values.clone();
     log_ui_upgrade_failure(
@@ -161,7 +161,7 @@ pub fn set_oscillator_fine_tune_display(
 
 pub fn set_oscillator_values(
     ui_weak_thread: &Weak<AccidentalSynth>,
-    oscillator_values: &mut [UIOscillator],
+    oscillator_values: &[UIOscillator],
 ) {
     let ui_oscillators = oscillator_values.to_vec();
     log_ui_upgrade_failure(
@@ -175,7 +175,7 @@ pub fn set_oscillator_values(
 pub fn set_lfo_values(
     ui_weak_thread: &Weak<AccidentalSynth>,
     lfo_index: LfoIndex,
-    lfo_values: &mut UILfo,
+    lfo_values: &UILfo,
 ) {
     let ui_lfo_values = lfo_values.clone();
     log_ui_upgrade_failure(
@@ -255,7 +255,7 @@ pub fn set_envelope_inverted(
 fn set_ui_envelope_values(
     ui_weak_thread: &Weak<AccidentalSynth>,
     envelope_index: EnvelopeIndex,
-    envelope_values: &mut UIEnvelope,
+    envelope_values: &UIEnvelope,
 ) {
     let ui_envelope_values = envelope_values.clone();
     log_ui_upgrade_failure(
@@ -282,7 +282,7 @@ fn set_ui_envelope_values(
 
 pub fn set_filter_cutoff_values(
     ui_weak_thread: &Weak<AccidentalSynth>,
-    filter_cutoff_values: &mut UIFilterCutoff,
+    filter_cutoff_values: &UIFilterCutoff,
 ) {
     let ui_filter_cutoff_values = filter_cutoff_values.clone();
     log_ui_upgrade_failure(
@@ -297,7 +297,7 @@ pub fn set_filter_cutoff_values(
 
 pub fn set_filter_options_values(
     ui_weak_thread: &Weak<AccidentalSynth>,
-    filter_option_values: &mut UIFilterOptions,
+    filter_option_values: &UIFilterOptions,
 ) {
     let ui_filter_option_values = filter_option_values.clone();
     log_ui_upgrade_failure(

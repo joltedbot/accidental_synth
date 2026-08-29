@@ -42,7 +42,7 @@ impl GenerateWave for Ramp {
         }
 
         let normalized_x_coordinate = (self.x_coordinate / period).rem_euclid(1.0);
-        let y_coordinate = (1.0 - 2.0 * normalized_x_coordinate)
+        let y_coordinate = 2.0f64.mul_add(-normalized_x_coordinate, 1.0)
             + poly_blep(normalized_x_coordinate, normalized_x_increment);
 
         self.x_coordinate += new_x_increment;

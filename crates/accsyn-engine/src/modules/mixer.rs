@@ -64,11 +64,11 @@ fn apply_balance(mut input_left: f32, mut input_right: f32, balance: f32) -> (f3
 
     if balance.is_sign_positive() {
         input_left *= 1.0 - balance;
-        (input_left, input_right)
     } else {
         input_right *= 1.0 - balance.abs();
-        (input_left, input_right)
     }
+
+    (input_left, input_right)
 }
 
 #[cfg(test)]

@@ -105,14 +105,14 @@ pub fn process_midi_pitch_bend_message(
     );
 }
 
-pub fn process_midi_note_off_message(module_parameters: &mut Arc<ModuleParameters>) {
+pub fn process_midi_note_off_message(module_parameters: &Arc<ModuleParameters>) {
     log::debug!(target: "synthesizer::midi", "Note off");
     action_midi_note_events(MidiNoteEvent::NoteOff, module_parameters);
 }
 
 pub fn process_midi_note_on_message(
-    module_parameters: &mut Arc<ModuleParameters>,
-    current_note: &mut Arc<CurrentNote>,
+    module_parameters: &Arc<ModuleParameters>,
+    current_note: &Arc<CurrentNote>,
     midi_note: u8,
     velocity: u8,
     ui_update_sender: &Sender<UIUpdates>,
@@ -142,7 +142,7 @@ pub fn process_midi_note_on_message(
 #[allow(clippy::too_many_lines)]
 pub fn process_midi_cc_values(
     cc_value: CC,
-    module_parameters: &mut Arc<ModuleParameters>,
+    module_parameters: &Arc<ModuleParameters>,
     ui_update_sender: &Sender<UIUpdates>,
 ) {
     log::trace!(target: "synthesizer::midi", "CC received: {cc_value:?}");
@@ -187,7 +187,7 @@ pub fn process_midi_cc_values(
             let parameter1_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Sub;
             update_oscillator_parameter_1(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 parameter1_value,
                 oscillator_index,
@@ -197,7 +197,7 @@ pub fn process_midi_cc_values(
             let parameter2_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Sub;
             update_oscillator_parameter_2(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 parameter2_value,
                 oscillator_index,
@@ -207,7 +207,7 @@ pub fn process_midi_cc_values(
             let parameter1_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::One;
             update_oscillator_parameter_1(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 parameter1_value,
                 oscillator_index,
@@ -217,7 +217,7 @@ pub fn process_midi_cc_values(
             let parameter2_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::One;
             update_oscillator_parameter_2(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 parameter2_value,
                 oscillator_index,
@@ -227,7 +227,7 @@ pub fn process_midi_cc_values(
             let parameter1_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Two;
             update_oscillator_parameter_1(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 parameter1_value,
                 oscillator_index,
@@ -237,7 +237,7 @@ pub fn process_midi_cc_values(
             let parameter2_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Two;
             update_oscillator_parameter_2(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 parameter2_value,
                 oscillator_index,
@@ -247,7 +247,7 @@ pub fn process_midi_cc_values(
             let parameter1_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Three;
             update_oscillator_parameter_1(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 parameter1_value,
                 oscillator_index,
@@ -257,7 +257,7 @@ pub fn process_midi_cc_values(
             let parameter2_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Three;
             update_oscillator_parameter_2(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 parameter2_value,
                 oscillator_index,
@@ -272,7 +272,7 @@ pub fn process_midi_cc_values(
             let pitch_envelope_amount_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Sub;
             update_oscillator_pitch_amount(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 pitch_envelope_amount_value,
                 oscillator_index,
@@ -282,7 +282,7 @@ pub fn process_midi_cc_values(
             let pitch_envelope_amount_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::One;
             update_oscillator_pitch_amount(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 pitch_envelope_amount_value,
                 oscillator_index,
@@ -292,7 +292,7 @@ pub fn process_midi_cc_values(
             let pitch_envelope_amount_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Two;
             update_oscillator_pitch_amount(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 pitch_envelope_amount_value,
                 oscillator_index,
@@ -302,7 +302,7 @@ pub fn process_midi_cc_values(
             let pitch_envelope_amount_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Three;
             update_oscillator_pitch_amount(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 pitch_envelope_amount_value,
                 oscillator_index,
@@ -355,7 +355,7 @@ pub fn process_midi_cc_values(
         CC::PitchEnvelopeInverted(value) => {
             let normal_value = normalize_midi_value(value);
             update_envelope_inverted(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 EnvelopeIndex::Pitch,
                 normal_value,
@@ -377,7 +377,7 @@ pub fn process_midi_cc_values(
             let normal_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Sub;
             update_oscillator_shape(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 normal_value,
                 oscillator_index,
@@ -387,7 +387,7 @@ pub fn process_midi_cc_values(
             let normal_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::One;
             update_oscillator_shape(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 normal_value,
                 oscillator_index,
@@ -397,7 +397,7 @@ pub fn process_midi_cc_values(
             let normal_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Two;
             update_oscillator_shape(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 normal_value,
                 oscillator_index,
@@ -407,7 +407,7 @@ pub fn process_midi_cc_values(
             let normal_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Three;
             update_oscillator_shape(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 normal_value,
                 oscillator_index,
@@ -416,7 +416,7 @@ pub fn process_midi_cc_values(
         CC::SubOscillatorCourseTune(value) => {
             let oscillator_index = OscillatorIndex::Sub;
             update_oscillator_course_tune(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 value,
                 oscillator_index,
@@ -425,7 +425,7 @@ pub fn process_midi_cc_values(
         CC::Oscillator1CourseTune(value) => {
             let oscillator_index = OscillatorIndex::One;
             update_oscillator_course_tune(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 value,
                 oscillator_index,
@@ -434,7 +434,7 @@ pub fn process_midi_cc_values(
         CC::Oscillator2CourseTune(value) => {
             let oscillator_index = OscillatorIndex::Two;
             update_oscillator_course_tune(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 value,
                 oscillator_index,
@@ -443,7 +443,7 @@ pub fn process_midi_cc_values(
         CC::Oscillator3CourseTune(value) => {
             let oscillator_index = OscillatorIndex::Three;
             update_oscillator_course_tune(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 value,
                 oscillator_index,
@@ -453,7 +453,7 @@ pub fn process_midi_cc_values(
             let fine_tune_normal_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Sub;
             update_oscillator_fine_tune(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 oscillator_index,
                 fine_tune_normal_value,
@@ -463,7 +463,7 @@ pub fn process_midi_cc_values(
             let fine_tune_normal_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::One;
             update_oscillator_fine_tune(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 oscillator_index,
                 fine_tune_normal_value,
@@ -473,7 +473,7 @@ pub fn process_midi_cc_values(
             let fine_tune_normal_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Two;
             update_oscillator_fine_tune(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 oscillator_index,
                 fine_tune_normal_value,
@@ -483,7 +483,7 @@ pub fn process_midi_cc_values(
             let fine_tune_normal_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Three;
             update_oscillator_fine_tune(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 oscillator_index,
                 fine_tune_normal_value,
@@ -716,7 +716,7 @@ pub fn process_midi_cc_values(
         CC::AmpEGInverted(value) => {
             let normal_value = normalize_midi_value(value);
             update_envelope_inverted(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 EnvelopeIndex::Amp,
                 normal_value,
@@ -769,7 +769,7 @@ pub fn process_midi_cc_values(
         CC::FilterEnvelopeInverted(value) => {
             let normal_value = normalize_midi_value(value);
             update_envelope_inverted(
-                &module_parameters,
+                module_parameters,
                 ui_update_sender,
                 EnvelopeIndex::Filter,
                 normal_value,
@@ -959,7 +959,7 @@ pub fn process_midi_cc_values(
 }
 
 fn update_envelope_inverted(
-    module_parameters: &&mut Arc<ModuleParameters>,
+    module_parameters: &Arc<ModuleParameters>,
     ui_update_sender: &Sender<UIUpdates>,
     envelope_index: EnvelopeIndex,
     normal_value: f32,
@@ -976,7 +976,7 @@ fn update_envelope_inverted(
 }
 
 fn update_oscillator_fine_tune(
-    module_parameters: &&mut Arc<ModuleParameters>,
+    module_parameters: &Arc<ModuleParameters>,
     ui_update_sender: &Sender<UIUpdates>,
     oscillator_index: OscillatorIndex,
     fine_tune_normal_value: f32,
@@ -997,7 +997,7 @@ fn update_oscillator_fine_tune(
 }
 
 fn update_oscillator_course_tune(
-    module_parameters: &&mut Arc<ModuleParameters>,
+    module_parameters: &Arc<ModuleParameters>,
     ui_update_sender: &Sender<UIUpdates>,
     value: u8,
     oscillator_index: OscillatorIndex,
@@ -1014,7 +1014,7 @@ fn update_oscillator_course_tune(
 }
 
 fn update_oscillator_shape(
-    module_parameters: &&mut Arc<ModuleParameters>,
+    module_parameters: &Arc<ModuleParameters>,
     ui_update_sender: &Sender<UIUpdates>,
     normal_value: f32,
     oscillator_index: OscillatorIndex,
@@ -1030,7 +1030,7 @@ fn update_oscillator_shape(
 }
 
 fn update_oscillator_parameter_2(
-    module_parameters: &&mut Arc<ModuleParameters>,
+    module_parameters: &Arc<ModuleParameters>,
     ui_update_sender: &Sender<UIUpdates>,
     parameter2_value: f32,
     oscillator_index: OscillatorIndex,
@@ -1046,7 +1046,7 @@ fn update_oscillator_parameter_2(
 }
 
 fn update_oscillator_parameter_1(
-    module_parameters: &&mut Arc<ModuleParameters>,
+    module_parameters: &Arc<ModuleParameters>,
     ui_update_sender: &Sender<UIUpdates>,
     parameter1_value: f32,
     oscillator_index: OscillatorIndex,
@@ -1063,7 +1063,7 @@ fn update_oscillator_parameter_1(
 }
 
 fn update_oscillator_pitch_amount(
-    module_parameters: &&mut Arc<ModuleParameters>,
+    module_parameters: &Arc<ModuleParameters>,
     ui_update_sender: &Sender<UIUpdates>,
     pitch_envelope_amount: f32,
     oscillator_index: OscillatorIndex,

@@ -77,7 +77,7 @@ impl Defaults {
     pub const MAX_PITCH_BEND_RANGE: u8 = 12;
     /// Maximum Pitch Bend in Cents
     pub const MAX_PITCH_BEND_CENTS: i16 =
-        Defaults::MAX_PITCH_BEND_RANGE as i16 * Defaults::CENTS_PER_SEMITONE as i16;
+        Self::MAX_PITCH_BEND_RANGE as i16 * Self::CENTS_PER_SEMITONE as i16;
     // Effects Constants
     /// Default wavefolder parameters: [amount, asymmetrical, negative amount, unused].
     pub const WAVEFOLDER_PARAMETERS: [f32; 4] = [0.0, 0.0, 0.0, 0.0];

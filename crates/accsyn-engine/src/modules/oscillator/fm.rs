@@ -38,7 +38,7 @@ impl GenerateWave for FM {
         let modulator = self
             .modulator
             .next_sample(tone_frequency * self.modulation_ratio, modulation);
-        let modulated_frequency = tone_frequency + (modulator * self.modulation_amount);
+        let modulated_frequency = modulator.mul_add(self.modulation_amount, tone_frequency);
         self.carrier.next_sample(modulated_frequency, None)
     }
 

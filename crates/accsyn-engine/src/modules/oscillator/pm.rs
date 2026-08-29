@@ -39,7 +39,7 @@ impl PM {
     }
 
     fn single_sine_sample(&mut self, tone_frequency: f32, modulator: f64) -> f64 {
-        self.carrier_phase += self.phase_coefficient * f64::from(tone_frequency);
+        self.carrier_phase = self.phase_coefficient.mul_add(f64::from(tone_frequency), self.carrier_phase);
 
         if self.carrier_phase >= RADS_PER_CYCLE {
             self.carrier_phase -= RADS_PER_CYCLE;

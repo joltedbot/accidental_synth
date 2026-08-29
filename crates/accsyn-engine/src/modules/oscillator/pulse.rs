@@ -51,7 +51,7 @@ impl GenerateWave for Pulse {
         let normalized_x_coordinate = (self.x_coordinate / period).rem_euclid(1.0);
 
         let mut y_coordinate = if normalized_x_coordinate
-            < (NORMALIZED_X_COORD_ZERO_POINT + NORMALIZED_X_COORD_ZERO_POINT * duty_cycle)
+            < NORMALIZED_X_COORD_ZERO_POINT.mul_add(duty_cycle, NORMALIZED_X_COORD_ZERO_POINT)
         {
             1.0
         } else {
@@ -61,7 +61,7 @@ impl GenerateWave for Pulse {
         y_coordinate += poly_blep(normalized_x_coordinate, normalized_x_increment);
         y_coordinate -= poly_blep(
             (normalized_x_coordinate
-                - (NORMALIZED_X_COORD_ZERO_POINT + NORMALIZED_X_COORD_ZERO_POINT * duty_cycle))
+                - NORMALIZED_X_COORD_ZERO_POINT.mul_add(duty_cycle, NORMALIZED_X_COORD_ZERO_POINT))
                 .rem_euclid(1.0),
             normalized_x_increment,
         );
@@ -95,7 +95,7 @@ impl GenerateWave for Pulse {
 }
 
 fn duty_cycle_from_width(width: f64) -> f64 {
-    MINIMUM_PULSE_WIDTH + (width * PULSE_WIDTH_RANGE)
+    width.mul_add(PULSE_WIDTH_RANGE, MINIMUM_PULSE_WIDTH)
 }
 
 #[cfg(test)]

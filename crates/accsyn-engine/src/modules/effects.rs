@@ -60,7 +60,7 @@ pub struct EffectParameters {
 
 impl EffectParameters {
     /// Replace all the values in this `AudioEffectParameters` with the values from the provided `AudioEffectParameters`.
-    pub fn assign_from(&self, effects_parameters: &EffectParameters) {
+    pub fn assign_from(&self, effects_parameters: &Self) {
         self.index
             .store(effects_parameters.index.load(Relaxed), Relaxed);
         self.is_enabled
@@ -104,59 +104,59 @@ impl Parameters {
 
         for effect in EffectIndex::iter() {
             match effect {
-                EffectIndex::WaveFolder => effect_parameters.push(Parameters {
+                EffectIndex::WaveFolder => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::WAVEFOLDER_PARAMETERS,
                 }),
-                EffectIndex::Saturation => effect_parameters.push(Parameters {
+                EffectIndex::Saturation => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::SATURATION_PARAMETERS,
                 }),
-                EffectIndex::Clipper => effect_parameters.push(Parameters {
+                EffectIndex::Clipper => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::CLIPPER_PARAMETERS,
                 }),
-                EffectIndex::Gate => effect_parameters.push(Parameters {
+                EffectIndex::Gate => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::GATE_PARAMETERS,
                 }),
-                EffectIndex::Compressor => effect_parameters.push(Parameters {
+                EffectIndex::Compressor => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::COMPRESSOR_PARAMETERS,
                 }),
-                EffectIndex::BitCrusher => effect_parameters.push(Parameters {
+                EffectIndex::BitCrusher => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::BITCRUSHER_PARAMETERS,
                 }),
-                EffectIndex::Rectifier => effect_parameters.push(Parameters {
+                EffectIndex::Rectifier => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::RECTIFIER_PARAMETERS,
                 }),
-                EffectIndex::Chorus => effect_parameters.push(Parameters {
+                EffectIndex::Chorus => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::CHORUS_PARAMETERS,
                 }),
-                EffectIndex::Flanger => effect_parameters.push(Parameters {
+                EffectIndex::Flanger => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::FLANGER_PARAMETERS,
                 }),
-                EffectIndex::Phaser => effect_parameters.push(Parameters {
+                EffectIndex::Phaser => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::PHASER_PARAMETERS,
                 }),
-                EffectIndex::AutoPan => effect_parameters.push(Parameters {
+                EffectIndex::AutoPan => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::AUTOPAN_PARAMETERS,
                 }),
-                EffectIndex::Tremolo => effect_parameters.push(Parameters {
+                EffectIndex::Tremolo => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::TREMOLO_PARAMETERS,
                 }),
-                EffectIndex::Delay => effect_parameters.push(Parameters {
+                EffectIndex::Delay => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::DELAY_PARAMETERS,
                 }),
-                EffectIndex::Filter => effect_parameters.push(Parameters {
+                EffectIndex::Filter => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::FILTER_PARAMETERS,
                 }),
@@ -241,8 +241,8 @@ fn wet_dry_blend(
     let dry_gain = angle.cos();
     let wet_gain = angle.sin();
 
-    let left_sample = dry_samples.0 * dry_gain + wet_samples.0 * wet_gain;
-    let right_sample = dry_samples.1 * dry_gain + wet_samples.1 * wet_gain;
+    let left_sample = wet_samples.0.mul_add(wet_gain, dry_samples.0 * dry_gain);
+    let right_sample = wet_samples.1.mul_add(wet_gain, dry_samples.1 * dry_gain);
 
     (left_sample, right_sample)
 }
@@ -253,9 +253,9 @@ fn interpolate_samples(
     fractional_index: f32,
 ) -> (f32, f32) {
     let mut interpolated_left =
-        buffer_samples_a.0 * (1.0 - fractional_index) + buffer_samples_b.0 * fractional_index;
+        buffer_samples_b.0.mul_add(fractional_index, buffer_samples_a.0 * (1.0 - fractional_index));
     let mut interpolated_right =
-        buffer_samples_a.1 * (1.0 - fractional_index) + buffer_samples_b.1 * fractional_index;
+        buffer_samples_b.1.mul_add(fractional_index, buffer_samples_a.1 * (1.0 - fractional_index));
 
     if interpolated_left.is_nan() || interpolated_right.is_nan() {
         interpolated_left = buffer_samples_a.0;
@@ -275,7 +275,7 @@ fn interpolate_single_sample(
     fractional_index: f32,
 ) -> f32 {
     let interpolated_sample =
-        buffer_samples_a * (1.0 - fractional_index) + buffer_samples_b * fractional_index;
+        buffer_samples_b.mul_add(fractional_index, buffer_samples_a * (1.0 - fractional_index));
 
     if interpolated_sample.is_nan() {
         return buffer_samples_a;

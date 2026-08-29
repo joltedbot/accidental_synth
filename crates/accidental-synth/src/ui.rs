@@ -94,7 +94,7 @@ impl UI {
     }
 
     pub fn run(
-        &mut self,
+        &self,
         ui_weak: &Weak<AccidentalSynth>,
         midi_update_sender: Sender<MidiDeviceUpdateEvents>,
         audio_output_device_sender: &Sender<AudioDeviceUpdateEvents>,

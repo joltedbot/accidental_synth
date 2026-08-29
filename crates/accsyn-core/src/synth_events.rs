@@ -231,27 +231,27 @@ impl LfoSyncInterval {
     /// Will return an error if the `ThirtySecondNotes` value does corespond to a valid sunc interval
     pub fn from_thirty_second_notes(thirty_second_notes: u16) -> Result<Self> {
         match thirty_second_notes {
-            1024 => Ok(LfoSyncInterval::ThirtyTwoBars),
-            762 => Ok(LfoSyncInterval::TwentyFourBars),
-            512 => Ok(LfoSyncInterval::SixteenBars),
-            384 => Ok(LfoSyncInterval::TwelveBars),
-            320 => Ok(LfoSyncInterval::TenBars),
-            256 => Ok(LfoSyncInterval::EightBars),
-            224 => Ok(LfoSyncInterval::SevenBars),
-            192 => Ok(LfoSyncInterval::SixBars),
-            160 => Ok(LfoSyncInterval::FiveBars),
-            128 => Ok(LfoSyncInterval::FourBars),
-            96 => Ok(LfoSyncInterval::ThreeBars),
-            64 => Ok(LfoSyncInterval::TwoBars),
-            32 => Ok(LfoSyncInterval::OneBars),
-            16 => Ok(LfoSyncInterval::Half),
-            12 => Ok(LfoSyncInterval::DottedQuarter),
-            8 => Ok(LfoSyncInterval::Quarter),
-            6 => Ok(LfoSyncInterval::DottedEight),
-            4 => Ok(LfoSyncInterval::Eighth),
-            3 => Ok(LfoSyncInterval::DottedSixteenth),
-            2 => Ok(LfoSyncInterval::Sixteenth),
-            1 => Ok(LfoSyncInterval::ThirtySecond),
+            1024 => Ok(Self::ThirtyTwoBars),
+            762 => Ok(Self::TwentyFourBars),
+            512 => Ok(Self::SixteenBars),
+            384 => Ok(Self::TwelveBars),
+            320 => Ok(Self::TenBars),
+            256 => Ok(Self::EightBars),
+            224 => Ok(Self::SevenBars),
+            192 => Ok(Self::SixBars),
+            160 => Ok(Self::FiveBars),
+            128 => Ok(Self::FourBars),
+            96 => Ok(Self::ThreeBars),
+            64 => Ok(Self::TwoBars),
+            32 => Ok(Self::OneBars),
+            16 => Ok(Self::Half),
+            12 => Ok(Self::DottedQuarter),
+            8 => Ok(Self::Quarter),
+            6 => Ok(Self::DottedEight),
+            4 => Ok(Self::Eighth),
+            3 => Ok(Self::DottedSixteenth),
+            2 => Ok(Self::Sixteenth),
+            1 => Ok(Self::ThirtySecond),
             _ => Err(anyhow!("Invalid Sync Interval")),
         }
     }
@@ -260,27 +260,27 @@ impl LfoSyncInterval {
     #[must_use]
     pub fn to_thirty_second_notes(&self) -> u16 {
         match self {
-            LfoSyncInterval::ThirtyTwoBars => 1024,
-            LfoSyncInterval::TwentyFourBars => 762,
-            LfoSyncInterval::SixteenBars => 512,
-            LfoSyncInterval::TwelveBars => 384,
-            LfoSyncInterval::TenBars => 320,
-            LfoSyncInterval::EightBars => 256,
-            LfoSyncInterval::SevenBars => 224,
-            LfoSyncInterval::SixBars => 192,
-            LfoSyncInterval::FiveBars => 160,
-            LfoSyncInterval::FourBars => 128,
-            LfoSyncInterval::ThreeBars => 96,
-            LfoSyncInterval::TwoBars => 64,
-            LfoSyncInterval::OneBars => 32,
-            LfoSyncInterval::Half => 16,
-            LfoSyncInterval::DottedQuarter => 12,
-            LfoSyncInterval::Quarter => 8,
-            LfoSyncInterval::DottedEight => 6,
-            LfoSyncInterval::Eighth => 4,
-            LfoSyncInterval::DottedSixteenth => 3,
-            LfoSyncInterval::Sixteenth => 2,
-            LfoSyncInterval::ThirtySecond => 1,
+            Self::ThirtyTwoBars => 1024,
+            Self::TwentyFourBars => 762,
+            Self::SixteenBars => 512,
+            Self::TwelveBars => 384,
+            Self::TenBars => 320,
+            Self::EightBars => 256,
+            Self::SevenBars => 224,
+            Self::SixBars => 192,
+            Self::FiveBars => 160,
+            Self::FourBars => 128,
+            Self::ThreeBars => 96,
+            Self::TwoBars => 64,
+            Self::OneBars => 32,
+            Self::Half => 16,
+            Self::DottedQuarter => 12,
+            Self::Quarter => 8,
+            Self::DottedEight => 6,
+            Self::Eighth => 4,
+            Self::DottedSixteenth => 3,
+            Self::Sixteenth => 2,
+            Self::ThirtySecond => 1,
         }
     }
 
@@ -292,13 +292,13 @@ impl LfoSyncInterval {
 
     /// Converts a normal value into an `LfoSyncInterval` variant
     #[must_use]
-    pub fn from_normal_value(normal_value: f32) -> LfoSyncInterval {
-        let last_index = LfoSyncInterval::COUNT - 1;
+    pub fn from_normal_value(normal_value: f32) -> Self {
+        let last_index = Self::COUNT - 1;
 
         // The number of LfoSyncInterval enum variants is constrained to 24 options
         // and normal value is range [0.0, 1.0] It can never exceed the mantissa of an f32
         #[allow(clippy::cast_precision_loss)]
         let index = (last_index as f32 * normal_value).floor();
-        LfoSyncInterval::from_repr(f32_to_u16_clamped(index)).unwrap_or_default()
+        Self::from_repr(f32_to_u16_clamped(index)).unwrap_or_default()
     }
 }

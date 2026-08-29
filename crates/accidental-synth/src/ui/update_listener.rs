@@ -56,17 +56,17 @@ pub fn start_ui_update_listener(
                 UIUpdates::MidiPortList(port_list) => {
                     let midi_port_values = &mut values.midi_port;
                     midi_port_values.input_ports = port_list;
-                    set_midi_port_values(&ui_weak_thread, &mut values.midi_port);
+                    set_midi_port_values(&ui_weak_thread, &values.midi_port);
                 }
                 UIUpdates::MidiPortIndex(index) => {
                     let midi_port_values = &mut values.midi_port;
                     midi_port_values.input_port_index = index;
-                    set_midi_port_values(&ui_weak_thread, &mut values.midi_port);
+                    set_midi_port_values(&ui_weak_thread, &values.midi_port);
                 }
                 UIUpdates::MidiChannelIndex(index) => {
                     let midi_port_values = &mut values.midi_port;
                     midi_port_values.channel_index = index;
-                    set_midi_port_values(&ui_weak_thread, &mut values.midi_port);
+                    set_midi_port_values(&ui_weak_thread, &values.midi_port);
                 }
                 UIUpdates::AudioDeviceList(device_list) => {
                     let audio_device_values = &mut values.audio_device;
@@ -105,7 +105,7 @@ pub fn start_ui_update_listener(
                     // Slint oscillator_index is always non-negative
                     let idx = oscillator_index as usize;
                     oscillator_values[idx].wave_shape_index = shape_index;
-                    set_oscillator_values(&ui_weak_thread, &mut values.oscillators);
+                    set_oscillator_values(&ui_weak_thread, &values.oscillators);
                 }
                 UIUpdates::OscillatorFineTune(oscillator_index, normal_value, cents) => {
                     let oscillator_values = &mut values.oscillators;
@@ -113,7 +113,7 @@ pub fn start_ui_update_listener(
                     // Slint oscillator_index is always non-negative
                     let idx = oscillator_index as usize;
                     oscillator_values[idx].fine_tune = normal_value;
-                    set_oscillator_values(&ui_weak_thread, &mut values.oscillators);
+                    set_oscillator_values(&ui_weak_thread, &values.oscillators);
 
                     set_oscillator_fine_tune_display(
                         &ui_weak_thread,
@@ -137,7 +137,7 @@ pub fn start_ui_update_listener(
                     let idx = oscillator_index as usize;
                     oscillator_values[idx].course_tune = intervals;
 
-                    set_oscillator_values(&ui_weak_thread, &mut values.oscillators);
+                    set_oscillator_values(&ui_weak_thread, &values.oscillators);
                 }
                 UIUpdates::OscillatorClipperBoost(oscillator_index, level) => {
                     let oscillator_values = &mut values.oscillators;
@@ -146,7 +146,7 @@ pub fn start_ui_update_listener(
                     let idx = oscillator_index as usize;
                     oscillator_values[idx].clipper_boost = level;
 
-                    set_oscillator_values(&ui_weak_thread, &mut values.oscillators);
+                    set_oscillator_values(&ui_weak_thread, &values.oscillators);
                 }
                 UIUpdates::OscillatorParameter1(oscillator_index, value) => {
                     let oscillator_values = &mut values.oscillators;
@@ -155,7 +155,7 @@ pub fn start_ui_update_listener(
                     let idx = oscillator_index as usize;
                     oscillator_values[idx].parameter1 = value;
 
-                    set_oscillator_values(&ui_weak_thread, &mut values.oscillators);
+                    set_oscillator_values(&ui_weak_thread, &values.oscillators);
                 }
                 UIUpdates::OscillatorParameter2(oscillator_index, value) => {
                     let oscillator_values = &mut values.oscillators;
@@ -164,7 +164,7 @@ pub fn start_ui_update_listener(
                     let idx = oscillator_index as usize;
                     oscillator_values[idx].parameter2 = value;
 
-                    set_oscillator_values(&ui_weak_thread, &mut values.oscillators);
+                    set_oscillator_values(&ui_weak_thread, &values.oscillators);
                 }
                 UIUpdates::OscillatorPitchEnvelopeAmount(oscillator_index, value) => {
                     let oscillator_values = &mut values.oscillators;
@@ -173,7 +173,7 @@ pub fn start_ui_update_listener(
                     let idx = oscillator_index as usize;
                     oscillator_values[idx].pitch_envelope_amount = value;
 
-                    set_oscillator_values(&ui_weak_thread, &mut values.oscillators);
+                    set_oscillator_values(&ui_weak_thread, &values.oscillators);
                 }
                 UIUpdates::LFOFrequency(lfo_index, value) => {
                     if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
@@ -465,7 +465,9 @@ pub fn start_ui_update_listener(
                 }
                 UIUpdates::Patches(index) => {
                     let unlocked_patches = patches.lock().unwrap_or_else(PoisonError::into_inner);
-                    let patch_list = unlocked_patches.patch_list();
+                    let patch_list= unlocked_patches.patch_list();
+                    let user_patch_list = unlocked_patches.user_patch_names();
+                    drop(unlocked_patches);
 
                     let patch_count =
                         i32::try_from(patch_list.all_names().len()).unwrap_or(i32::MAX);
@@ -499,7 +501,7 @@ pub fn start_ui_update_listener(
 
                     *values = new_values;
 
-                    let user_patch_list = unlocked_patches.user_patch_names();
+
                     if let Err(e) =
                         push_values_to_ui(&ui_weak_thread, &values, None, user_patch_list)
                     {

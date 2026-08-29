@@ -287,7 +287,7 @@ fn stream_format_from_device_id(output_device_id: AudioDeviceID) -> Result<Strea
 }
 
 fn update_ui_with_new_device_index(
-    current_output_device_name: &mut String,
+    current_output_device_name: &String,
     ui_update_sender: &Sender<UIUpdates>,
     new_output_device_list: &[String],
 ) {
@@ -330,7 +330,7 @@ fn update_device_properties(
     current_output_channels: &Arc<OutputChannels>,
     current_output_device_name: &mut String,
     new_output_device: Option<&OutputDevice>,
-    output_stream_parameters: &mut OutputStreamParameters,
+    output_stream_parameters: &OutputStreamParameters,
 ) {
     log::debug!(target: "audio::control", "update_device_properties(): device={:?}", new_output_device.map(|d| &d.name));
     update_current_channels(current_output_channels, new_output_device);

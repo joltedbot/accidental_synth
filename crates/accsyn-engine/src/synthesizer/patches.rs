@@ -15,7 +15,7 @@ const USER_PATCH_DIRECTORY: &str = "patches";
 const PATCH_FILE_EXTENSION: &str = "toml";
 
 /// Errors that can occur during patch file operations.
-#[derive(Debug, Clone, Error, PartialEq)]
+#[derive(Debug, Clone, Error, PartialEq, Eq)]
 pub enum PatchesError {
     /// The macOS Application Support directory was not found.
     #[error("Application support directory does not exist")]
@@ -109,7 +109,7 @@ impl PatchList {
             return Err(PatchesError::PatchNameDoesNotExist(patch_name));
         };
 
-        if let Some(patch_file_path) = patch.path.clone() {
+        if let Some(patch_file_path) = patch.path {
             std::fs::remove_file(&patch_file_path).map_err(|err| {
                 log::error!(target: "synthesizer::patches", "Failed to delete patch file {}: {err}", patch_file_path.display());
                 PatchesError::FailedToWritePatchFile
@@ -134,8 +134,8 @@ impl Patches {
     /// Returns an error if the application data directories cannot be created or if
     /// storage initialization fails.
     pub fn new() -> Result<Self> {
-        let mut paths = create_data_paths()?;
-        initialize_application_storage(&mut paths)?;
+        let paths = create_data_paths()?;
+        initialize_application_storage(&paths)?;
         let presets = load_presets();
         let patches = load_patches(&paths.user_patches);
         Ok(Self {
@@ -173,7 +173,7 @@ impl Patches {
         patch_file_path.push(sanitized_name);
         patch_file_path.set_extension(PATCH_FILE_EXTENSION);
 
-        validate_patch_file_path(&mut patch_file_path, &self.paths.user_patches)?;
+        validate_patch_file_path(&patch_file_path, &self.paths.user_patches)?;
 
         let mut handle = std::fs::File::create(&patch_file_path).map_err(|err| {
             log::error!(target: "synthesizer::patches", "Failed to create patch file {}: {err}", patch_file_path
@@ -267,7 +267,7 @@ pub fn parse_patch_str(content: &str) -> Result<ModuleParameters> {
 }
 
 fn validate_patch_file_path(
-    patch_file_path: &mut Path,
+    patch_file_path: &Path,
     expected_patch_directory: &Path,
 ) -> Result<(), PatchesError> {
     if let Some(patch_path_parent) = patch_file_path.parent() {
@@ -392,7 +392,7 @@ fn create_data_paths() -> Result<Paths> {
     Ok(paths)
 }
 
-fn initialize_application_storage(paths: &mut Paths) -> Result<()> {
+fn initialize_application_storage(paths: &Paths) -> Result<()> {
     if !paths.base.exists() {
         log::warn!(target: "synthesizer::patches", "Application support directory does not exist. {}", paths.base.display());
         return Err(anyhow!(

@@ -101,7 +101,7 @@ impl AudioEffect for Filter {
 
         #[allow(clippy::cast_precision_loss)]
         let cutoff_tangent = (PI * frequency / self.sample_rate as f32).tan();
-        let input_gain = 1.0 / (1.0 + cutoff_tangent * (cutoff_tangent + resonance));
+        let input_gain = 1.0 / cutoff_tangent.mul_add(cutoff_tangent + resonance, 1.0);
         let coefficients = Coefficients {
             input_gain,
             bandpass_gain: cutoff_tangent * input_gain,
@@ -128,18 +128,15 @@ fn apply_filter_to_sample(
 ) -> FilterOutputs {
     let bandpass_input = sample - state.lowpass_integrator_state;
 
-    let bandpass = coefficients.input_gain * state.bandpass_integrator_state
-        + coefficients.bandpass_gain * bandpass_input;
+    let bandpass = coefficients.bandpass_gain.mul_add(bandpass_input, coefficients.input_gain * state.bandpass_integrator_state);
 
-    let lowpass = state.lowpass_integrator_state
-        + coefficients.bandpass_gain * state.bandpass_integrator_state
-        + coefficients.lowpass_gain * bandpass_input;
+    let lowpass = coefficients.lowpass_gain.mul_add(bandpass_input, coefficients.bandpass_gain.mul_add(state.bandpass_integrator_state, state.lowpass_integrator_state));
 
-    state.bandpass_integrator_state = 2.0 * bandpass - state.bandpass_integrator_state;
-    state.lowpass_integrator_state = 2.0 * lowpass - state.lowpass_integrator_state;
+    state.bandpass_integrator_state = 2.0f32.mul_add(bandpass, -state.bandpass_integrator_state);
+    state.lowpass_integrator_state = 2.0f32.mul_add(lowpass, -state.lowpass_integrator_state);
 
-    let highpass = sample - coefficients.resonance * bandpass - lowpass;
-    let notch = sample - coefficients.resonance * bandpass;
+    let highpass = coefficients.resonance.mul_add(-bandpass, sample) - lowpass;
+    let notch = coefficients.resonance.mul_add(-bandpass, sample);
 
     FilterOutputs {
         lowpass,

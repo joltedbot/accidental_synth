@@ -62,7 +62,7 @@ impl Flanger {
     }
 
     fn delayed_samples_from_buffer(
-        &mut self,
+        &self,
         buffer_len: usize,
         samples_count: f32,
         new_samples_count: usize,
@@ -114,7 +114,7 @@ impl AudioEffect for Flanger {
 
         // Flanger delay line
         let delay_offset_right = self.lfo.generate(None);
-        let target_delay_right = self.delay_center * 2f32.powf(delay_offset_right);
+        let target_delay_right = self.delay_center * delay_offset_right.exp2();
         let target_delay_samples_right =
             (target_delay_right - self.samples_count) * DELAY_SMOOTHING_FACTOR;
         self.samples_count += target_delay_samples_right;
@@ -127,8 +127,8 @@ impl AudioEffect for Flanger {
         );
 
         self.buffer[self.write_index] = (
-            samples.0 + wet_samples.0 * feedback,
-            samples.1 + wet_samples.1 * feedback,
+            wet_samples.0.mul_add(feedback, samples.0),
+            wet_samples.1.mul_add(feedback, samples.1),
         );
 
         self.write_index = (self.write_index + 1) & (buffer_len - 1);

@@ -29,7 +29,7 @@ impl GenerateWave for Sine {
         let new_sample = self.phase.sin();
 
         let new_frequency = tone_frequency * modulation.unwrap_or(1.0);
-        self.phase += self.phase_coefficient * f64::from(new_frequency);
+        self.phase = self.phase_coefficient.mul_add(f64::from(new_frequency), self.phase);
 
         if self.phase >= RADS_PER_CYCLE {
             self.phase -= RADS_PER_CYCLE;

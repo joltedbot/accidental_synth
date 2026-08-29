@@ -44,7 +44,7 @@ impl Delay {
     }
 
     fn delayed_samples_from_buffer(
-        &mut self,
+        &self,
         buffer_len: usize,
         samples_count: f32,
         new_samples_count: usize,
@@ -85,8 +85,7 @@ impl AudioEffect for Delay {
         ) as f32;
 
         let buffer_len = self.buffer.len();
-        self.number_of_delay_samples +=
-            (target_delay - self.number_of_delay_samples) * DELAY_SMOOTHING_FACTOR;
+        self.number_of_delay_samples = (target_delay - self.number_of_delay_samples).mul_add(DELAY_SMOOTHING_FACTOR, self.number_of_delay_samples);
         let delay_samples = f32_to_usize_clamped(self.number_of_delay_samples.floor());
         let (interpolated_left, interpolated_right) = self.delayed_samples_from_buffer(
             buffer_len,
@@ -100,8 +99,8 @@ impl AudioEffect for Delay {
         self.write_index = (self.write_index + 1) & (buffer_len - 1);
 
         (
-            samples.0 + delayed_samples.0 * amount,
-            samples.1 + delayed_samples.1 * amount,
+            delayed_samples.0.mul_add(amount, samples.0),
+            delayed_samples.1.mul_add(amount, samples.1),
         )
     }
 }

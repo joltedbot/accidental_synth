@@ -45,7 +45,7 @@ pub struct LfoParameters {
 
 impl LfoParameters {
     /// Replace all the values in these `LfoParameters` with the values from the provided `LfoParameters`.
-    pub fn assign_from(&self, parameters: &LfoParameters) {
+    pub fn assign_from(&self, parameters: &Self) {
         self.index.store(parameters.index.load(Relaxed), Relaxed);
         self.frequency.store(parameters.frequency.load());
         self.synced_frequency
@@ -169,7 +169,7 @@ impl Lfo {
             return 0.0;
         }
         let wave_sample = self.oscillator.generate(modulation, None);
-        self.center_value + (wave_sample * (self.range / 2.0))
+        wave_sample.mul_add(self.range / 2.0, self.center_value)
     }
 
     /// Sets the LFO frequency in Hz, clamped to the valid range.

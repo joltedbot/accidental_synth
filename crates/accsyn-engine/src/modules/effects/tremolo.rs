@@ -71,7 +71,7 @@ impl AudioEffect for Tremolo {
         }
 
         let lfo_value = self.lfo.generate(None);
-        let tremolo = TREMOLO_MAX_DEPTH - (lfo_value * self.lfo_parameters.depth);
+        let tremolo = lfo_value.mul_add(-self.lfo_parameters.depth, TREMOLO_MAX_DEPTH);
         (samples.0 * tremolo, samples.1 * tremolo)
     }
 }

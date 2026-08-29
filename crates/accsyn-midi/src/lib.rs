@@ -135,7 +135,7 @@ impl Midi {
         log::debug!(target: "midi", "Starting MIDI module");
 
         log::debug!(target: "midi", "Creating input port monitor");
-        let mut device_monitor =
+        let device_monitor =
             device_monitor::DeviceMonitor::new(self.get_device_update_sender());
 
         log::debug!(target: "midi", "Creating virtual input device");
@@ -157,9 +157,9 @@ impl Midi {
         let current_note_arc = self.current_note.clone();
 
         let new_virtual_input_port = create_midi_virtual_input(
-            current_channel_arc.clone(),
-            message_sender_arc.clone(),
-            current_note_arc.clone(),
+            current_channel_arc,
+            message_sender_arc,
+            current_note_arc,
         )?;
 
         let mut virtual_input_port = virtual_input_port_arc
@@ -172,11 +172,11 @@ impl Midi {
     }
 
     fn create_control_listener(
-        &mut self,
+        &self,
         device_update_receiver: Receiver<MidiDeviceUpdateEvents>,
         ui_update_sender: Sender<UIUpdates>,
     ) {
-        let mut input_listener_arc = self.input_listener.clone();
+        let input_listener_arc = self.input_listener.clone();
         let current_channel_arc = self.current_channel.clone();
         let message_sender_arc = self.message_sender.clone();
         let current_note_arc = self.current_note.clone();
@@ -205,7 +205,7 @@ impl Midi {
                         );
                         if let Some(port) = input_port {
                             reload_midi_input_listener(
-                                &mut input_listener_arc,
+                                &input_listener_arc,
                                 &current_channel_arc,
                                 &message_sender_arc,
                                 &current_note_arc,
@@ -218,7 +218,7 @@ impl Midi {
                                 log::error!(target: "midi::control", "Failed to send MIDI port index to UI: {e}");
                             }
                         } else {
-                            close_midi_input_connection(&mut input_listener_arc);
+                            close_midi_input_connection(&input_listener_arc);
                         }
                     }
                     MidiDeviceUpdateEvents::UIMidiInputPort(port_name) => {
@@ -229,7 +229,7 @@ impl Midi {
                         );
                         if let Some(port) = midi_port_from_port_name(&port_name) {
                             reload_midi_input_listener(
-                                &mut input_listener_arc,
+                                &input_listener_arc,
                                 &current_channel_arc,
                                 &message_sender_arc,
                                 &current_note_arc,
@@ -247,7 +247,7 @@ impl Midi {
                                 port_name = port_name.as_str();
                                 "Requested port not found"
                             );
-                            close_midi_input_connection(&mut input_listener_arc);
+                            close_midi_input_connection(&input_listener_arc);
                         }
                     }
                     MidiDeviceUpdateEvents::UIMidiInputChannelIndex(channel_index) => {
@@ -260,8 +260,9 @@ impl Midi {
                             .lock()
                             .unwrap_or_else(PoisonError::into_inner);
                         *current_channel = channel_index.parse().ok();
-
                         let channel_index_number = i32::from(current_channel.unwrap_or(0));
+                        drop(current_channel);
+                        
                         if let Err(e) =
                             ui_update_sender.send(UIUpdates::MidiChannelIndex(channel_index_number))
                         {
@@ -275,7 +276,7 @@ impl Midi {
 }
 
 fn reload_midi_input_listener(
-    input_listener_arc: &mut Arc<Mutex<Option<MidiInputConnection<()>>>>,
+    input_listener_arc: &Arc<Mutex<Option<MidiInputConnection<()>>>>,
     current_channel_arc: &Arc<Mutex<Option<u8>>>,
     message_sender_arc: &Sender<MidiEvent>,
     current_note_arc: &Arc<Mutex<Option<u8>>>,
@@ -310,7 +311,7 @@ fn reload_midi_input_listener(
 }
 
 fn close_midi_input_connection(
-    input_listener_arc: &mut Arc<Mutex<Option<MidiInputConnection<()>>>>,
+    input_listener_arc: &Arc<Mutex<Option<MidiInputConnection<()>>>>,
 ) {
     let mut input_listener = input_listener_arc
         .lock()

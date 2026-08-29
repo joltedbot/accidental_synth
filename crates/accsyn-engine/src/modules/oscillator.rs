@@ -116,7 +116,7 @@ impl WaveShape {
 
     /// Return the Oscillator `WaveShape` Specific Parameter Defaults for a given `WaveShape`
     #[must_use]
-    pub fn parameter_default_for_index(wave_shape: WaveShape) -> (f32, f32) {
+    pub fn parameter_default_for_index(wave_shape: Self) -> (f32, f32) {
         let parameter_defaults = [
             (0.0, 0.0), // Sine
             (0.0, 0.0), // Triangle
@@ -187,7 +187,7 @@ pub struct OscillatorParameters {
 
 impl OscillatorParameters {
     /// Replace all the values in this `OscillatorParameters` with the values from the provided `OscillatorParameters`.
-    pub fn assign_from(&self, parameters: &OscillatorParameters) {
+    pub fn assign_from(&self, parameters: &Self) {
         self.index.store(parameters.index.load(Relaxed), Relaxed);
         self.fine_tune.store(parameters.fine_tune.load());
         self.course_tune.store(parameters.course_tune.load());
@@ -456,7 +456,7 @@ impl Oscillator {
         }
 
         let boost = dbfs_to_f32_sample(f32::from(self.clipper_boost));
-        let boosted_signal = signal * (boost + (f32::from(MAX_CLIP_BOOST) * self.aftertouch));
+        let boosted_signal = signal * f32::from(MAX_CLIP_BOOST).mul_add(self.aftertouch, boost);
         boosted_signal.clamp(-1.0, 1.0)
     }
 
@@ -624,12 +624,12 @@ fn poly_blep(mut normalized_phase: f64, phase_increment: f64) -> f64 {
 
     if normalized_phase < phase_increment {
         normalized_phase /= phase_increment;
-        return (normalized_phase + normalized_phase) - (normalized_phase * normalized_phase) - 1.0;
+        return normalized_phase.mul_add(-normalized_phase, normalized_phase + normalized_phase) - 1.0;
     }
 
     if normalized_phase > (1.0 - phase_increment) {
         normalized_phase = (normalized_phase - 1.0) / phase_increment;
-        return (normalized_phase * normalized_phase) + (normalized_phase + normalized_phase) + 1.0;
+        return normalized_phase.mul_add(normalized_phase, normalized_phase + normalized_phase) + 1.0;
     }
 
     0.0

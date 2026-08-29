@@ -171,7 +171,7 @@ pub fn frequency_from_cents(frequency: f32, cents: i16) -> f32 {
         return 0.0;
     }
 
-    frequency.abs() * (2.0f32.powf(f32::from(cents) / CENTS_PER_OCTAVE))
+    frequency.abs() * (f32::from(cents) / CENTS_PER_OCTAVE).exp2()
 }
 
 /// Normalizes a MIDI value (0–127) to a 0.0–1.0 range.
@@ -454,7 +454,7 @@ mod tests {
     #[test]
     fn f32s_are_equal_returns_true_for_just_above_epsilon_differences() {
         let base_number = 1.0;
-        let difference_above_epsilon = base_number + (ALTERNATE_EPSILON * 2.0);
+        let difference_above_epsilon = ALTERNATE_EPSILON.mul_add(2.0, base_number);
         assert!(!f32s_are_equal(base_number, difference_above_epsilon));
     }
 

@@ -1,7 +1,5 @@
 use crate::modules::effects::{AudioEffect, Parameters};
 
-const THRESHOLD_EXPONENT: f32 = 2.0;
-
 pub struct Gate {}
 
 impl Gate {
@@ -28,15 +26,15 @@ impl AudioEffect for Gate {
 fn gate_sample(sample: f32, parameters: &[f32]) -> f32 {
     let sample_sign = sample.signum();
     let sample_magnitude = sample.abs();
-    let threshold = parameters[0].powf(THRESHOLD_EXPONENT);
+    let squared_threshold = parameters[0] * parameters[0];
     let pre_gain = parameters[1];
     let post_gain = parameters[2];
     let notch_enabled = parameters[3];
 
     let mut boosted_sample_magnitude = sample_magnitude * pre_gain;
-    let is_below_threshold = boosted_sample_magnitude < threshold;
+    let is_below_threshold = boosted_sample_magnitude < squared_threshold;
 
-    let gated_magnitude = if notch_enabled > 0.0 { 0.0 } else { threshold };
+    let gated_magnitude = if notch_enabled > 0.0 { 0.0 } else { squared_threshold };
 
     if is_below_threshold {
         boosted_sample_magnitude = gated_magnitude;

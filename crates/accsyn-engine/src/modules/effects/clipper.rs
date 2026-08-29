@@ -1,7 +1,6 @@
 use crate::modules::effects::{AudioEffect, Parameters};
 use accsyn_core::defaults::Defaults;
 
-const THRESHOLD_EXPONENT: f32 = 2.0;
 const GAIN_COEFFICIENT: f32 = 10.0;
 
 pub struct Clipper {}
@@ -28,22 +27,22 @@ impl AudioEffect for Clipper {
 }
 
 fn clip_sample(sample: f32, parameters: &[f32]) -> f32 {
-    let threshold = parameters[0].powf(THRESHOLD_EXPONENT);
+    let squared_threshold = parameters[0] * parameters[0];
     let pre_gain = parameters[1];
     let post_gain = parameters[2];
     let notch_enabled = parameters[3];
 
-    let mut boosted_sample = sample * (1.0 + (GAIN_COEFFICIENT * pre_gain.abs()));
+    let mut boosted_sample = sample * GAIN_COEFFICIENT.mul_add(pre_gain.abs(), 1.0);
 
-    if boosted_sample.abs() > threshold {
+    if boosted_sample.abs() > squared_threshold {
         if notch_enabled > 0.0 {
             boosted_sample = 0.0;
         } else {
-            boosted_sample = threshold * sample.signum();
+            boosted_sample = squared_threshold * sample.signum();
         }
     }
 
-    (boosted_sample * (1.0 + (GAIN_COEFFICIENT * post_gain.abs())))
+    (boosted_sample * GAIN_COEFFICIENT.mul_add(post_gain.abs(), 1.0))
         .clamp(-Defaults::MAX_SAMPLE_VALUE, Defaults::MAX_SAMPLE_VALUE)
 }
 

@@ -96,21 +96,21 @@ impl SaturationMode {
 }
 
 fn saturation_analog_modeled(sample: f32, amount: f32) -> f32 {
-    let drive = 1.0 + amount * 9.0;
+    let drive = amount.mul_add(9.0, 1.0);
     let shaped = (sample * drive).atan() * (2.0 / std::f32::consts::PI);
-    let makeup = 1.0 + (1.0 - amount).powf(0.5) * amount * 3.0;
+    let makeup = ((1.0 - amount).sqrt() * amount).mul_add(3.0, 1.0);
     shaped * makeup
 }
 
 fn saturation_exponential_tube_like(sample: f32, amount: f32) -> f32 {
-    let factor = 1.0 + amount * 2.0;
+    let factor = amount.mul_add(2.0, 1.0);
     let shaped = sample.signum() * (1.0 - (-sample.abs() * factor).exp());
-    let makeup = 1.0 + amount * (3.0 - amount * 1.5);
+    let makeup = amount.mul_add(amount.mul_add(-1.5, 3.0), 1.0);
     shaped * makeup
 }
 
 fn saturation_cubic_soft_clipping(sample: f32, amount: f32) -> f32 {
-    let drive = 1.0 + amount * 3.0;
+    let drive = amount.mul_add(3.0, 1.0);
     let driven_sample = sample * drive;
     let shaped = if driven_sample.abs() < 1.0 {
         driven_sample - (driven_sample.powi(3) / 3.0)
@@ -118,34 +118,34 @@ fn saturation_cubic_soft_clipping(sample: f32, amount: f32) -> f32 {
         driven_sample.signum() * (2.0 / 3.0)
     };
 
-    let makeup = 1.0 + amount * (2.0 - amount);
+    let makeup = amount.mul_add(2.0 - amount, 1.0);
     shaped * makeup
 }
 
 fn tanh_soft_clipping(sample: f32, amount: f32) -> f32 {
-    let clipping_coefficient = 1.0 + amount * 7.0;
+    let clipping_coefficient = amount.mul_add(7.0, 1.0);
     (sample * clipping_coefficient).tanh() / clipping_coefficient.tanh()
 }
 
 fn saturation_asymptotic_waveshaper(sample: f32, amount: f32) -> f32 {
     let shape = (2.0 * amount) / (1.0 - amount);
     let shaped = ((1.0 + shape) * sample) / (1.0 + (shape * sample.abs()));
-    let makeup = 1.0 + amount * 0.2;
+    let makeup = amount.mul_add(0.2, 1.0);
     shaped * makeup
 }
 
 fn saturation_sine_shaper(sample: f32, amount: f32) -> f32 {
-    let drive = 1.0 + amount * std::f32::consts::PI * 0.5;
+    let drive = (amount * std::f32::consts::PI).mul_add(0.5, 1.0);
     let shaped = (sample * drive).sin();
-    let makeup = 1.0 + amount * (1.5 - amount * 0.5);
+    let makeup = amount.mul_add(amount.mul_add(-0.5, 1.5), 1.0);
     shaped * makeup
 }
 
 fn saturation_chebyshev_polynomial(sample: f32, amount: f32) -> f32 {
     let clamped_sample = sample.clamp(-1.0, 1.0);
     let third_harmonic = 4.0 * clamped_sample.powi(3);
-    let third_harmonic_scale = 0.25 + amount * 0.5;
-    (clamped_sample + third_harmonic * amount * third_harmonic_scale).clamp(-1.0, 1.0)
+    let third_harmonic_scale = amount.mul_add(0.5, 0.25);
+    (third_harmonic * amount).mul_add(third_harmonic_scale, clamped_sample).clamp(-1.0, 1.0)
 }
 
 #[cfg(test)]
@@ -351,14 +351,14 @@ mod tests {
     fn saturation_cubic_soft_clipping_handles_negative_samples() {
         let amount: f32 = 0.2;
         let sample: f32 = -0.5;
-        let drive = 1.0 + amount * 3.0;
+        let drive = amount.mul_add(3.0, 1.0);
         let x = sample * drive;
         assert!(
             x.abs() < 1.0,
             "test input must stay in the soft-clip branch"
         );
         let expected = x - (x.powi(3) / 3.0);
-        let makeup = 1.0 + amount * (2.0 - amount);
+        let makeup = amount.mul_add(2.0 - amount, 1.0);
         let expected_output = expected * makeup;
 
         let result = saturation_cubic_soft_clipping(sample, amount);

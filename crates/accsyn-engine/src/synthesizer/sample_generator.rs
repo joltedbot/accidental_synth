@@ -318,7 +318,7 @@ fn initialize_synth_modules(sample_rate: u32) -> Modules {
     modules.oscillators[OscillatorIndex::One as usize]
         .set_hard_sync_role(HardSyncRole::Source(oscillator_hard_sync_buffer.clone()));
     modules.oscillators[OscillatorIndex::Two as usize]
-        .set_hard_sync_role(HardSyncRole::Synced(oscillator_hard_sync_buffer.clone()));
+        .set_hard_sync_role(HardSyncRole::Synced(oscillator_hard_sync_buffer));
 
     modules
 }

@@ -23,7 +23,7 @@ impl DeviceMonitor {
         }
     }
 
-    pub(crate) fn run(&mut self) -> Result<()> {
+    pub(crate) fn run(&self) -> Result<()> {
         let input_port_sender = self.device_update_sender.clone();
         let midi_input = MidiInput::new(MIDI_INPUT_CLIENT_NAME)?;
         let mut current_port_list = MidiInputPorts::new();
@@ -112,11 +112,7 @@ fn update_current_port(
 }
 
 fn get_input_port_name(input_port: &MidiInputPort) -> String {
-    if let Ok(midi_input) = MidiInput::new(MIDI_INPUT_CLIENT_NAME) {
-        midi_input
+    MidiInput::new(MIDI_INPUT_CLIENT_NAME).map_or_else(|_| UNKNOWN_MIDI_PORT_NAME_MESSAGE.to_string(), |midi_input| midi_input
             .port_name(input_port)
-            .unwrap_or(UNKNOWN_MIDI_PORT_NAME_MESSAGE.to_string())
-    } else {
-        UNKNOWN_MIDI_PORT_NAME_MESSAGE.to_string()
-    }
+            .unwrap_or_else(|_| UNKNOWN_MIDI_PORT_NAME_MESSAGE.to_string()))
 }

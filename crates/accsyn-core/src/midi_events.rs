@@ -1,7 +1,7 @@
 use strum_macros::FromRepr;
 
 /// MIDI events received from input devices and forwarded to the synthesizer.
-#[derive(Debug, PartialEq, Clone, Copy)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum MidiEvent {
     /// Note on event (note number, velocity).
     NoteOn(u8, u8),
@@ -24,7 +24,7 @@ pub enum MidiEvent {
 }
 
 /// MIDI Control Change message types mapped to synthesizer parameters.
-#[derive(Debug, PartialEq, Clone, Copy)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum CC {
     /// Mod wheel position (CC 1).
     ModWheel(u8),
@@ -206,7 +206,7 @@ pub enum CC {
 ///
 /// Note: `MidiInputPort` is a midir-specific type. To avoid pulling midir into
 /// the types crate, the port is represented as an opaque index + name pair.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MidiDeviceUpdateEvents {
     /// Updated list of available MIDI input port names.
     InputPortList(Vec<String>),

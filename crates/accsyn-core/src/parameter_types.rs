@@ -14,7 +14,7 @@ impl NormalizedValue {
     #[must_use]
     pub fn new(normalized: f32) -> Self {
         Self {
-            value: AtomicU32::new(NormalizedValue::sanitize(normalized).to_bits()),
+            value: AtomicU32::new(Self::sanitize(normalized).to_bits()),
         }
     }
 
@@ -74,7 +74,7 @@ impl BiPolarNormalizedValue {
     #[must_use]
     pub fn new(normalized: f32) -> Self {
         Self {
-            value: AtomicU32::new(BiPolarNormalizedValue::sanitize(normalized).to_bits()),
+            value: AtomicU32::new(Self::sanitize(normalized).to_bits()),
         }
     }
 
@@ -134,7 +134,7 @@ impl Hertz {
     #[must_use]
     pub fn new(hz: f32) -> Self {
         Self {
-            value: AtomicU32::new(Hertz::sanitize(hz).to_bits()),
+            value: AtomicU32::new(Self::sanitize(hz).to_bits()),
         }
     }
 
@@ -194,7 +194,7 @@ impl LfoRange {
     #[must_use]
     pub fn new(range: f32) -> Self {
         Self {
-            value: AtomicU32::new(LfoRange::sanitize(range).to_bits()),
+            value: AtomicU32::new(Self::sanitize(range).to_bits()),
         }
     }
 
@@ -304,7 +304,7 @@ impl Cents {
     #[must_use]
     pub fn new(cents: i8) -> Self {
         Self {
-            value: AtomicI8::new(Cents::sanitize(cents)),
+            value: AtomicI8::new(Self::sanitize(cents)),
         }
     }
 
@@ -325,7 +325,7 @@ impl Cents {
     /// Stores a new value in cents.
     #[inline]
     pub fn store(&self, cents: i8) {
-        self.value.store(Cents::sanitize(cents), Ordering::Relaxed);
+        self.value.store(Self::sanitize(cents), Ordering::Relaxed);
     }
 }
 
@@ -362,7 +362,7 @@ impl Semitones {
     #[must_use]
     pub fn new(semitones: i8) -> Self {
         Self {
-            value: AtomicI8::new(Semitones::sanitize(semitones)),
+            value: AtomicI8::new(Self::sanitize(semitones)),
         }
     }
 
@@ -384,7 +384,7 @@ impl Semitones {
     #[inline]
     pub fn store(&self, semitones: i8) {
         self.value
-            .store(Semitones::sanitize(semitones), Ordering::Relaxed);
+            .store(Self::sanitize(semitones), Ordering::Relaxed);
     }
 }
 
@@ -421,7 +421,7 @@ impl PitchBend {
     #[must_use]
     pub fn new(bend: i16) -> Self {
         Self {
-            value: AtomicI16::new(PitchBend::sanitize(bend)),
+            value: AtomicI16::new(Self::sanitize(bend)),
         }
     }
 
@@ -443,7 +443,7 @@ impl PitchBend {
     #[inline]
     pub fn store(&self, bend: i16) {
         self.value
-            .store(PitchBend::sanitize(bend), Ordering::Relaxed);
+            .store(Self::sanitize(bend), Ordering::Relaxed);
     }
 }
 
@@ -480,7 +480,7 @@ impl FilterPoles {
     #[must_use]
     pub fn new(poles: u8) -> Self {
         Self {
-            value: AtomicU8::new(FilterPoles::sanitize(poles)),
+            value: AtomicU8::new(Self::sanitize(poles)),
         }
     }
 
@@ -499,7 +499,7 @@ impl FilterPoles {
     #[inline]
     pub fn store(&self, poles: u8) {
         self.value
-            .store(FilterPoles::sanitize(poles), Ordering::Relaxed);
+            .store(Self::sanitize(poles), Ordering::Relaxed);
     }
 }
 
@@ -536,7 +536,7 @@ impl Balance {
     #[must_use]
     pub fn new(balance: f32) -> Self {
         Self {
-            value: AtomicU32::new(Balance::sanitize(balance).to_bits()),
+            value: AtomicU32::new(Self::sanitize(balance).to_bits()),
         }
     }
 
@@ -653,7 +653,7 @@ impl VelocityCurve {
     #[must_use]
     pub fn new(exponent: f32) -> Self {
         Self {
-            value: AtomicU32::new(VelocityCurve::sanitize(exponent).to_bits()),
+            value: AtomicU32::new(Self::sanitize(exponent).to_bits()),
         }
     }
 

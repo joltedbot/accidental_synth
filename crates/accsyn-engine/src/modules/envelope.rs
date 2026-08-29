@@ -62,7 +62,7 @@ pub struct EnvelopeParameters {
 
 impl EnvelopeParameters {
     /// Replace all the values in this `EnvelopeParameters` with the values from the provided `EnvelopeParameters`.
-    pub fn assign_from(&self, parameters: &EnvelopeParameters) {
+    pub fn assign_from(&self, parameters: &Self) {
         self.index.store(parameters.index.load(Relaxed), Relaxed);
         self.attack_ms.store(
             parameters
@@ -429,7 +429,7 @@ impl Envelope {
         self.level
     }
 
-    fn sustain_next_value(&mut self) -> f32 {
+    fn sustain_next_value(&self) -> f32 {
         self.level
     }
 

@@ -97,7 +97,7 @@ pub struct KeyboardParameters {
 
 impl KeyboardParameters {
     /// Replace all the values in this `KeyboardParameters` with the values from the provided `KeyboardParameters`.
-    pub fn assign_from(&self, parameters: &KeyboardParameters) {
+    pub fn assign_from(&self, parameters: &Self) {
         self.mod_wheel_amount
             .store(parameters.mod_wheel_amount.load());
         self.aftertouch_amount
@@ -138,7 +138,7 @@ pub struct QuadMixerInput {
 
 impl QuadMixerInput {
     /// Replace all the values in this `QuadMixerInput` with the values from the provided `QuadMixerInput`.
-    pub fn assign_from(&self, parameters: &QuadMixerInput) {
+    pub fn assign_from(&self, parameters: &Self) {
         self.index.store(parameters.index.load(Relaxed), Relaxed);
         self.level.store(parameters.level.load());
         self.balance.store(parameters.balance.load());
@@ -176,7 +176,7 @@ pub struct MixerParameters {
 
 impl MixerParameters {
     /// Replace all the values in this `MixerParameters` with the values from the provided `MixerParameters`.
-    pub fn assign_from(&self, parameters: &MixerParameters) {
+    pub fn assign_from(&self, parameters: &Self) {
         self.level.store(parameters.level.load());
         self.balance.store(parameters.balance.load());
         self.is_muted
@@ -322,13 +322,13 @@ impl Synthesizer {
     }
 
     fn start_midi_event_listener(
-        &mut self,
+        &self,
         midi_message_receiver: Receiver<MidiEvent>,
         ui_update_sender: Sender<UIUpdates>,
         synthesizer_update_sender: Sender<SynthesizerUpdateEvents>,
     ) {
-        let mut current_note = self.current_note.clone();
-        let mut module_parameters = self.module_parameters.clone();
+        let current_note = self.current_note.clone();
+        let module_parameters = self.module_parameters.clone();
         let mut clock = Clock::new();
 
         thread::spawn(move || {
@@ -338,15 +338,15 @@ impl Synthesizer {
                 match event {
                     MidiEvent::NoteOn(midi_note, velocity) => {
                         process_midi_note_on_message(
-                            &mut module_parameters,
-                            &mut current_note,
+                            &module_parameters,
+                            &current_note,
                             midi_note,
                             velocity,
                             &ui_update_sender,
                         );
                     }
                     MidiEvent::NoteOff => {
-                        process_midi_note_off_message(&mut module_parameters);
+                        process_midi_note_off_message(&module_parameters);
                     }
                     MidiEvent::PitchBend(bend_amount) => {
                         process_midi_pitch_bend_message(
@@ -393,10 +393,10 @@ impl Synthesizer {
                         }
                     }
                     MidiEvent::ControlChange(cc_value) => {
-                        process_midi_cc_values(cc_value, &mut module_parameters, &ui_update_sender);
+                        process_midi_cc_values(cc_value, &module_parameters, &ui_update_sender);
                     }
                     MidiEvent::Reset => {
-                        process_midi_note_off_message(&mut module_parameters);
+                        process_midi_note_off_message(&module_parameters);
 
                         module_parameters
                             .clock

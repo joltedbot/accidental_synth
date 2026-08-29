@@ -23,7 +23,7 @@ pub fn normal_value_to_f32_range(normal_value: f32, mut minimum: f32, mut maximu
     }
 
     let range = maximum - minimum;
-    minimum + (normal_value * range)
+    normal_value.mul_add(range, minimum)
 }
 
 /// Maps a normalized 0.0-1.0 value to a target unsigned integer range with rounding.
@@ -201,8 +201,7 @@ pub fn normal_value_from_velocity_curve(velocity_curve_value: f32) -> f32 {
             velocity_curve_value,
             Defaults::LINEAR_VELOCITY_CURVE_EXPONENT,
             Defaults::MAX_VELOCITY_CURVE_EXPONENT,
-        ) * Defaults::VELOCITY_CURVE_NORMAL_VALUE
-            + Defaults::VELOCITY_CURVE_NORMAL_VALUE
+        ).mul_add(Defaults::VELOCITY_CURVE_NORMAL_VALUE, Defaults::VELOCITY_CURVE_NORMAL_VALUE)
     }
 }
 

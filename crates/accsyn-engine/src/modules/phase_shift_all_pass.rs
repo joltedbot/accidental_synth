@@ -39,7 +39,7 @@ impl PhaseShiftAllPass {
 
     /// Process the input samples through the All Pass filter
     pub fn process(&mut self, samples: (f32, f32), modulation: f32) -> (f32, f32) {
-        let current_frequency = (self.frequency * 2f32.powf(modulation * MODULATION_OCTAVE_RANGE))
+        let current_frequency = (self.frequency * (modulation * MODULATION_OCTAVE_RANGE).exp2())
             .clamp(MIN_FREQUENCY_HZ, self.nyquist * NYQUIST_SAFETY_FACTOR);
 
         let coefficient = calculate_coefficient(current_frequency, self.sample_rate);
@@ -75,5 +75,5 @@ fn all_pass(
     previous_input_sample: f32,
     previous_output_sample: f32,
 ) -> f32 {
-    coefficient * input_sample + previous_input_sample - coefficient * previous_output_sample
+    coefficient.mul_add(-previous_output_sample, coefficient.mul_add(input_sample, previous_input_sample))
 }
