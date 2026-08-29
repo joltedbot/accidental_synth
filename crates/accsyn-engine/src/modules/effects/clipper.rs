@@ -1,7 +1,7 @@
 use crate::modules::effects::{AudioEffect, Parameters};
 use accsyn_core::defaults::Defaults;
 
-const GAIN_COEFFICIENT: f32 = 10.0;
+const GAIN_COEFFICIENT: f32 = 9.0;
 
 pub struct Clipper {}
 
@@ -54,7 +54,7 @@ mod tests {
     // The threshold parameter is squared before use (THRESHOLD_EXPONENT = 2.0), so a threshold
     // parameter of 0.5 clips against an effective magnitude of 0.25, 0.6 against 0.36, and 0.9
     // against ~0.81. Pre-Clip Boost (parameters[1]) and Post-Clip Makeup Gain (parameters[2])
-    // are `1.0 + GAIN_COEFFICIENT * value.abs()` multipliers, so 0.1 gives 2x and 1.0 gives 11x.
+    // are `1.0 + GAIN_COEFFICIENT * value.abs()` multipliers, so 0.1 gives 1.9x and 1.0 gives 10x.
     // The final output is clamped to +/-MAX_SAMPLE_VALUE. A threshold parameter of exactly
     // MAX_SAMPLE_VALUE bypasses the effect in `process_samples`.
 
@@ -214,9 +214,9 @@ mod tests {
     #[test]
     fn clip_sample_applies_pre_clip_boost() {
         let sample = 0.02;
-        let parameters = &[0.9, 0.1, 0.0, 0.0]; // pre-clip boost 0.1 -> 1.0 + 10 * 0.1 = 2x
-        // Boosted: 0.02 * 2.0 = 0.04, still below the ~0.81 effective threshold (0.9^2), so it passes
-        let expected_result = 0.04;
+        let parameters = &[0.9, 0.1, 0.0, 0.0]; // pre-clip boost 0.1 -> 1.0 + 9 * 0.1 = 1.9x
+        // Boosted: 0.02 * 1.9 = 0.038, still below the ~0.81 effective threshold (0.9^2), so it passes
+        let expected_result = 0.038;
 
         let result = clip_sample(sample, parameters);
 
@@ -229,9 +229,9 @@ mod tests {
     #[test]
     fn clip_sample_applies_post_clip_makeup_gain() {
         let sample = 0.02;
-        let parameters = &[0.9, 0.0, 0.1, 0.0]; // post-clip makeup gain 0.1 -> 2x
-        // Sample passes (0.02 < ~0.81), then boosted: 0.02 * 2.0 = 0.04
-        let expected_result = 0.04;
+        let parameters = &[0.9, 0.0, 0.1, 0.0]; // post-clip makeup gain 0.1 -> 1.9x
+        // Sample passes (0.02 < ~0.81), then boosted: 0.02 * 1.9 = 0.038
+        let expected_result = 0.038;
 
         let result = clip_sample(sample, parameters);
 
@@ -244,8 +244,8 @@ mod tests {
     #[test]
     fn clip_sample_clamps_output_to_max_sample_value() {
         let sample = 0.2;
-        let parameters = &[0.9, 0.0, 1.0, 0.0]; // post-clip makeup gain 1.0 -> 11x
-        // Sample passes (0.2 < ~0.81), then boosted: 0.2 * 11.0 = 2.2, clamped to MAX_SAMPLE_VALUE (1.0)
+        let parameters = &[0.9, 0.0, 1.0, 0.0]; // post-clip makeup gain 1.0 -> 10x
+        // Sample passes (0.2 < ~0.81), then boosted: 0.2 * 10.0 = 2.0, clamped to MAX_SAMPLE_VALUE (1.0)
         let expected_result = 1.0;
 
         let result = clip_sample(sample, parameters);
@@ -259,8 +259,8 @@ mod tests {
     #[test]
     fn clip_sample_clamps_negative_output_to_min_sample_value() {
         let sample = -0.2;
-        let parameters = &[0.9, 0.0, 1.0, 0.0]; // post-clip makeup gain 1.0 -> 11x
-        // Sample passes, then boosted: -0.2 * 11.0 = -2.2, clamped to -MAX_SAMPLE_VALUE (-1.0)
+        let parameters = &[0.9, 0.0, 1.0, 0.0]; // post-clip makeup gain 1.0 -> 10x
+        // Sample passes, then boosted: -0.2 * 10.0 = -2.0, clamped to -MAX_SAMPLE_VALUE (-1.0)
         let expected_result = -1.0;
 
         let result = clip_sample(sample, parameters);
@@ -274,8 +274,8 @@ mod tests {
     #[test]
     fn clip_sample_handles_negative_pre_clip_boost() {
         let sample = 0.02;
-        let parameters = &[0.9, -0.1, 0.0, 0.0]; // abs() = 0.1, so still 2x
-        let expected_result = 0.04; // Boosted: 0.02 * 2.0 = 0.04, below the effective threshold
+        let parameters = &[0.9, -0.1, 0.0, 0.0]; // abs() = 0.1, so still 1.9x
+        let expected_result = 0.038; // Boosted: 0.02 * 1.9 = 0.038, below the effective threshold
 
         let result = clip_sample(sample, parameters);
 
@@ -288,8 +288,8 @@ mod tests {
     #[test]
     fn clip_sample_handles_negative_post_clip_makeup_gain() {
         let sample = 0.02;
-        let parameters = &[0.9, 0.0, -0.1, 0.0]; // abs() = 0.1, so still 2x
-        let expected_result = 0.04; // Sample passes, then boosted: 0.02 * 2.0 = 0.04
+        let parameters = &[0.9, 0.0, -0.1, 0.0]; // abs() = 0.1, so still 1.9x
+        let expected_result = 0.038; // Sample passes, then boosted: 0.02 * 1.9 = 0.038
 
         let result = clip_sample(sample, parameters);
 
