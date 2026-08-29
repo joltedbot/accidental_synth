@@ -442,10 +442,10 @@ mod tests {
         let result = effects.process(input);
 
         // First wavefolder (disabled), then clipper (enabled), then rectifier (enabled), then bitcrusher (disabled)
-        // Clipper: 0.6 > 0.4 -> clipped to 0.4, -0.6 -> clipped to -0.4
-        // Rectifier full-wave: 0.4 stays 0.4, -0.4 becomes 0.4
-        assert!(f32s_are_equal(result.0, 0.4));
-        assert!(f32s_are_equal(result.1, 0.4));
+        // Clipper: threshold 0.4 is squared to a 0.16 effective threshold, so 0.6 -> 0.16 and -0.6 -> -0.16
+        // Rectifier full-wave: 0.16 stays 0.16, -0.16 becomes 0.16
+        assert!(f32s_are_equal(result.0, 0.16));
+        assert!(f32s_are_equal(result.1, 0.16));
     }
 
     /// `EffectIndex::BitCrusher` (3) sits before `EffectIndex::Clipper` (4) in `Effects::new`'s
@@ -467,7 +467,7 @@ mod tests {
         params[EffectIndex::BitCrusher as usize].parameters[1] = NormalizedValue::new(1.0_f32); // gain_factor
         params[EffectIndex::BitCrusher as usize].parameters[2] = NormalizedValue::new(1.0_f32); // blend
 
-        // Clipper: threshold 0.55, no pre/post gain, no notch.
+        // Clipper: threshold param 0.55 (squared to a 0.3025 effective threshold), no pre/post gain, no notch.
         params[EffectIndex::Clipper as usize].is_enabled = AtomicBool::new(true);
         params[EffectIndex::Clipper as usize].parameters[0] = NormalizedValue::new(0.55_f32);
         params[EffectIndex::Clipper as usize].parameters[1] = NormalizedValue::new(0.0_f32);
@@ -479,20 +479,20 @@ mod tests {
 
         let result = effects.process(input);
 
-        // Actual order (BitCrusher then Clipper): 0.6 quantizes to ceil(0.6*8)/8 = 0.625, which
-        // then exceeds the 0.55 threshold and gets clamped to 0.55.
+        // Actual order (BitCrusher then Clipper): 0.6 quantizes to ceil(0.6*8)/8 = 0.625, whose
+        // magnitude exceeds the clipper's 0.3025 effective threshold (0.55^2) and gets clamped to it.
         //
-        // The reversed order (Clipper then BitCrusher) would instead clamp 0.6 to 0.55 first,
-        // then quantize: ceil(0.55*8)/8 = 0.625 — a different result. This test only passes if
+        // The reversed order (Clipper then BitCrusher) would instead clamp 0.6 to 0.3025 first,
+        // then quantize: ceil(0.3025*8)/8 = 0.375 — a different result. This test only passes if
         // the chain actually runs BitCrusher before Clipper.
         assert!(
-            f32s_are_equal(result.0, 0.55),
-            "Expected 0.55 (BitCrusher-then-Clipper order), got {}",
+            f32s_are_equal(result.0, 0.3025),
+            "Expected 0.3025 (BitCrusher-then-Clipper order), got {}",
             result.0
         );
         assert!(
-            f32s_are_equal(result.1, -0.55),
-            "Expected -0.55 (BitCrusher-then-Clipper order), got {}",
+            f32s_are_equal(result.1, -0.3025),
+            "Expected -0.3025 (BitCrusher-then-Clipper order), got {}",
             result.1
         );
     }
@@ -505,6 +505,9 @@ mod tests {
     /// "disabled"; `Gate` treats threshold == 0.0 as "disabled"), so reusing those defaults would
     /// make this test fail for reasons unrelated to chain ordering. Chosen by reading each
     /// effect's own bypass condition in its `process_samples`, not by duplicating its formula.
+    /// `Gate`'s Post-Gate Cut (parameters[2]) must be 1.0 here, not 0.0 — it is a direct output
+    /// multiplier, so 0.0 would silence every sample and collide with any other effect that also
+    /// silences the probe.
     #[allow(clippy::match_same_arms)]
     fn active_parameters_for(index: EffectIndex) -> [f32; PARAMETERS_PER_EFFECT] {
         match index {
@@ -513,7 +516,7 @@ mod tests {
             EffectIndex::WaveFolder => [0.9, 0.0, 0.0, 0.0],
             EffectIndex::BitCrusher => [0.8, 1.0, 1.0, 0.0],
             EffectIndex::Clipper => [0.3, 0.0, 0.0, 0.0],
-            EffectIndex::Gate => [0.3, 1.0, 0.0, 0.0],
+            EffectIndex::Gate => [0.3, 1.0, 1.0, 0.0],
             EffectIndex::Rectifier => [1.0, 1.0, 0.0, 0.0],
             EffectIndex::Chorus => [0.5, 0.3, 0.0, 1.0],
             EffectIndex::Flanger => [0.5, 0.3, 0.0, 1.0],

@@ -106,7 +106,7 @@ impl Defaults {
     /// Default clipper effect parameters: [threshold, unused, unused, unused].
     pub const CLIPPER_PARAMETERS: [f32; 4] = [1.0, 0.0, 0.0, 0.0];
     /// Default gate effect parameters: [threshold, ratio, unused, unused].
-    pub const GATE_PARAMETERS: [f32; 4] = [0.0, 1.0, 0.0, 0.0];
+    pub const GATE_PARAMETERS: [f32; 4] = [0.0, 1.0, 1.0, 0.0];
     /// Default effect parameters when not otherwise specified.
     pub const EFFECT_PARAMETERS: [f32; 4] = [0.0, 0.0, 0.0, 0.0];
 

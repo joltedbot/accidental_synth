@@ -217,7 +217,7 @@ parameters = [
 [effect.clipper]
 is_enabled = true
 parameters = [
-    0.3956352,
+    0.62899536,
     0.0,
     0.0,
     1.0,
@@ -228,7 +228,7 @@ is_enabled = true
 parameters = [
     0.14791101,
     1.0,
-    0.0,
+    1.0,
     1.0,
 ]
 
