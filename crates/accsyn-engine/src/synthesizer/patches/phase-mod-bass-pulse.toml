@@ -262,8 +262,8 @@ parameters = [
 [effect.compressor]
 is_enabled = true
 parameters = [
-    0.122350544,
+    0.34978643,
     0.11851223,
-    0.2077106,
+    0.04154212,
     0.44838655,
 ]

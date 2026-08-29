@@ -12,20 +12,6 @@ portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0.0
 
-[oscillator.three]
-fine_tune = 0
-course_tune = 0
-pitch_bend = 0
-shape_parameter1 = 0.0
-shape_parameter2 = 0.0
-wave_shape_index = 0
-key_sync_enabled = false
-hard_sync_enabled = false
-portamento_enabled = false
-portamento_time = 7
-clipper_boost = 0
-pitch_envelope_amount = 0.0
-
 [oscillator.one]
 fine_tune = 0
 course_tune = 0
@@ -54,6 +40,20 @@ portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0.0
 
+[oscillator.three]
+fine_tune = 0
+course_tune = 0
+pitch_bend = 0
+shape_parameter1 = 0.0
+shape_parameter2 = 0.0
+wave_shape_index = 0
+key_sync_enabled = false
+hard_sync_enabled = false
+portamento_enabled = false
+portamento_time = 7
+clipper_boost = 0
+pitch_envelope_amount = 0.0
+
 [keyboard]
 mod_wheel_amount = 0.0
 aftertouch_amount = 0.0
@@ -62,10 +62,15 @@ polarity_flipped = false
 pitch_bend_range = 12
 
 [mixer.output]
-level = 0.8
+level = 0.5
 balance = 0.0
 is_muted = false
 soft_clip_is_enabled = true
+
+[mixer.oscillator.sub]
+level = 0.0
+balance = 0.0
+is_muted = false
 
 [mixer.oscillator.one]
 level = 1.0
@@ -74,11 +79,6 @@ is_muted = false
 
 [mixer.oscillator.two]
 level = 1.0
-balance = 0.0
-is_muted = false
-
-[mixer.oscillator.sub]
-level = 0.0
 balance = 0.0
 is_muted = false
 

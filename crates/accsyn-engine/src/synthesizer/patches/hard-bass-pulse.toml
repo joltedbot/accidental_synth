@@ -145,9 +145,9 @@ wave_shape = 0
 [effect.compressor]
 is_enabled = true
 parameters = [
-    0.22771738,
+    0.47719744,
     0.7,
-    0.21965013,
+    0.043930028,
     1.0,
 ]
 

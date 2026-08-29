@@ -62,7 +62,7 @@ polarity_flipped = false
 pitch_bend_range = 12
 
 [mixer.output]
-level = 0.36449552
+level = 0.5
 balance = 0.0
 is_muted = false
 soft_clip_is_enabled = true
@@ -154,9 +154,9 @@ parameters = [
 [effect.compressor]
 is_enabled = true
 parameters = [
-    0.15986753,
+    0.39983436,
     0.22314878,
-    0.29712975,
+    0.05942595,
     0.7254416,
 ]
 
