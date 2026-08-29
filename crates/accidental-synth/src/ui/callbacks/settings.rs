@@ -7,6 +7,14 @@ use accsyn_midi::MidiDeviceUpdateEvents;
 use crossbeam_channel::Sender;
 use slint::Weak;
 
+/// Parses a device-channel selection string from the settings UI into a channel index, falling
+/// back to [`AUDIO_DEVICE_CHANNEL_NULL_VALUE`] (a disabled channel) when the string is empty or
+/// not a bare integer. `str::parse` rejects surrounding whitespace, so `" 2 "` also falls back.
+fn parse_audio_channel_selection(raw: &str) -> i32 {
+    raw.parse::<i32>()
+        .unwrap_or(AUDIO_DEVICE_CHANNEL_NULL_VALUE)
+}
+
 pub fn callback_midi_input_channel_changed(
     ui_weak: &Weak<AccidentalSynth>,
     midi_update_sender: Sender<MidiDeviceUpdateEvents>,
@@ -57,7 +65,7 @@ pub fn callback_audio_output_left_channel_changed(
 ) {
     if let Some(ui) = ui_weak.upgrade() {
         ui.on_audio_output_left_channel_changed(move |channel| {
-            let channel_number = channel.parse::<i32>().unwrap_or(AUDIO_DEVICE_CHANNEL_NULL_VALUE);
+            let channel_number = parse_audio_channel_selection(&channel);
             log::trace!(target: "ui::settings", "callback_audio_output_left_channel_changed(): Sending AudioDeviceUpdateEvents::UIOutputDeviceLeftChannel : {channel_number}");
             audio_output_device_sender.send(AudioDeviceUpdateEvents::UIOutputDeviceLeftChannel(channel_number)).expect(
                 "callback_audio_output_device_changed(): Could not send new audio output device update to the audio module.Exiting.",
@@ -72,7 +80,7 @@ pub fn callback_audio_output_right_channel_changed(
 ) {
     if let Some(ui) = ui_weak.upgrade() {
         ui.on_audio_output_right_channel_changed(move |channel| {
-            let channel_number = channel.parse::<i32>().unwrap_or(AUDIO_DEVICE_CHANNEL_NULL_VALUE);
+            let channel_number = parse_audio_channel_selection(&channel);
             log::trace!(target: "ui::settings", "callback_audio_output_right_channel_changed(): Sending AudioDeviceUpdateEvents::UIOutputDeviceRightChannel : {channel_number}");
             audio_output_device_sender.send(AudioDeviceUpdateEvents::UIOutputDeviceRightChannel(channel_number))
                 .expect(
@@ -187,5 +195,51 @@ pub fn callback_output_soft_clip_enabled(
             output soft clipping state to the synthesizer module. Exiting.",
                 );
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_audio_channel_selection_accepts_bare_integers() {
+        assert_eq!(parse_audio_channel_selection("0"), 0);
+        assert_eq!(parse_audio_channel_selection("3"), 3);
+        assert_eq!(parse_audio_channel_selection("31"), 31);
+    }
+
+    #[test]
+    fn parse_audio_channel_selection_falls_back_on_empty_string() {
+        assert_eq!(
+            parse_audio_channel_selection(""),
+            AUDIO_DEVICE_CHANNEL_NULL_VALUE
+        );
+    }
+
+    #[test]
+    fn parse_audio_channel_selection_falls_back_on_non_numeric_string() {
+        assert_eq!(
+            parse_audio_channel_selection("left"),
+            AUDIO_DEVICE_CHANNEL_NULL_VALUE
+        );
+    }
+
+    #[test]
+    fn parse_audio_channel_selection_falls_back_on_surrounding_whitespace() {
+        // `str::parse` rejects leading/trailing whitespace — pinned so a future trim() isn't
+        // added without a matching decision about what a padded value should mean.
+        assert_eq!(
+            parse_audio_channel_selection(" 2 "),
+            AUDIO_DEVICE_CHANNEL_NULL_VALUE
+        );
+    }
+
+    #[test]
+    fn parse_audio_channel_selection_passes_through_the_null_sentinel() {
+        assert_eq!(
+            parse_audio_channel_selection(&AUDIO_DEVICE_CHANNEL_NULL_VALUE.to_string()),
+            AUDIO_DEVICE_CHANNEL_NULL_VALUE
+        );
     }
 }

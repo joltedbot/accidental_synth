@@ -11,6 +11,8 @@ pub mod patches;
 mod sample_generator;
 mod set_parameters;
 
+pub use self::set_parameters::set_module_parameters_from_preset;
+
 use self::constants::MAX_MIDI_KEY_VELOCITY;
 
 use accsyn_core::audio_events::OutputStreamParameters;

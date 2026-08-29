@@ -3,8 +3,9 @@ use accsyn_core::parameter_types::Hertz;
 use accsyn_engine::modules::effects::EffectParameters;
 use accsyn_engine::modules::envelope::{Envelope, EnvelopeParameters, MAX_ATTACK_MILLISECONDS};
 use accsyn_engine::modules::oscillator::{Oscillator, OscillatorParameters, WaveShape};
-use accsyn_engine::synthesizer::ModuleParameters;
 use accsyn_engine::synthesizer::patches::{parse_patch_str, system_patches};
+use accsyn_engine::synthesizer::{ModuleParameters, set_module_parameters_from_preset};
+use std::sync::Arc;
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::Duration;
 
@@ -12,50 +13,28 @@ const BURST_SAMPLE_RATE: u32 = 48_000;
 const BURST_SAMPLE_COUNT: usize = 500;
 const BURST_MIDI_NOTE: u8 = 69; // A4, arbitrary fixed note for reproducibility
 
-/// Applies `preset` onto a freshly defaulted `ModuleParameters` the same way
-/// `set_module_parameters_from_preset` does in production, using each module's public
-/// `assign_from`. `clock` is intentionally left untouched — the real preset-load path never
-/// assigns it either, since clock/bpm is live MIDI-clock state, not a per-patch value.
+/// Builds a live `ModuleParameters` with `live_effect_count` default effect slots, then applies
+/// `preset` onto it through the real production path — `set_module_parameters_from_preset` — so
+/// these tests exercise the same copy/clamp code the running synth uses on preset load, not a
+/// re-implementation of it.
 ///
-/// Used by the tests below that build a `ModuleParameters` *by hand* to exercise the
-/// `assign_from` copy/clamp path directly. Patch-file loading goes through
-/// `patches::parse_patch_str` instead (TOML → `PatchSnapShot` → `create_module_parameters`),
-/// which already produces a full, clamped, 14-effect `ModuleParameters`.
+/// `ModuleParameters::default()` gives an empty `effects` Vec, and the production function copies
+/// effects by position only up to `min(live, preset)` slots, so the destination's slot count is
+/// passed in explicitly rather than defaulted.
 ///
-/// `ModuleParameters::default()` gives an empty `effects` Vec, so `live_effect_count` controls
-/// how many default-initialized effect slots `live` starts with, so the `assign_from` loop below
-/// actually copies every effect rather than silently iterating zero elements.
+/// `clock` and `filter.current_note_number` are deliberately not copied by the production
+/// function — both are live state, not persisted preset fields (see `AGENTS.md`).
 ///
-/// **If a new module is ever added to `ModuleParameters`, update both this function and
-/// `set_module_parameters_from_preset` together** — nothing else will catch the two silently
-/// drifting apart.
-fn apply_preset(preset: &ModuleParameters, live_effect_count: usize) -> ModuleParameters {
-    let live = ModuleParameters {
+/// Patch-*file* loading is a separate path — `patches::parse_patch_str` (TOML → `PatchSnapShot`
+/// → `create_module_parameters`) — covered by the tests further down.
+fn apply_preset(preset: &ModuleParameters, live_effect_count: usize) -> Arc<ModuleParameters> {
+    let live = Arc::new(ModuleParameters {
         effects: (0..live_effect_count)
             .map(|_| EffectParameters::default())
             .collect(),
         ..Default::default()
-    };
-    live.filter.assign_from(&preset.filter);
-    live.mixer.assign_from(&preset.mixer);
-    live.keyboard.assign_from(&preset.keyboard);
-    live.lfos
-        .iter()
-        .enumerate()
-        .for_each(|(index, lfo)| lfo.assign_from(&preset.lfos[index]));
-    live.envelopes
-        .iter()
-        .enumerate()
-        .for_each(|(index, envelope)| envelope.assign_from(&preset.envelopes[index]));
-    live.oscillators
-        .iter()
-        .enumerate()
-        .for_each(|(index, oscillator)| oscillator.assign_from(&preset.oscillators[index]));
-    live.effects.iter().enumerate().for_each(|(index, effect)| {
-        if index < preset.effects.len() {
-            effect.assign_from(&preset.effects[index]);
-        }
     });
+    set_module_parameters_from_preset(&live, preset);
     live
 }
 

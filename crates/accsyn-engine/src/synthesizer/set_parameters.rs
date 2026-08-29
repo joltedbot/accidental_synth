@@ -338,6 +338,11 @@ pub fn set_effect_parameter(
     parameters[effect as usize].parameters[parameter_index as usize].store(value);
 }
 
+/// Applies every persisted field of `preset` onto the live `parameters` via each module's
+/// `assign_from`, which clamps as it copies. Effects are matched by position, up to
+/// `min(parameters.effects.len(), preset.effects.len())`. `clock` and
+/// `filter.current_note_number` are intentionally left untouched — both are live runtime state,
+/// not per-patch values.
 pub fn set_module_parameters_from_preset(
     parameters: &Arc<ModuleParameters>,
     preset: &ModuleParameters,
