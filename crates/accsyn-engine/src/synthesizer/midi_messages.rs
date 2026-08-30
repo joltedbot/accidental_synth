@@ -40,31 +40,23 @@ pub fn action_midi_note_events(
     midi_events: MidiNoteEvent,
     module_parameters: &Arc<ModuleParameters>,
 ) {
-    match midi_events {
+    let gate_event = match midi_events {
         MidiNoteEvent::NoteOn => {
-            for envelope in &module_parameters.envelopes {
-                envelope
-                    .gate_flag
-                    .store(MidiGateEvent::GateOn as u8, Relaxed);
-            }
             for lfo in &module_parameters.lfos {
                 lfo.gate_flag.store(true, Relaxed);
             }
             for oscillator in &module_parameters.oscillators {
                 oscillator.gate_flag.store(true, Release);
             }
+
+            MidiGateEvent::GateOn as u8
         }
-        MidiNoteEvent::NoteOff => {
-            module_parameters.envelopes[EnvelopeIndex::Amp as usize]
-                .gate_flag
-                .store(MidiGateEvent::GateOff as u8, Relaxed);
-            module_parameters.envelopes[EnvelopeIndex::Filter as usize]
-                .gate_flag
-                .store(MidiGateEvent::GateOff as u8, Relaxed);
-            module_parameters.envelopes[EnvelopeIndex::Pitch as usize]
-                .gate_flag
-                .store(MidiGateEvent::GateOff as u8, Relaxed);
-        }
+        MidiNoteEvent::NoteOff => MidiGateEvent::GateOff as u8,
+        MidiNoteEvent::Reset => MidiGateEvent::Reset as u8,
+    };
+
+    for envelope in &module_parameters.envelopes {
+        envelope.gate_flag.store(gate_event, Relaxed);
     }
 }
 
@@ -103,6 +95,11 @@ pub fn process_midi_pitch_bend_message(
         range,
         oscillators,
     );
+}
+
+pub fn process_midi_reset_message(module_parameters: &Arc<ModuleParameters>) {
+    log::debug!(target: "synthesizer::midi", "Note off");
+    action_midi_note_events(MidiNoteEvent::Reset, module_parameters);
 }
 
 pub fn process_midi_note_off_message(module_parameters: &Arc<ModuleParameters>) {
@@ -953,7 +950,7 @@ pub fn process_midi_cc_values(
             );
         }
         CC::AllNotesOff => {
-            process_midi_note_off_message(module_parameters);
+            process_midi_reset_message(module_parameters);
         }
     }
 }

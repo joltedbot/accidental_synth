@@ -34,7 +34,7 @@ use crate::synthesizer::event_listener::start_update_event_listener;
 use crate::synthesizer::midi_messages::{
     process_midi_cc_values, process_midi_channel_pressure_message, process_midi_note_off_message,
     process_midi_note_on_message, process_midi_pitch_bend_message,
-    process_midi_program_change_message,
+    process_midi_program_change_message, process_midi_reset_message,
 };
 use crate::synthesizer::sample_generator::sample_generator;
 
@@ -56,6 +56,7 @@ use strum::EnumCount;
 enum MidiNoteEvent {
     NoteOn = 1,
     NoteOff = 2,
+    Reset = 3,
 }
 
 #[derive(Default, Debug, Clone, Copy)]
@@ -64,6 +65,7 @@ enum MidiGateEvent {
     Wait = 0,
     GateOn = 1,
     GateOff = 2,
+    Reset = 3,
 }
 
 #[derive(Debug)]
@@ -396,7 +398,7 @@ impl Synthesizer {
                         process_midi_cc_values(cc_value, &module_parameters, &ui_update_sender);
                     }
                     MidiEvent::Reset => {
-                        process_midi_note_off_message(&module_parameters);
+                        process_midi_reset_message(&module_parameters);
 
                         module_parameters
                             .clock

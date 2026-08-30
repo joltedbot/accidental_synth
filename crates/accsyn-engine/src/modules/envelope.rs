@@ -55,9 +55,9 @@ pub struct EnvelopeParameters {
     pub sustain_pedal: AtomicBool,
     /// Whether the envelope output is inverted.
     pub is_inverted: AtomicBool,
-    /// Gate state flag: 0 = waiting, 1 = gate on, 2 = gate off.
+    /// Gate state flag: 0 = waiting, 1 = gate on, 2 = gate off, 3 = gate reset
     #[serde(skip_serializing)]
-    pub gate_flag: AtomicU8, // 0 - waiting, 1 - gate on, 2 - gate off
+    pub gate_flag: AtomicU8,
 }
 
 impl EnvelopeParameters {
@@ -208,6 +208,10 @@ impl Envelope {
                 } else {
                     self.gate_off();
                 }
+                true
+            }
+            3 => {
+                self.gate_off();
                 true
             }
             _ => false,
