@@ -238,10 +238,14 @@ export component PatchDeleteSettings inherits VerticalLayout {
 
     callback patch-deleted(string);
 
-    property <string> new-patch-name;
+    property <string> new-patch-name: user-patch-list[0];
 
     padding: Theme.settings-panel-padding;
     spacing: Theme.settings-panel-spacing;
+
+    changed user-patch-list => {
+        new-patch-name = patch-to-delete.current-value;
+    }
 
     PanelLabel {
         label: Theme.settings-delete-patches-title;
