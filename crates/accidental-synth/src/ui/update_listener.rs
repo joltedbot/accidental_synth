@@ -465,7 +465,7 @@ pub fn start_ui_update_listener(
                 }
                 UIUpdates::Patches(index) => {
                     let unlocked_patches = patches.lock().unwrap_or_else(PoisonError::into_inner);
-                    let patch_list= unlocked_patches.patch_list();
+                    let patch_list = unlocked_patches.patch_list();
                     let user_patch_list = unlocked_patches.user_patch_names();
                     drop(unlocked_patches);
 
@@ -500,7 +500,6 @@ pub fn start_ui_update_listener(
                     );
 
                     *values = new_values;
-
 
                     if let Err(e) =
                         push_values_to_ui(&ui_weak_thread, &values, None, user_patch_list)

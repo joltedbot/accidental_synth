@@ -112,7 +112,12 @@ fn update_current_port(
 }
 
 fn get_input_port_name(input_port: &MidiInputPort) -> String {
-    MidiInput::new(MIDI_INPUT_CLIENT_NAME).map_or_else(|_| UNKNOWN_MIDI_PORT_NAME_MESSAGE.to_string(), |midi_input| midi_input
-            .port_name(input_port)
-            .unwrap_or_else(|_| UNKNOWN_MIDI_PORT_NAME_MESSAGE.to_string()))
+    MidiInput::new(MIDI_INPUT_CLIENT_NAME).map_or_else(
+        |_| UNKNOWN_MIDI_PORT_NAME_MESSAGE.to_string(),
+        |midi_input| {
+            midi_input
+                .port_name(input_port)
+                .unwrap_or_else(|_| UNKNOWN_MIDI_PORT_NAME_MESSAGE.to_string())
+        },
+    )
 }

@@ -34,7 +34,11 @@ fn gate_sample(sample: f32, parameters: &[f32]) -> f32 {
     let mut boosted_sample_magnitude = sample_magnitude * pre_gain;
     let is_below_threshold = boosted_sample_magnitude < squared_threshold;
 
-    let gated_magnitude = if notch_enabled > 0.0 { 0.0 } else { squared_threshold };
+    let gated_magnitude = if notch_enabled > 0.0 {
+        0.0
+    } else {
+        squared_threshold
+    };
 
     if is_below_threshold {
         boosted_sample_magnitude = gated_magnitude;

@@ -442,8 +442,7 @@ impl PitchBend {
     /// Stores a new pitch bend value.
     #[inline]
     pub fn store(&self, bend: i16) {
-        self.value
-            .store(Self::sanitize(bend), Ordering::Relaxed);
+        self.value.store(Self::sanitize(bend), Ordering::Relaxed);
     }
 }
 
@@ -498,8 +497,7 @@ impl FilterPoles {
     /// Stores a new pole count.
     #[inline]
     pub fn store(&self, poles: u8) {
-        self.value
-            .store(Self::sanitize(poles), Ordering::Relaxed);
+        self.value.store(Self::sanitize(poles), Ordering::Relaxed);
     }
 }
 

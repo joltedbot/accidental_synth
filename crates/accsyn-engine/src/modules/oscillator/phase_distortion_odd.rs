@@ -35,15 +35,21 @@ impl GenerateWave for PhaseDistortionOdd {
         let normalized_x_increment =
             (self.phase_coefficient * f64::from(new_frequency)) / RADS_PER_CYCLE;
 
-        new_sample = (4.0
-            * PI * normalized_x_increment).mul_add(-poly_blamp(normalized_x_coordinate, normalized_x_increment), new_sample);
-        new_sample = (4.0
-            * PI * normalized_x_increment).mul_add(-poly_blamp(
+        new_sample = (4.0 * PI * normalized_x_increment).mul_add(
+            -poly_blamp(normalized_x_coordinate, normalized_x_increment),
+            new_sample,
+        );
+        new_sample = (4.0 * PI * normalized_x_increment).mul_add(
+            -poly_blamp(
                 (normalized_x_coordinate - 0.5).rem_euclid(1.0),
                 normalized_x_increment,
-            ), new_sample);
+            ),
+            new_sample,
+        );
 
-        self.phase = self.phase_coefficient.mul_add(f64::from(new_frequency), self.phase);
+        self.phase = self
+            .phase_coefficient
+            .mul_add(f64::from(new_frequency), self.phase);
 
         if self.phase >= RADS_PER_CYCLE {
             self.phase -= RADS_PER_CYCLE;

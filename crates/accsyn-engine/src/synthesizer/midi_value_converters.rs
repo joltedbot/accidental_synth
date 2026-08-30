@@ -201,7 +201,11 @@ pub fn normal_value_from_velocity_curve(velocity_curve_value: f32) -> f32 {
             velocity_curve_value,
             Defaults::LINEAR_VELOCITY_CURVE_EXPONENT,
             Defaults::MAX_VELOCITY_CURVE_EXPONENT,
-        ).mul_add(Defaults::VELOCITY_CURVE_NORMAL_VALUE, Defaults::VELOCITY_CURVE_NORMAL_VALUE)
+        )
+        .mul_add(
+            Defaults::VELOCITY_CURVE_NORMAL_VALUE,
+            Defaults::VELOCITY_CURVE_NORMAL_VALUE,
+        )
     }
 }
 

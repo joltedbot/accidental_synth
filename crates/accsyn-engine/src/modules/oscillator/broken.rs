@@ -56,7 +56,8 @@ impl GenerateWave for Broken {
             self.jank_factor = -self.jank_factor;
         }
 
-        self.x_coordinate = DEFAULT_X_INCREMENT.mul_add(f64::from(modulation.unwrap_or(1.0)), self.x_coordinate);
+        self.x_coordinate =
+            DEFAULT_X_INCREMENT.mul_add(f64::from(modulation.unwrap_or(1.0)), self.x_coordinate);
 
         if tone_frequency_f64 > 0.0 {
             let period = sample_rate_f64 / tone_frequency_f64;

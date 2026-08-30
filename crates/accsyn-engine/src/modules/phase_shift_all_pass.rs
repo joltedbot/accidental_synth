@@ -75,5 +75,8 @@ fn all_pass(
     previous_input_sample: f32,
     previous_output_sample: f32,
 ) -> f32 {
-    coefficient.mul_add(-previous_output_sample, coefficient.mul_add(input_sample, previous_input_sample))
+    coefficient.mul_add(
+        -previous_output_sample,
+        coefficient.mul_add(input_sample, previous_input_sample),
+    )
 }

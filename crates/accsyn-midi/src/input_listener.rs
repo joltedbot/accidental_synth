@@ -79,7 +79,7 @@ fn message_channel_matches_current_channel(
     let current_channel = current_channel_arc
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
-    
+
     if current_channel.is_none() {
         return true;
     }

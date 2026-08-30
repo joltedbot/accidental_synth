@@ -1,7 +1,5 @@
 use crate::modules::effects;
-use crate::modules::effects::constants::{
-    MAX_RATIO, MIN_RATIO,
-};
+use crate::modules::effects::constants::{MAX_RATIO, MIN_RATIO};
 use crate::modules::effects::{AudioEffect, Parameters};
 use crate::synthesizer::midi_value_converters::normal_value_to_unsigned_integer_range;
 
@@ -24,14 +22,8 @@ impl AudioEffect for Compressor {
         }
 
         let compressed_samples = (
-            compress_sample(
-                samples.0,
-                &effect.parameters,
-            ),
-            compress_sample(
-                samples.1,
-                &effect.parameters,
-            ),
+            compress_sample(samples.0, &effect.parameters),
+            compress_sample(samples.1, &effect.parameters),
         );
 
         let blend_amount = effect.parameters[3];
@@ -39,10 +31,7 @@ impl AudioEffect for Compressor {
     }
 }
 
-fn compress_sample(
-    sample: f32,
-    parameters: &[f32],
-) -> f32 {
+fn compress_sample(sample: f32, parameters: &[f32]) -> f32 {
     let squared_threshold = parameters[0] * parameters[0];
     let normalized_ratio = parameters[1];
     let makeup_gain = parameters[2];
@@ -61,8 +50,9 @@ fn compress_sample(
     // Ratio is bounded by MIN_RATIO..MAX_RATIO (small integer range), within f32 precision (2²³ = 8_388_608)
     #[allow(clippy::cast_precision_loss)]
     let ratio_f32 = ratio as f32;
-    (squared_threshold + (delta / ratio_f32)) * GAIN_COEFFICIENT.mul_add(makeup_gain, 1.0) * sample.signum()
-
+    (squared_threshold + (delta / ratio_f32))
+        * GAIN_COEFFICIENT.mul_add(makeup_gain, 1.0)
+        * sample.signum()
 }
 
 #[cfg(test)]

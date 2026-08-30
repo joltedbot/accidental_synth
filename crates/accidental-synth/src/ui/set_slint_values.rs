@@ -57,10 +57,7 @@ pub fn set_midi_clock_value(ui_weak_thread: &Weak<AccidentalSynth>, clock_value:
     );
 }
 
-pub fn set_midi_port_values(
-    ui_weak_thread: &Weak<AccidentalSynth>,
-    midi_port_values: &UIMidiPort,
-) {
+pub fn set_midi_port_values(ui_weak_thread: &Weak<AccidentalSynth>, midi_port_values: &UIMidiPort) {
     let ui_midi_ports = midi_port_values.clone();
     log_ui_upgrade_failure(
         "set_midi_port_values",

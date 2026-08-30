@@ -252,10 +252,14 @@ fn interpolate_samples(
     buffer_samples_b: (f32, f32),
     fractional_index: f32,
 ) -> (f32, f32) {
-    let mut interpolated_left =
-        buffer_samples_b.0.mul_add(fractional_index, buffer_samples_a.0 * (1.0 - fractional_index));
-    let mut interpolated_right =
-        buffer_samples_b.1.mul_add(fractional_index, buffer_samples_a.1 * (1.0 - fractional_index));
+    let mut interpolated_left = buffer_samples_b.0.mul_add(
+        fractional_index,
+        buffer_samples_a.0 * (1.0 - fractional_index),
+    );
+    let mut interpolated_right = buffer_samples_b.1.mul_add(
+        fractional_index,
+        buffer_samples_a.1 * (1.0 - fractional_index),
+    );
 
     if interpolated_left.is_nan() || interpolated_right.is_nan() {
         interpolated_left = buffer_samples_a.0;
@@ -274,8 +278,10 @@ fn interpolate_single_sample(
     buffer_samples_b: f32,
     fractional_index: f32,
 ) -> f32 {
-    let interpolated_sample =
-        buffer_samples_b.mul_add(fractional_index, buffer_samples_a * (1.0 - fractional_index));
+    let interpolated_sample = buffer_samples_b.mul_add(
+        fractional_index,
+        buffer_samples_a * (1.0 - fractional_index),
+    );
 
     if interpolated_sample.is_nan() {
         return buffer_samples_a;

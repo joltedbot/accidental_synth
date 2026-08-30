@@ -190,9 +190,11 @@ impl Filter {
             self.base_cutoff_frequency * self.key_tracking_frequency_offset;
 
         let envelope_cutoff_frequency = if self.cutoff_envelope_amount > 0.0 {
-            (self.max_frequency - key_tracked_cutoff_frequency).mul_add(self.cutoff_envelope_amount, key_tracked_cutoff_frequency)
+            (self.max_frequency - key_tracked_cutoff_frequency)
+                .mul_add(self.cutoff_envelope_amount, key_tracked_cutoff_frequency)
         } else if self.cutoff_envelope_amount < 0.0 {
-            (key_tracked_cutoff_frequency - self.current_note_frequency).mul_add(self.cutoff_envelope_amount, key_tracked_cutoff_frequency)
+            (key_tracked_cutoff_frequency - self.current_note_frequency)
+                .mul_add(self.cutoff_envelope_amount, key_tracked_cutoff_frequency)
         } else {
             key_tracked_cutoff_frequency
         };
@@ -246,7 +248,9 @@ fn apply_ladder_filter(
     coefficients: &Coefficients,
     poles: u8,
 ) -> f32 {
-    let input = coefficients.feedback_gain.mul_add(-ladder_state.stage4_output, sample);
+    let input = coefficients
+        .feedback_gain
+        .mul_add(-ladder_state.stage4_output, sample);
 
     ladder_state.stage1_output = calculate_ladder_stage1(input, ladder_state, coefficients);
     ladder_state.stage2_output = calculate_ladder_stage2(ladder_state, coefficients);
@@ -269,15 +273,33 @@ fn apply_ladder_filter(
 }
 
 fn calculate_ladder_stage4(ladder_state: &LadderState, coefficients: &Coefficients) -> f32 {
-    coefficients.pole_coefficient.mul_add(-ladder_state.stage4_output, ladder_state.stage3_unit_delay.mul_add(coefficients.gain_coefficient, ladder_state.stage3_output * coefficients.gain_coefficient))
+    coefficients.pole_coefficient.mul_add(
+        -ladder_state.stage4_output,
+        ladder_state.stage3_unit_delay.mul_add(
+            coefficients.gain_coefficient,
+            ladder_state.stage3_output * coefficients.gain_coefficient,
+        ),
+    )
 }
 
 fn calculate_ladder_stage3(ladder_state: &LadderState, coefficients: &Coefficients) -> f32 {
-    coefficients.pole_coefficient.mul_add(-ladder_state.stage3_output, ladder_state.stage2_unit_delay.mul_add(coefficients.gain_coefficient, ladder_state.stage2_output * coefficients.gain_coefficient))
+    coefficients.pole_coefficient.mul_add(
+        -ladder_state.stage3_output,
+        ladder_state.stage2_unit_delay.mul_add(
+            coefficients.gain_coefficient,
+            ladder_state.stage2_output * coefficients.gain_coefficient,
+        ),
+    )
 }
 
 fn calculate_ladder_stage2(ladder_state: &LadderState, coefficients: &Coefficients) -> f32 {
-    coefficients.pole_coefficient.mul_add(-ladder_state.stage2_output, ladder_state.stage1_unit_delay.mul_add(coefficients.gain_coefficient, ladder_state.stage1_output * coefficients.gain_coefficient))
+    coefficients.pole_coefficient.mul_add(
+        -ladder_state.stage2_output,
+        ladder_state.stage1_unit_delay.mul_add(
+            coefficients.gain_coefficient,
+            ladder_state.stage1_output * coefficients.gain_coefficient,
+        ),
+    )
 }
 
 fn calculate_ladder_stage1(
@@ -285,7 +307,13 @@ fn calculate_ladder_stage1(
     ladder_state: &LadderState,
     coefficients: &Coefficients,
 ) -> f32 {
-    coefficients.pole_coefficient.mul_add(-ladder_state.stage1_output, ladder_state.input_unit_delay.mul_add(coefficients.gain_coefficient, input * coefficients.gain_coefficient))
+    coefficients.pole_coefficient.mul_add(
+        -ladder_state.stage1_output,
+        ladder_state.input_unit_delay.mul_add(
+            coefficients.gain_coefficient,
+            input * coefficients.gain_coefficient,
+        ),
+    )
 }
 
 fn get_tracking_offset_from_midi_note_number(midi_note: u8, key_tracking_amount: f32) -> f32 {
@@ -638,8 +666,8 @@ mod tests {
         );
 
         let key_tracked_cutoff = 1000.0 * expected_offset;
-        let envelope_cutoff =
-            (filter.max_frequency - key_tracked_cutoff).mul_add(envelope_amount, key_tracked_cutoff);
+        let envelope_cutoff = (filter.max_frequency - key_tracked_cutoff)
+            .mul_add(envelope_amount, key_tracked_cutoff);
         let expected_cutoff = (envelope_cutoff + (envelope_cutoff * modulation_amount))
             .clamp(Defaults::MIN_FILTER_CUTOFF, filter.max_frequency);
 

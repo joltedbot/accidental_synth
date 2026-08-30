@@ -128,9 +128,18 @@ fn apply_filter_to_sample(
 ) -> FilterOutputs {
     let bandpass_input = sample - state.lowpass_integrator_state;
 
-    let bandpass = coefficients.bandpass_gain.mul_add(bandpass_input, coefficients.input_gain * state.bandpass_integrator_state);
+    let bandpass = coefficients.bandpass_gain.mul_add(
+        bandpass_input,
+        coefficients.input_gain * state.bandpass_integrator_state,
+    );
 
-    let lowpass = coefficients.lowpass_gain.mul_add(bandpass_input, coefficients.bandpass_gain.mul_add(state.bandpass_integrator_state, state.lowpass_integrator_state));
+    let lowpass = coefficients.lowpass_gain.mul_add(
+        bandpass_input,
+        coefficients.bandpass_gain.mul_add(
+            state.bandpass_integrator_state,
+            state.lowpass_integrator_state,
+        ),
+    );
 
     state.bandpass_integrator_state = 2.0f32.mul_add(bandpass, -state.bandpass_integrator_state);
     state.lowpass_integrator_state = 2.0f32.mul_add(lowpass, -state.lowpass_integrator_state);

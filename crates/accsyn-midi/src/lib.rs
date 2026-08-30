@@ -135,8 +135,7 @@ impl Midi {
         log::debug!(target: "midi", "Starting MIDI module");
 
         log::debug!(target: "midi", "Creating input port monitor");
-        let device_monitor =
-            device_monitor::DeviceMonitor::new(self.get_device_update_sender());
+        let device_monitor = device_monitor::DeviceMonitor::new(self.get_device_update_sender());
 
         log::debug!(target: "midi", "Creating virtual input device");
         self.create_virtual_input_port()?;
@@ -156,11 +155,8 @@ impl Midi {
         let message_sender_arc = self.message_sender.clone();
         let current_note_arc = self.current_note.clone();
 
-        let new_virtual_input_port = create_midi_virtual_input(
-            current_channel_arc,
-            message_sender_arc,
-            current_note_arc,
-        )?;
+        let new_virtual_input_port =
+            create_midi_virtual_input(current_channel_arc, message_sender_arc, current_note_arc)?;
 
         let mut virtual_input_port = virtual_input_port_arc
             .lock()
@@ -262,7 +258,7 @@ impl Midi {
                         *current_channel = channel_index.parse().ok();
                         let channel_index_number = i32::from(current_channel.unwrap_or(0));
                         drop(current_channel);
-                        
+
                         if let Err(e) =
                             ui_update_sender.send(UIUpdates::MidiChannelIndex(channel_index_number))
                         {
@@ -310,9 +306,7 @@ fn reload_midi_input_listener(
     *input_listener = Some(new_input_listener);
 }
 
-fn close_midi_input_connection(
-    input_listener_arc: &Arc<Mutex<Option<MidiInputConnection<()>>>>,
-) {
+fn close_midi_input_connection(input_listener_arc: &Arc<Mutex<Option<MidiInputConnection<()>>>>) {
     let mut input_listener = input_listener_arc
         .lock()
         .unwrap_or_else(PoisonError::into_inner);

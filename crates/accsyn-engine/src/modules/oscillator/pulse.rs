@@ -62,7 +62,7 @@ impl GenerateWave for Pulse {
         y_coordinate -= poly_blep(
             (normalized_x_coordinate
                 - NORMALIZED_X_COORD_ZERO_POINT.mul_add(duty_cycle, NORMALIZED_X_COORD_ZERO_POINT))
-                .rem_euclid(1.0),
+            .rem_euclid(1.0),
             normalized_x_increment,
         );
 

@@ -85,7 +85,8 @@ impl AudioEffect for Delay {
         ) as f32;
 
         let buffer_len = self.buffer.len();
-        self.number_of_delay_samples = (target_delay - self.number_of_delay_samples).mul_add(DELAY_SMOOTHING_FACTOR, self.number_of_delay_samples);
+        self.number_of_delay_samples = (target_delay - self.number_of_delay_samples)
+            .mul_add(DELAY_SMOOTHING_FACTOR, self.number_of_delay_samples);
         let delay_samples = f32_to_usize_clamped(self.number_of_delay_samples.floor());
         let (interpolated_left, interpolated_right) = self.delayed_samples_from_buffer(
             buffer_len,

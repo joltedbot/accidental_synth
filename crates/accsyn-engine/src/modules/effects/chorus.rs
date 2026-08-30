@@ -161,8 +161,9 @@ impl AudioEffect for Chorus {
 
         // Chorus Voice L
         let delay_offset_left = self.lfo_left.generate(None);
-        let target_delay_left =
-            self.delay_center_value.mul_add(delay_offset_left, self.delay_center_value);
+        let target_delay_left = self
+            .delay_center_value
+            .mul_add(delay_offset_left, self.delay_center_value);
         let target_delay_samples_left =
             (target_delay_left - self.samples_count_left) * DELAY_SMOOTHING_FACTOR;
         self.samples_count_left += target_delay_samples_left;
@@ -176,8 +177,9 @@ impl AudioEffect for Chorus {
 
         // Chorus Voice C
         let delay_offset_center = self.lfo_center.generate(None);
-        let target_delay_center =
-            self.delay_center_value.mul_add(delay_offset_center, self.delay_center_value);
+        let target_delay_center = self
+            .delay_center_value
+            .mul_add(delay_offset_center, self.delay_center_value);
         let target_delay_samples_center =
             (target_delay_center - self.samples_count_center) * DELAY_SMOOTHING_FACTOR;
         self.samples_count_center += target_delay_samples_center;
@@ -191,8 +193,9 @@ impl AudioEffect for Chorus {
 
         // Chorus Voice R
         let delay_offset_right = self.lfo_right.generate(None);
-        let target_delay_right =
-            self.delay_center_value.mul_add(delay_offset_right, self.delay_center_value);
+        let target_delay_right = self
+            .delay_center_value
+            .mul_add(delay_offset_right, self.delay_center_value);
         let target_delay_samples_right =
             (target_delay_right - self.samples_count_right) * DELAY_SMOOTHING_FACTOR;
         self.samples_count_right += target_delay_samples_right;

@@ -624,12 +624,14 @@ fn poly_blep(mut normalized_phase: f64, phase_increment: f64) -> f64 {
 
     if normalized_phase < phase_increment {
         normalized_phase /= phase_increment;
-        return normalized_phase.mul_add(-normalized_phase, normalized_phase + normalized_phase) - 1.0;
+        return normalized_phase.mul_add(-normalized_phase, normalized_phase + normalized_phase)
+            - 1.0;
     }
 
     if normalized_phase > (1.0 - phase_increment) {
         normalized_phase = (normalized_phase - 1.0) / phase_increment;
-        return normalized_phase.mul_add(normalized_phase, normalized_phase + normalized_phase) + 1.0;
+        return normalized_phase.mul_add(normalized_phase, normalized_phase + normalized_phase)
+            + 1.0;
     }
 
     0.0
