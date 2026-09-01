@@ -51,7 +51,7 @@ The Oscillator boost is integral to the Oscillator and is totally separate from 
 | 9     | PM                    | Modulation Amount | N/A               | Phase Modulation                                |
 | 10    | Broken                | How Broken?       | N/A               | Sort of self explanitory                        |
 | 11    | Phase Distortion Even | N/A               | N/A               | Phase Distoriton synthesis with even harmonics* |
-| 12    | Phase Distortion Off  | N/A               | N/A               | Phase Distoriton synthesis with odd harmonics*  | 
+| 12    | Phase Distortion Odd  | N/A               | N/A               | Phase Distoriton synthesis with odd harmonics*  | 
 | 13    | Noise                 | N/A               | N/A               | N/A                                             |
 
 *No not that kind of Phase Distortion. This is my own take on phase distortion and isn't intended to emulate a CZ or anything else. It is smooth

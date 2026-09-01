@@ -4,7 +4,7 @@
 
 AccSyn is a macOS application. A MIDI keyboard or controller is recommended but not required. You can trigger notes via MIDI from a DAW or other software.
 
-You can download the release binaries for Apple Silicon Mac's from the Gitlab repo [releases page](https://gitlabcom/joltedbot-public/accidental-synth/-/releases) 
+You can download the release binaries for Apple Silicon Mac's from the Gitlab repo [releases page](https://gitlab.com/joltedbot-public/accidental-synth/-/releases) 
 
 They are unsigned so you will have to do [the dance](apple-gatekeeper.md) with Apple security setting to get it running. 
 

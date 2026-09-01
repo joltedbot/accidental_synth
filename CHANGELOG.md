@@ -2,6 +2,43 @@
 
 This project has switched from Semantic Versioning to Calendar Versioning.
 
+## 2026.XX.XX.XXX (unreleased)
+
+### Added
+- New **Phaser** effect
+- New **Utility Filter** effect: a multi-mode resonant state-variable filter (Low Pass, High Pass, Band Pass, Notch) with mode selection
+- Two new **Phase Distortion** oscillators (Even and Odd harmonic variants). A somewhat different take on standard phase modulation oscillators
+- Six new presets: `Celestial Pad`, `FM Organ Lead`, `Modulated Bass`, `Phase Bass`, `Phase Distortion Bass`, `Reese Bass`
+- Expanded unit and integration test coverage across the effects, filter, velocity curve, and numeric casting helpers
+
+### Fixed
+- MIDI CC #123 (All Notes Off) is no longer ignored while the sustain pedal is held; it now moves the envelope into its release phase just as a note-off would with sustain off
+- Deleting a preset now removes the patch currently shown in the dropdown even if the selection was never changed; the dropdown is also initialised and refreshed correctly after creating a new patch
+- LFO clock-sync enabled patches now load the correct rate
+- Several Serde serialization/deserialization issues affecting LFO parameters in patch files
+- The Wavefolder's asymmetric toggle now follows the switch position instead of always running in asymmetric mode
+- Per-oscillator pulse-width control now sweeps the full 0–100% duty cycle instead of only 50–100%
+- The Flanger blend control no longer loses comb filtering away from 50%; wet and dry are now combined at a fixed 50% to form the effect, then blended against the dry signal by the slider
+- Velocity curve can once again be set steeper than linear, and the no-velocity (0.0) setting is preserved by the range guard
+- Presets now display the velocity-curve value actually used by the engine
+- Fixed several unsafe or lossy numeric casts by routing them through dedicated checked casting helpers
+- MIDI clock **Stop** and **Reset** are now properly handled as non-channel real-time messages
+
+### Changed
+- **Preset and patch files are now TOML instead of JSON** and were cleaned up to make them much easier to read and edit
+- Added a new abstraction layer between the patch file format and the engine's internal state. 
+  and future code changes or added parameters can load older patches without breaking them
+- Several useless fields were removed from the patches as they were artifacts of how they were produced and didn't impact the output
+- Gain compensation on the main ladder filter so perceived bass level stays consistent as resonance increases
+- Patch files now keep a stable, readable table order (patch data structures switched from `HashMap` to `IndexMap`); all factory presets regenerated in the canonical order
+- The Compressor, Clipper, and Gate Clipper thresholds now follow an exponential curve making it easier to control 
+- The Gate's post-gate makeup gain is now a post-gate gain *cut*
+- Increased the maximum makeup gain on the Clipper and Compressor
+- Reworked how the effects module exchanges data with the UI to match the other modules, including static effect names
+- Normalizing factory preset output levels toward a consistent reference level
+- Updated the user manual and patch-format documentation for the new oscillators and effects
+- Updated dependencies
+
 ## 2026.08.04.588
 
 ### Added
