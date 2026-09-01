@@ -142,12 +142,8 @@ fn saturation_sine_shaper(sample: f32, amount: f32) -> f32 {
 }
 
 fn saturation_chebyshev_polynomial(sample: f32, amount: f32) -> f32 {
-    let clamped_sample = sample.clamp(-1.0, 1.0);
-    let third_harmonic = 4.0 * clamped_sample.powi(3);
-    let third_harmonic_scale = amount.mul_add(0.5, 0.25);
-    (third_harmonic * amount)
-        .mul_add(third_harmonic_scale, clamped_sample)
-        .clamp(-1.0, 1.0)
+    let harmonic = 4.0 * sample.powi(3) - 3.0 * sample;
+    (harmonic * amount).mul_add(1.0, sample).clamp(-1.0, 1.0)
 }
 
 #[cfg(test)]
