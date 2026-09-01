@@ -122,7 +122,6 @@ is_inverted = false
 
 [lfo.modwheel]
 frequency = 10.000001
-synced_frequency = 0.5
 thirty_second_notes = 384
 clock_synced = false
 key_synced = false
@@ -133,7 +132,6 @@ wave_shape = 0
 
 [lfo.filter]
 frequency = 0.32885945
-synced_frequency = 0.5
 thirty_second_notes = 256
 clock_synced = false
 key_synced = false

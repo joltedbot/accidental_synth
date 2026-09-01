@@ -17,6 +17,7 @@ pub struct LfoParameters {
     /// LFO oscillation frequency in Hz.
     pub frequency: Hertz,
     /// LFO oscillation frequency in Hz based on clock sync interval and thirty second note duration
+    #[serde(skip_serializing)]
     pub synced_frequency: Hertz,
     /// A trigger condition to alert the LFO that a thirty second note event has occured
     #[serde(skip_serializing)]
@@ -48,6 +49,8 @@ impl LfoParameters {
     pub fn assign_from(&self, parameters: &Self) {
         self.index.store(parameters.index.load(Relaxed), Relaxed);
         self.frequency.store(parameters.frequency.load());
+        self.thirty_second_notes
+            .store(parameters.thirty_second_notes.load(Relaxed), Relaxed);
         self.synced_frequency
             .store(parameters.synced_frequency.load());
         self.clock_synced

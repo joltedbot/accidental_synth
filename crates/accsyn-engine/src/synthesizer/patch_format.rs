@@ -10,6 +10,7 @@ use crate::synthesizer::clock::ClockParameters;
 use crate::synthesizer::patch_format_structs::{
     PatchEffect, PatchEnvelope, PatchFilter, PatchKeyboard, PatchLfo, PatchMixer, PatchOscillator,
 };
+use accsyn_core::defaults::Defaults;
 use accsyn_core::effects::EffectIndex;
 use accsyn_core::parameter_types::{
     Balance, BiPolarNormalizedValue, Cents, Hertz, LfoRange, Milliseconds, NormalizedValue,
@@ -300,7 +301,7 @@ fn create_lfo_parameters(lfo: LfoIndex, parameters: PatchLfo) -> LfoParameters {
     LfoParameters {
         index: AtomicI32::new(lfo as i32),
         frequency: Hertz::new(parameters.frequency),
-        synced_frequency: Hertz::new(parameters.synced_frequency),
+        synced_frequency: Hertz::new(Defaults::LFO_SYNCED_FREQUENCY),
         sync_triggered: AtomicBool::new(false),
         thirty_second_notes: AtomicU16::new(parameters.thirty_second_notes),
         clock_synced: AtomicBool::new(parameters.clock_synced),
@@ -619,7 +620,7 @@ mod tests {
         // on the preset-apply path. Either way the raw 999999.0 never survives.
         let cutoff = parameters.filter.cutoff_frequency.load();
         assert!(
-            cutoff.is_finite() && cutoff <= accsyn_core::defaults::Defaults::MAX_HERTZ_VALUE,
+            cutoff.is_finite() && cutoff <= Defaults::MAX_HERTZ_VALUE,
             "cutoff sanitized through Hertz::new, got {cutoff}",
         );
     }

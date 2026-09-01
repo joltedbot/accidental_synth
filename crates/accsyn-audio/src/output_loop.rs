@@ -160,7 +160,7 @@ pub fn start_main_audio_output_loop(
                 sample_buffer,
                 number_of_channels.into(),
                 buffer_dropout_counter,
-            ))?
+            ))?;
         }
         SampleFormat::I32 => {
             output_audio_unit.set_render_callback(create_render_callback::<i32>(
@@ -168,7 +168,7 @@ pub fn start_main_audio_output_loop(
                 sample_buffer,
                 number_of_channels.into(),
                 buffer_dropout_counter,
-            ))?
+            ))?;
         }
         SampleFormat::I16 => {
             output_audio_unit.set_render_callback(create_render_callback::<i16>(
@@ -176,7 +176,7 @@ pub fn start_main_audio_output_loop(
                 sample_buffer,
                 number_of_channels.into(),
                 buffer_dropout_counter,
-            ))?
+            ))?;
         }
         SampleFormat::I8 => output_audio_unit.set_render_callback(create_render_callback::<i8>(
             output_channels_thread,

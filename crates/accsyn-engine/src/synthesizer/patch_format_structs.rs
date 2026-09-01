@@ -339,7 +339,6 @@ impl Default for PatchEnvelope {
 #[serde(default)]
 pub(crate) struct PatchLfo {
     pub(crate) frequency: f32,
-    pub(crate) synced_frequency: f32,
     pub(crate) thirty_second_notes: u16,
     pub(crate) clock_synced: bool,
     pub(crate) key_synced: bool,
@@ -354,7 +353,6 @@ impl PatchLfo {
         log::debug!(target: "patch::format", "PatchLfo assign_from(LfoParameters)");
         Self {
             frequency: lfo.frequency.load(),
-            synced_frequency: lfo.synced_frequency.load(),
             thirty_second_notes: lfo.thirty_second_notes.load(Relaxed),
             clock_synced: lfo.clock_synced.load(Relaxed),
             key_synced: lfo.key_synced.load(Relaxed),
@@ -370,7 +368,6 @@ impl Default for PatchLfo {
     fn default() -> Self {
         Self {
             frequency: Defaults::LFO_FREQUENCY,
-            synced_frequency: Defaults::LFO_SYNCED_FREQUENCY,
             thirty_second_notes: Defaults::LFO_THIRTY_SECOND_NOTES,
             clock_synced: Defaults::CLOCK_SYNCED_STATE,
             key_synced: Defaults::KEY_SYNCED_STATE,

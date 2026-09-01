@@ -451,6 +451,23 @@ mod tests {
             "sentinel current_note_number must differ from the preset's"
         );
 
+        // Both "Acid Squelch" and "Deep Bass" happen to have `thirty_second_notes = 32` on both
+        // LFOs (their default), so the whole-struct equality check below would pass even if
+        // `assign_from` never copied this field — which is exactly what happened: a missing
+        // `thirty_second_notes` copy in `LfoParameters::assign_from` was undetected by this test
+        // for that reason, and only found via live reproduction. Force sentinel values here too,
+        // for the same coincidence-proofing reason as clock/current_note_number above.
+        for lfo in &destination.lfos {
+            lfo.thirty_second_notes.store(777, Relaxed);
+        }
+        for (index, lfo) in destination.lfos.iter().enumerate() {
+            assert_ne!(
+                lfo.thirty_second_notes.load(Relaxed),
+                preset.lfos[index].thirty_second_notes.load(Relaxed),
+                "sentinel thirty_second_notes must differ from the preset's for lfo index {index}"
+            );
+        }
+
         let destination_clock_before = serde_json::to_value(&destination.clock).unwrap();
         let destination_current_note_before = destination.filter.current_note_number.load(Relaxed);
 
