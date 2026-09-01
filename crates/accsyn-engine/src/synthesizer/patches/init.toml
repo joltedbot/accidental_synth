@@ -62,7 +62,7 @@ polarity_flipped = false
 pitch_bend_range = 12
 
 [mixer.output]
-level = 0.4
+level = 0.35
 balance = 0.0
 is_muted = false
 soft_clip_is_enabled = true
@@ -93,21 +93,21 @@ resonance = 0.0
 filter_poles = 4
 key_tracking_amount = 0.5
 
-[envelope.filter]
-attack_ms = 52
-decay_ms = 247
-release_ms = 233
-sustain_level = 0.0
-amount = 0.0
-sustain_pedal = false
-is_inverted = false
-
 [envelope.amp]
 attack_ms = 40
 decay_ms = 0
 release_ms = 93
 sustain_level = 1.0
 amount = 1.0
+sustain_pedal = false
+is_inverted = false
+
+[envelope.filter]
+attack_ms = 52
+decay_ms = 247
+release_ms = 233
+sustain_level = 0.0
+amount = 0.0
 sustain_pedal = false
 is_inverted = false
 
@@ -140,67 +140,13 @@ range = 0.0
 phase = 0.0
 wave_shape = 0
 
-[effect.phaser]
+[effect.saturation]
 is_enabled = false
 parameters = [
+    0.0,
     0.0,
     1.0,
     0.0,
-    0.0,
-]
-
-[effect.wavefolder]
-is_enabled = false
-parameters = [
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-]
-
-[effect.autopan]
-is_enabled = false
-parameters = [
-    0.0,
-    1.0,
-    0.0,
-    0.0,
-]
-
-[effect.delay]
-is_enabled = false
-parameters = [
-    0.5,
-    0.5,
-    0.5,
-    0.0,
-]
-
-[effect.chorus]
-is_enabled = false
-parameters = [
-    1.0,
-    0.2,
-    0.0,
-    0.3,
-]
-
-[effect.filter]
-is_enabled = false
-parameters = [
-    1.0,
-    0.0,
-    0.0,
-    0.0,
-]
-
-[effect.flanger]
-is_enabled = false
-parameters = [
-    0.5,
-    0.06338433,
-    0.5,
-    0.5,
 ]
 
 [effect.compressor]
@@ -212,20 +158,20 @@ parameters = [
     1.0,
 ]
 
+[effect.wavefolder]
+is_enabled = false
+parameters = [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+]
+
 [effect.bitcrusher]
 is_enabled = false
 parameters = [
     0.0,
     1.0,
-    1.0,
-    0.0,
-]
-
-[effect.saturation]
-is_enabled = false
-parameters = [
-    0.0,
-    0.0,
     1.0,
     0.0,
 ]
@@ -248,6 +194,51 @@ parameters = [
     0.0,
 ]
 
+[effect.rectifier]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.chorus]
+is_enabled = false
+parameters = [
+    1.0,
+    0.2,
+    0.0,
+    0.3,
+]
+
+[effect.flanger]
+is_enabled = false
+parameters = [
+    0.5,
+    0.06338433,
+    0.5,
+    0.5,
+]
+
+[effect.phaser]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.autopan]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+]
+
 [effect.tremolo]
 is_enabled = false
 parameters = [
@@ -257,11 +248,21 @@ parameters = [
     0.0,
 ]
 
-[effect.rectifier]
+[effect.delay]
 is_enabled = false
 parameters = [
+    0.5,
+    0.5,
+    0.5,
     0.0,
+]
+
+[effect.filter]
+is_enabled = false
+parameters = [
     1.0,
     0.0,
     0.0,
+    0.0,
 ]
+
