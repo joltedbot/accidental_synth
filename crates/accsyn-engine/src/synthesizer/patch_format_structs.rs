@@ -14,10 +14,10 @@ use crate::synthesizer::{KeyboardParameters, MixerParameters, QuadMixerInput};
 use accsyn_core::defaults::Defaults;
 use accsyn_core::parameter_types::{Balance, FilterPoles, Hertz, NormalizedValue, VelocityCurve};
 use accsyn_core::synth_events::OscillatorIndex;
+use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8};
-use indexmap::IndexMap;
 
 #[derive(Debug, Copy, Clone, Serialize, Deserialize)]
 #[serde(default)]

@@ -18,9 +18,9 @@ use accsyn_core::parameter_types::{
 };
 use accsyn_core::synth_events::{EnvelopeIndex, LfoIndex, OscillatorIndex};
 use indexmap::IndexMap;
+use serde::{Deserialize, Serialize};
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8, AtomicU16};
-use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;
 
 #[derive(Debug, Default, Serialize, Deserialize)]
