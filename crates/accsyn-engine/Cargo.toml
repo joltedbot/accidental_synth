@@ -21,6 +21,7 @@ serde = { workspace = true }
 sanitize-filename = { workspace = true }
 dirs = { workspace = true }
 toml = { workspace = true }
+indexmap = { workspace = true }
 
 [dev-dependencies]
 # Test-only: whole-struct deep-equality comparison of ModuleParameters in
