@@ -26,20 +26,6 @@ portamento_time = 7
 clipper_boost = 5
 pitch_envelope_amount = 0.0
 
-[oscillator.three]
-fine_tune = 50
-course_tune = -12
-pitch_bend = 0
-shape_parameter1 = 0.9
-shape_parameter2 = 0.8
-wave_shape_index = 8
-key_sync_enabled = false
-hard_sync_enabled = true
-portamento_enabled = false
-portamento_time = 7
-clipper_boost = 20
-pitch_envelope_amount = 0.0
-
 [oscillator.two]
 fine_tune = 0
 course_tune = 12
@@ -52,6 +38,20 @@ hard_sync_enabled = false
 portamento_enabled = true
 portamento_time = 30
 clipper_boost = 0
+pitch_envelope_amount = 0.0
+
+[oscillator.three]
+fine_tune = 50
+course_tune = -12
+pitch_bend = 0
+shape_parameter1 = 0.9
+shape_parameter2 = 0.8
+wave_shape_index = 8
+key_sync_enabled = false
+hard_sync_enabled = true
+portamento_enabled = false
+portamento_time = 7
+clipper_boost = 20
 pitch_envelope_amount = 0.0
 
 [keyboard]
@@ -72,11 +72,6 @@ level = 0.7
 balance = -0.5
 is_muted = false
 
-[mixer.oscillator.three]
-level = 0.3
-balance = 0.6
-is_muted = false
-
 [mixer.oscillator.one]
 level = 0.5
 balance = 0.3
@@ -85,6 +80,11 @@ is_muted = false
 [mixer.oscillator.two]
 level = 0.28900647
 balance = -0.2
+is_muted = false
+
+[mixer.oscillator.three]
+level = 0.3
+balance = 0.6
 is_muted = false
 
 [filter]
@@ -120,16 +120,6 @@ amount = 1.0
 sustain_pedal = false
 is_inverted = false
 
-[lfo.filter]
-frequency = 0.5
-thirty_second_notes = 32
-clock_synced = false
-key_synced = false
-center_value = 0.0
-range = 0.8
-phase = 0.5
-wave_shape = 1
-
 [lfo.modwheel]
 frequency = 3.5
 thirty_second_notes = 32
@@ -140,13 +130,86 @@ range = 2.0
 phase = 0.25
 wave_shape = 3
 
-[effect.delay]
+[lfo.filter]
+frequency = 0.5
+thirty_second_notes = 32
+clock_synced = false
+key_synced = false
+center_value = 0.0
+range = 0.8
+phase = 0.5
+wave_shape = 1
+
+[effect.saturation]
 is_enabled = true
 parameters = [
+    0.7,
     0.3,
-    0.6,
-    0.4,
+    1.0,
     0.0,
+]
+
+[effect.compressor]
+is_enabled = false
+parameters = [
+    0.4,
+    0.2,
+    0.3,
+    1.0,
+]
+
+[effect.wavefolder]
+is_enabled = true
+parameters = [
+    0.7,
+    0.3,
+    0.5,
+    0.2,
+]
+
+[effect.bitcrusher]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+]
+
+[effect.clipper]
+is_enabled = true
+parameters = [
+    0.7745967,
+    0.4,
+    0.1,
+    0.0,
+]
+
+[effect.gate]
+is_enabled = false
+parameters = [
+    0.3,
+    0.8,
+    1.0,
+    0.1,
+]
+
+[effect.rectifier]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.chorus]
+is_enabled = false
+parameters = [
+    1.0,
+    0.2,
+    0.0,
+    0.3,
 ]
 
 [effect.flanger]
@@ -167,87 +230,6 @@ parameters = [
     0.0,
 ]
 
-[effect.filter]
-is_enabled = false
-parameters = [
-    1.0,
-    0.0,
-    0.0,
-    0.0,
-]
-
-[effect.compressor]
-is_enabled = false
-parameters = [
-    0.4,
-    0.2,
-    0.3,
-    1.0,
-]
-
-[effect.rectifier]
-is_enabled = false
-parameters = [
-    0.0,
-    1.0,
-    0.0,
-    0.0,
-]
-
-[effect.bitcrusher]
-is_enabled = false
-parameters = [
-    0.0,
-    1.0,
-    1.0,
-    0.0,
-]
-
-[effect.wavefolder]
-is_enabled = true
-parameters = [
-    0.7,
-    0.3,
-    0.5,
-    0.2,
-]
-
-[effect.gate]
-is_enabled = false
-parameters = [
-    0.3,
-    0.8,
-    1.0,
-    0.1,
-]
-
-[effect.clipper]
-is_enabled = true
-parameters = [
-    0.7745967,
-    0.4,
-    0.1,
-    0.0,
-]
-
-[effect.saturation]
-is_enabled = true
-parameters = [
-    0.7,
-    0.3,
-    1.0,
-    0.0,
-]
-
-[effect.chorus]
-is_enabled = false
-parameters = [
-    1.0,
-    0.2,
-    0.0,
-    0.3,
-]
-
 [effect.autopan]
 is_enabled = false
 parameters = [
@@ -262,6 +244,24 @@ is_enabled = true
 parameters = [
     0.15,
     0.8,
+    0.0,
+    0.0,
+]
+
+[effect.delay]
+is_enabled = true
+parameters = [
+    0.3,
+    0.6,
+    0.4,
+    0.0,
+]
+
+[effect.filter]
+is_enabled = false
+parameters = [
+    1.0,
+    0.0,
     0.0,
     0.0,
 ]

@@ -1,3 +1,31 @@
+[oscillator.sub]
+fine_tune = 0
+course_tune = 0
+pitch_bend = 0
+shape_parameter1 = 0.0
+shape_parameter2 = 0.0
+wave_shape_index = 0
+key_sync_enabled = true
+hard_sync_enabled = true
+portamento_enabled = false
+portamento_time = 7
+clipper_boost = 0
+pitch_envelope_amount = 0.0
+
+[oscillator.one]
+fine_tune = 0
+course_tune = 0
+pitch_bend = 0
+shape_parameter1 = 0.42753056
+shape_parameter2 = 0.0
+wave_shape_index = 4
+key_sync_enabled = true
+hard_sync_enabled = true
+portamento_enabled = false
+portamento_time = 7
+clipper_boost = 0
+pitch_envelope_amount = 0.0
+
 [oscillator.two]
 fine_tune = 0
 course_tune = 0
@@ -26,34 +54,6 @@ portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0.0
 
-[oscillator.one]
-fine_tune = 0
-course_tune = 0
-pitch_bend = 0
-shape_parameter1 = 0.42753056
-shape_parameter2 = 0.0
-wave_shape_index = 4
-key_sync_enabled = true
-hard_sync_enabled = true
-portamento_enabled = false
-portamento_time = 7
-clipper_boost = 0
-pitch_envelope_amount = 0.0
-
-[oscillator.sub]
-fine_tune = 0
-course_tune = 0
-pitch_bend = 0
-shape_parameter1 = 0.0
-shape_parameter2 = 0.0
-wave_shape_index = 0
-key_sync_enabled = true
-hard_sync_enabled = true
-portamento_enabled = false
-portamento_time = 7
-clipper_boost = 0
-pitch_envelope_amount = 0.0
-
 [keyboard]
 mod_wheel_amount = 0.0
 aftertouch_amount = 0.0
@@ -67,8 +67,8 @@ balance = 0.0
 is_muted = false
 soft_clip_is_enabled = true
 
-[mixer.oscillator.three]
-level = 1.0
+[mixer.oscillator.sub]
+level = 0.0
 balance = 0.0
 is_muted = false
 
@@ -82,8 +82,8 @@ level = 1.0
 balance = 0.0
 is_muted = false
 
-[mixer.oscillator.sub]
-level = 0.0
+[mixer.oscillator.three]
+level = 1.0
 balance = 0.0
 is_muted = false
 
@@ -92,15 +92,6 @@ cutoff_frequency = 0.0
 resonance = 0.0
 filter_poles = 4
 key_tracking_amount = 0.5
-
-[envelope.pitch]
-attack_ms = 1
-decay_ms = 200
-release_ms = 10
-sustain_level = 0.0
-amount = 1.0
-sustain_pedal = false
-is_inverted = false
 
 [envelope.amp]
 attack_ms = 1
@@ -117,6 +108,15 @@ decay_ms = 872
 release_ms = 2071
 sustain_level = 0.6376736
 amount = 0.15594952
+sustain_pedal = false
+is_inverted = false
+
+[envelope.pitch]
+attack_ms = 1
+decay_ms = 200
+release_ms = 10
+sustain_level = 0.0
+amount = 1.0
 sustain_pedal = false
 is_inverted = false
 
@@ -140,66 +140,12 @@ range = 0.0
 phase = 0.0
 wave_shape = 0
 
-[effect.delay]
-is_enabled = false
-parameters = [
-    0.33466372,
-    0.16088656,
-    0.5016644,
-    0.0,
-]
-
-[effect.filter]
-is_enabled = false
-parameters = [
-    1.0,
-    0.0,
-    0.0,
-    0.0,
-]
-
-[effect.tremolo]
-is_enabled = false
-parameters = [
-    0.44186482,
-    0.57640964,
-    0.0,
-    0.0,
-]
-
-[effect.chorus]
-is_enabled = false
-parameters = [
-    1.0,
-    0.2,
-    0.0,
-    0.3,
-]
-
-[effect.wavefolder]
-is_enabled = false
-parameters = [
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-]
-
 [effect.saturation]
 is_enabled = false
 parameters = [
     0.0,
     0.0,
     1.0,
-    0.0,
-]
-
-[effect.rectifier]
-is_enabled = false
-parameters = [
-    0.0,
-    1.0,
-    0.0,
     0.0,
 ]
 
@@ -212,7 +158,16 @@ parameters = [
     1.0,
 ]
 
-[effect.gate]
+[effect.wavefolder]
+is_enabled = false
+parameters = [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+]
+
+[effect.bitcrusher]
 is_enabled = false
 parameters = [
     0.0,
@@ -228,6 +183,33 @@ parameters = [
     0.0,
     0.0,
     0.0,
+]
+
+[effect.gate]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+]
+
+[effect.rectifier]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.chorus]
+is_enabled = false
+parameters = [
+    1.0,
+    0.2,
+    0.0,
+    0.3,
 ]
 
 [effect.flanger]
@@ -257,11 +239,29 @@ parameters = [
     0.0,
 ]
 
-[effect.bitcrusher]
+[effect.tremolo]
 is_enabled = false
 parameters = [
+    0.44186482,
+    0.57640964,
     0.0,
+    0.0,
+]
+
+[effect.delay]
+is_enabled = false
+parameters = [
+    0.33466372,
+    0.16088656,
+    0.5016644,
+    0.0,
+]
+
+[effect.filter]
+is_enabled = false
+parameters = [
     1.0,
-    1.0,
+    0.0,
+    0.0,
     0.0,
 ]

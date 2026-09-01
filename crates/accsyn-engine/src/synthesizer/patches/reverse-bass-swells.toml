@@ -67,13 +67,13 @@ balance = 0.0
 is_muted = false
 soft_clip_is_enabled = true
 
-[mixer.oscillator.one]
-level = 1.0
+[mixer.oscillator.sub]
+level = 0.4601992
 balance = 0.0
 is_muted = false
 
-[mixer.oscillator.three]
-level = 0.024049364
+[mixer.oscillator.one]
+level = 1.0
 balance = 0.0
 is_muted = false
 
@@ -82,8 +82,8 @@ level = 1.0
 balance = 0.0
 is_muted = false
 
-[mixer.oscillator.sub]
-level = 0.4601992
+[mixer.oscillator.three]
+level = 0.024049364
 balance = 0.0
 is_muted = false
 
@@ -120,16 +120,6 @@ amount = 1.0
 sustain_pedal = false
 is_inverted = false
 
-[lfo.filter]
-frequency = 0.1
-thirty_second_notes = 4
-clock_synced = false
-key_synced = false
-center_value = 0.0
-range = 0.0
-phase = 0.0
-wave_shape = 0
-
 [lfo.modwheel]
 frequency = 2.0
 thirty_second_notes = 32
@@ -140,68 +130,15 @@ range = 2.0
 phase = 0.0
 wave_shape = 0
 
-[effect.autopan]
-is_enabled = false
-parameters = [
-    0.0,
-    1.0,
-    0.0,
-    0.0,
-]
-
-[effect.rectifier]
-is_enabled = false
-parameters = [
-    0.0,
-    1.0,
-    0.0,
-    0.0,
-]
-
-[effect.delay]
-is_enabled = false
-parameters = [
-    0.5,
-    0.5,
-    0.5,
-    0.0,
-]
-
-[effect.bitcrusher]
-is_enabled = false
-parameters = [
-    0.0,
-    1.0,
-    1.0,
-    0.0,
-]
-
-[effect.gate]
-is_enabled = false
-parameters = [
-    0.0,
-    1.0,
-    1.0,
-    0.0,
-]
-
-[effect.tremolo]
-is_enabled = false
-parameters = [
-    0.0,
-    1.0,
-    0.0,
-    0.0,
-]
-
-[effect.wavefolder]
-is_enabled = false
-parameters = [
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-]
+[lfo.filter]
+frequency = 0.1
+thirty_second_notes = 4
+clock_synced = false
+key_synced = false
+center_value = 0.0
+range = 0.0
+phase = 0.0
+wave_shape = 0
 
 [effect.saturation]
 is_enabled = false
@@ -209,15 +146,6 @@ parameters = [
     0.0,
     0.0,
     1.0,
-    0.0,
-]
-
-[effect.phaser]
-is_enabled = false
-parameters = [
-    0.0,
-    1.0,
-    0.0,
     0.0,
 ]
 
@@ -230,12 +158,21 @@ parameters = [
     1.0,
 ]
 
-[effect.filter]
+[effect.wavefolder]
 is_enabled = false
 parameters = [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+]
+
+[effect.bitcrusher]
+is_enabled = false
+parameters = [
+    0.0,
     1.0,
-    0.0,
-    0.0,
+    1.0,
     0.0,
 ]
 
@@ -244,6 +181,24 @@ is_enabled = false
 parameters = [
     1.0,
     0.0,
+    0.0,
+    0.0,
+]
+
+[effect.gate]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+]
+
+[effect.rectifier]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
     0.0,
     0.0,
 ]
@@ -264,4 +219,49 @@ parameters = [
     0.06338433,
     0.5,
     0.5,
+]
+
+[effect.phaser]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.autopan]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.tremolo]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.delay]
+is_enabled = false
+parameters = [
+    0.5,
+    0.5,
+    0.5,
+    0.0,
+]
+
+[effect.filter]
+is_enabled = false
+parameters = [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
 ]

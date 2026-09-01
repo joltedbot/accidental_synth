@@ -77,12 +77,12 @@ level = 1.0
 balance = 0.0
 is_muted = false
 
-[mixer.oscillator.three]
+[mixer.oscillator.two]
 level = 1.0
 balance = 0.0
 is_muted = false
 
-[mixer.oscillator.two]
+[mixer.oscillator.three]
 level = 1.0
 balance = 0.0
 is_muted = false
@@ -93,21 +93,21 @@ resonance = 0.14326172
 filter_poles = 3
 key_tracking_amount = 0.5495493
 
-[envelope.filter]
-attack_ms = 52
-decay_ms = 247
-release_ms = 233
-sustain_level = 0.0
-amount = 0.0
-sustain_pedal = false
-is_inverted = false
-
 [envelope.amp]
 attack_ms = 40
 decay_ms = 10
 release_ms = 93
 sustain_level = 1.0
 amount = 1.0
+sustain_pedal = false
+is_inverted = false
+
+[envelope.filter]
+attack_ms = 52
+decay_ms = 247
+release_ms = 233
+sustain_level = 0.0
+amount = 0.0
 sustain_pedal = false
 is_inverted = false
 
@@ -140,31 +140,22 @@ range = 0.0
 phase = 0.0
 wave_shape = 0
 
-[effect.clipper]
+[effect.saturation]
+is_enabled = true
+parameters = [
+    0.0,
+    0.43556386,
+    0.30326086,
+    0.0,
+]
+
+[effect.compressor]
 is_enabled = false
 parameters = [
+    0.36171874,
+    0.13318615,
+    0.0,
     1.0,
-    0.0,
-    0.0,
-    0.0,
-]
-
-[effect.delay]
-is_enabled = false
-parameters = [
-    0.5,
-    0.5,
-    0.5,
-    0.0,
-]
-
-[effect.filter]
-is_enabled = false
-parameters = [
-    0.22272418,
-    0.9190387,
-    0.0,
-    0.0,
 ]
 
 [effect.wavefolder]
@@ -172,15 +163,6 @@ is_enabled = false
 parameters = [
     0.0,
     0.0,
-    0.0,
-    0.0,
-]
-
-[effect.rectifier]
-is_enabled = false
-parameters = [
-    0.0,
-    1.0,
     0.0,
     0.0,
 ]
@@ -194,6 +176,15 @@ parameters = [
     0.0,
 ]
 
+[effect.clipper]
+is_enabled = false
+parameters = [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+]
+
 [effect.gate]
 is_enabled = false
 parameters = [
@@ -203,21 +194,12 @@ parameters = [
     0.0,
 ]
 
-[effect.compressor]
+[effect.rectifier]
 is_enabled = false
 parameters = [
-    0.36171874,
-    0.13318615,
     0.0,
     1.0,
-]
-
-[effect.saturation]
-is_enabled = true
-parameters = [
     0.0,
-    0.43556386,
-    0.30326086,
     0.0,
 ]
 
@@ -262,6 +244,24 @@ is_enabled = false
 parameters = [
     0.0,
     1.0,
+    0.0,
+    0.0,
+]
+
+[effect.delay]
+is_enabled = false
+parameters = [
+    0.5,
+    0.5,
+    0.5,
+    0.0,
+]
+
+[effect.filter]
+is_enabled = false
+parameters = [
+    0.22272418,
+    0.9190387,
     0.0,
     0.0,
 ]

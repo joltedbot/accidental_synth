@@ -95,7 +95,7 @@ key_tracking_amount = 0.5
 
 [envelope.amp]
 attack_ms = 40
-decay_ms = 0
+decay_ms = 10
 release_ms = 93
 sustain_level = 1.0
 amount = 1.0
@@ -112,9 +112,9 @@ sustain_pedal = false
 is_inverted = false
 
 [envelope.pitch]
-attack_ms = 0
+attack_ms = 1
 decay_ms = 121
-release_ms = 0
+release_ms = 10
 sustain_level = 0.0
 amount = 1.0
 sustain_pedal = false
@@ -265,4 +265,3 @@ parameters = [
     0.0,
     0.0,
 ]
-
