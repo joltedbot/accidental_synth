@@ -17,22 +17,22 @@ use accsyn_core::parameter_types::{
     PitchBend, PortamentoBuffers, Semitones,
 };
 use accsyn_core::synth_events::{EnvelopeIndex, LfoIndex, OscillatorIndex};
-use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use indexmap::IndexMap;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8, AtomicU16};
+use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PatchSnapShot {
-    oscillator: HashMap<String, PatchOscillator>,
+    oscillator: IndexMap<String, PatchOscillator>,
     keyboard: PatchKeyboard,
     mixer: PatchMixer,
     filter: PatchFilter,
-    envelope: HashMap<String, PatchEnvelope>,
-    lfo: HashMap<String, PatchLfo>,
-    effect: HashMap<String, PatchEffect>,
+    envelope: IndexMap<String, PatchEnvelope>,
+    lfo: IndexMap<String, PatchLfo>,
+    effect: IndexMap<String, PatchEffect>,
 }
 
 impl PatchSnapShot {
@@ -82,8 +82,8 @@ pub fn create_module_parameters(patch: &PatchSnapShot) -> ModuleParameters {
 
 fn patch_effects_from_module_effects(
     module_effects: &Vec<EffectParameters>,
-) -> HashMap<String, PatchEffect> {
-    let mut effects = HashMap::new();
+) -> IndexMap<String, PatchEffect> {
+    let mut effects = IndexMap::new();
 
     for effect in module_effects {
         let Some(name) = EffectIndex::from_i32(effect.index.load(Relaxed)) else {
@@ -97,7 +97,7 @@ fn patch_effects_from_module_effects(
 }
 
 fn patch_effects_to_module_effects(
-    patch_effects: &HashMap<String, PatchEffect>,
+    patch_effects: &IndexMap<String, PatchEffect>,
 ) -> Vec<EffectParameters> {
     let mut effects = vec![];
     for index in EffectIndex::iter() {
@@ -135,8 +135,8 @@ fn create_effect_parameters(effect: EffectIndex, parameters: PatchEffect) -> Eff
 
 fn patch_oscillators_from_module_oscillators(
     module_oscillators: &[OscillatorParameters; 4],
-) -> HashMap<String, PatchOscillator> {
-    let mut oscillators = HashMap::new();
+) -> IndexMap<String, PatchOscillator> {
+    let mut oscillators = IndexMap::new();
 
     for oscillator in module_oscillators {
         let Some(name) = OscillatorIndex::from_i32(oscillator.index.load(Relaxed)) else {
@@ -150,7 +150,7 @@ fn patch_oscillators_from_module_oscillators(
 }
 
 fn patch_oscillators_to_module_oscillators(
-    patch_oscillators: &HashMap<String, PatchOscillator>,
+    patch_oscillators: &IndexMap<String, PatchOscillator>,
 ) -> [OscillatorParameters; 4] {
     let sub_parameters = patch_oscillators
         .get(&OscillatorIndex::Sub.to_string())
@@ -201,8 +201,8 @@ fn create_oscillator_parameters(
 
 fn patch_envelopes_from_module_envelopes(
     module_envelopes: &[EnvelopeParameters; 3],
-) -> HashMap<String, PatchEnvelope> {
-    let mut envelopes = HashMap::new();
+) -> IndexMap<String, PatchEnvelope> {
+    let mut envelopes = IndexMap::new();
 
     for envelope in module_envelopes {
         let Some(name) = EnvelopeIndex::from_i32(envelope.index.load(Relaxed)) else {
@@ -216,7 +216,7 @@ fn patch_envelopes_from_module_envelopes(
 }
 
 fn patch_envelopes_to_module_envelopes(
-    patch_envelopes: &HashMap<String, PatchEnvelope>,
+    patch_envelopes: &IndexMap<String, PatchEnvelope>,
 ) -> [EnvelopeParameters; 3] {
     let amp_parameters = patch_envelopes
         .get(&EnvelopeIndex::Amp.to_string())
@@ -267,8 +267,8 @@ fn create_envelope_parameters(
     }
 }
 
-fn patch_lfos_from_module_lfos(module_lfos: &[LfoParameters; 2]) -> HashMap<String, PatchLfo> {
-    let mut lfos = HashMap::new();
+fn patch_lfos_from_module_lfos(module_lfos: &[LfoParameters; 2]) -> IndexMap<String, PatchLfo> {
+    let mut lfos = IndexMap::new();
 
     for lfo in module_lfos {
         let Some(name) = LfoIndex::from_i32(lfo.index.load(Relaxed)) else {
@@ -281,7 +281,7 @@ fn patch_lfos_from_module_lfos(module_lfos: &[LfoParameters; 2]) -> HashMap<Stri
     lfos
 }
 
-fn patch_lfos_to_module_lfos(patch_lfos: &HashMap<String, PatchLfo>) -> [LfoParameters; 2] {
+fn patch_lfos_to_module_lfos(patch_lfos: &IndexMap<String, PatchLfo>) -> [LfoParameters; 2] {
     let modwheel_parameters = patch_lfos
         .get(&LfoIndex::ModWheel.to_string())
         .copied()

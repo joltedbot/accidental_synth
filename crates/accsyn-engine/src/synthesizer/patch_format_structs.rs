@@ -15,9 +15,9 @@ use accsyn_core::defaults::Defaults;
 use accsyn_core::parameter_types::{Balance, FilterPoles, Hertz, NormalizedValue, VelocityCurve};
 use accsyn_core::synth_events::OscillatorIndex;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8};
+use indexmap::IndexMap;
 
 #[derive(Debug, Copy, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -184,7 +184,7 @@ impl Default for PatchMixerOutput {
 #[serde(default)]
 pub(crate) struct PatchMixer {
     output: PatchMixerOutput,
-    oscillator: HashMap<String, PatchMixerInput>,
+    oscillator: IndexMap<String, PatchMixerInput>,
 }
 
 impl PatchMixer {
@@ -197,7 +197,7 @@ impl PatchMixer {
             soft_clip_is_enabled: mixer.soft_clip_is_enabled.load(Relaxed),
         };
 
-        let mut oscillator = HashMap::new();
+        let mut oscillator = IndexMap::new();
 
         for input in &mixer.quad_mixer_inputs {
             let Some(name) = OscillatorIndex::from_i32(input.index.load(Relaxed)) else {
