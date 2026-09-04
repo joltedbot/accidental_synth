@@ -2,7 +2,7 @@
 
 This project has switched from Semantic Versioning to Calendar Versioning.
 
-## 2026.XX.XX.XXX (unreleased)
+## 2026.09.03.649
 
 ### Added
 - New **Phaser** effect
@@ -23,6 +23,7 @@ This project has switched from Semantic Versioning to Calendar Versioning.
 - Presets now display the velocity-curve value actually used by the engine
 - Fixed several unsafe or lossy numeric casts by routing them through dedicated checked casting helpers
 - MIDI clock **Stop** and **Reset** are now properly handled as non-channel real-time messages
+- Corrected the Chebyshev Polynomial saturation mode equation it is now correct and much stronger wave shaping
 
 ### Changed
 - **Preset and patch files are now TOML instead of JSON** and were cleaned up to make them much easier to read and edit
