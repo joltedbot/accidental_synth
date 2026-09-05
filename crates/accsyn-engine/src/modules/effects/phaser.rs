@@ -10,7 +10,7 @@ use accsyn_core::math::{
 const ALL_PASS_DRY_MIX_RATIO: f32 = 0.5;
 
 pub struct Phaser {
-    stages: [PhaseShiftAllPass; 4],
+    stages: [PhaseShiftAllPass; 6],
     lfo: Lfo,
 }
 
@@ -20,13 +20,15 @@ impl Phaser {
         let stage2 = PhaseShiftAllPass::new(sample_rate);
         let stage3 = PhaseShiftAllPass::new(sample_rate);
         let stage4 = PhaseShiftAllPass::new(sample_rate);
+        let stage5 = PhaseShiftAllPass::new(sample_rate);
+        let stage6 = PhaseShiftAllPass::new(sample_rate);
 
         let mut lfo = Lfo::new(sample_rate);
         lfo.set_frequency(0.5);
         lfo.set_wave_shape(WaveShape::Triangle as u8);
 
         Self {
-            stages: [stage1, stage2, stage3, stage4],
+            stages: [stage1, stage2, stage3, stage4, stage5, stage6],
             lfo,
         }
     }
@@ -47,6 +49,8 @@ impl AudioEffect for Phaser {
         (left, right) = self.stages[1].process((left, right), lfo_value);
         (left, right) = self.stages[2].process((left, right), lfo_value);
         (left, right) = self.stages[3].process((left, right), lfo_value);
+        (left, right) = self.stages[4].process((left, right), lfo_value);
+        (left, right) = self.stages[5].process((left, right), lfo_value);
 
         let blend_amount = effect.parameters[1];
         let phased_samples = wet_dry_blend(samples, (left, right), ALL_PASS_DRY_MIX_RATIO);
