@@ -55,6 +55,7 @@ impl Delay {
         #[allow(clippy::cast_precision_loss)]
         let current_delay_samples = MIN_DELAY_SAMPLES as f32;
         self.number_of_delay_samples = current_delay_samples;
+        self.phase_lfo.set_phase(0.0);
     }
 
     fn delayed_samples_from_buffer(
