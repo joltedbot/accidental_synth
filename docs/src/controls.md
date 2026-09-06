@@ -337,7 +337,7 @@ Flanger effect
 
 ### 10 — Phaser
 
-4-stage all-pass phaser. Sweeps notches through the signal by cascading phase-shift
+6-stage all-pass phaser. Sweeps notches through the signal by cascading phase-shift
 all-pass filters and blending the result back with the dry signal.
 
 | Control   | Description                                          |
