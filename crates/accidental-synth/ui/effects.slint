@@ -581,6 +581,7 @@ export component Delay inherits EffectBox {
         amount.enabled = self.is_enabled;
         delay.enabled = self.is_enabled;
         decay.enabled = self.is_enabled;
+        phaser.enabled = self.is_enabled;
     }
 
     HorizontalSpacer { }
@@ -612,6 +613,19 @@ export component Delay inherits EffectBox {
         value: effect_values.parameters[2];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 2, amount);
+        }
+    }
+
+    phaser := ToggleSwitch {
+        enabled: parent.is_enabled;
+        label: Theme.delay-parameter4;
+        checked: effect_values.parameters[3] > 0.0;
+        toggle_switch_updated(enabled) => {
+            if (enabled) {
+                effect_parameter_changed(parent.effect-index, 3,  Constant.EFFECT_ENABLED_VALUE);
+            } else {
+                effect_parameter_changed(parent.effect-index, 3, Constant.EFFECT_DISABLED_VALUE);
+            }
         }
     }
 }

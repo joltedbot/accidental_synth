@@ -183,7 +183,7 @@ impl Effects {
         let gate = Box::new(Gate::new());
         let rectifier = Box::new(Rectifier::new());
         let bitcrusher = Box::new(BitCrusher::new());
-        let delay = Box::new(Delay::new());
+        let delay = Box::new(Delay::new(sample_rate));
         let autopan = Box::new(AutoPan::new(sample_rate));
         let tremolo = Box::new(Tremolo::new(sample_rate));
         let chorus = Box::new(Chorus::new(sample_rate));

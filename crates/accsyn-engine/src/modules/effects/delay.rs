@@ -3,8 +3,12 @@ use crate::modules::effects::constants::{
     DELAY_SMOOTHING_FACTOR, MAX_DELAY_SAMPLES, MIN_DELAY_SAMPLES,
 };
 use crate::modules::effects::{AudioEffect, Parameters};
+use crate::modules::lfo::Lfo;
+use crate::modules::oscillator::WaveShape;
+use crate::modules::phase_shift_all_pass::PhaseShiftAllPass;
 use crate::synthesizer::midi_value_converters::normal_value_to_unsigned_integer_range;
 use accsyn_core::casting::f32_to_usize_clamped;
+use accsyn_core::math::f32s_are_equal;
 
 // Ensure MAX_DELAY_SAMPLES is a power of 2 to guarantee the bitwise wrapping logic is safe
 const _: () = assert!(MAX_DELAY_SAMPLES.is_power_of_two());
@@ -13,11 +17,14 @@ pub struct Delay {
     buffer: Vec<(f32, f32)>,
     write_index: usize,
     is_enabled: bool,
+    first_all_pass: PhaseShiftAllPass,
+    second_all_pass: PhaseShiftAllPass,
+    phase_lfo: Lfo,
     number_of_delay_samples: f32,
 }
 
 impl Delay {
-    pub fn new() -> Self {
+    pub fn new(sample_rate: u32) -> Self {
         log::debug!(target: "synthesizer::effects::delay", "Constructing Delay Effect Module");
 
         let buffer = vec![(0.0, 0.0); MAX_DELAY_SAMPLES as usize];
@@ -26,10 +33,17 @@ impl Delay {
         #[allow(clippy::cast_precision_loss)]
         let current_delay_samples = MIN_DELAY_SAMPLES as f32;
 
+        let mut lfo = Lfo::new(sample_rate);
+        lfo.set_frequency(2.5);
+        lfo.set_wave_shape(WaveShape::Triangle as u8);
+
         Self {
             buffer,
             write_index: 0,
             is_enabled: false,
+            first_all_pass: PhaseShiftAllPass::new(sample_rate),
+            second_all_pass: PhaseShiftAllPass::new(sample_rate),
+            phase_lfo: lfo,
             number_of_delay_samples: current_delay_samples,
         }
     }
@@ -93,10 +107,24 @@ impl AudioEffect for Delay {
             self.number_of_delay_samples,
             delay_samples,
         );
+
         let delayed_samples = (interpolated_left * feedback, interpolated_right * feedback);
 
-        self.buffer[self.write_index] =
-            (samples.0 + delayed_samples.0, samples.1 + delayed_samples.1);
+        let feedback_samples = if f32s_are_equal(effect.parameters[3], 0.0) {
+            (samples.0 + delayed_samples.0, samples.1 + delayed_samples.1)
+        } else {
+            let lfo_value = self.phase_lfo.generate(None);
+            self.second_all_pass.process(
+                self.first_all_pass.process(
+                    (samples.0 + delayed_samples.0, samples.1 + delayed_samples.1),
+                    lfo_value,
+                ),
+                lfo_value,
+            )
+        };
+
+        self.buffer[self.write_index] = feedback_samples;
+
         self.write_index = (self.write_index + 1) & (buffer_len - 1);
 
         (
@@ -113,7 +141,7 @@ mod tests {
 
     #[test]
     fn delay_process_samples_returns_original_when_disabled() {
-        let mut delay = Delay::new();
+        let mut delay = Delay::new(48000);
         let effect = Parameters {
             is_enabled: false,
             parameters: [0.5, 0.5, 0.5, 0.0],
@@ -128,7 +156,7 @@ mod tests {
 
     #[test]
     fn delay_process_samples_fills_buffer_when_buffer_not_full() {
-        let mut delay = Delay::new();
+        let mut delay = Delay::new(48000);
         let effect = Parameters {
             is_enabled: true,
             parameters: [0.5, 0.5, 0.5, 0.0],
@@ -148,7 +176,7 @@ mod tests {
 
     #[test]
     fn delay_process_samples_resets_buffer_when_disabled_after_enabled() {
-        let mut delay = Delay::new();
+        let mut delay = Delay::new(48000);
 
         // Enable and process samples to fill buffer
         let enabled_effect = Parameters {
@@ -180,7 +208,7 @@ mod tests {
 
     #[test]
     fn delay_process_samples_does_not_buffer_when_disabled() {
-        let mut delay = Delay::new();
+        let mut delay = Delay::new(48000);
 
         // Start disabled
         assert!(!delay.is_enabled);
@@ -200,7 +228,7 @@ mod tests {
 
     #[test]
     fn delay_process_samples_returns_original_when_buffer_filling() {
-        let mut delay = Delay::new();
+        let mut delay = Delay::new(48000);
         let effect = Parameters {
             is_enabled: true,
             parameters: [0.5, 0.5, 0.5, 0.0],
@@ -216,7 +244,7 @@ mod tests {
 
     #[test]
     fn delayed_samples_from_buffer_interpolates_seeded_buffer_values() {
-        let mut delay = Delay::new();
+        let mut delay = Delay::new(48000);
         delay.write_index = 5;
         let buffer_len = delay.buffer.len();
         // read_index = (5 + buffer_len - 3) & (buffer_len - 1) == 2, read_index_next == 1
@@ -242,7 +270,7 @@ mod tests {
 
     #[test]
     fn delayed_samples_from_buffer_wraps_read_index_to_end_of_buffer() {
-        let mut delay = Delay::new();
+        let mut delay = Delay::new(48000);
         delay.write_index = 0;
         let buffer_len = delay.buffer.len();
         // read_index = (0 + buffer_len - 1) & (buffer_len - 1) == buffer_len - 1, read_index_next == buffer_len - 2
@@ -268,7 +296,7 @@ mod tests {
 
     #[test]
     fn delay_process_samples_outputs_impulse_after_delay_time_elapses() {
-        let mut delay = Delay::new();
+        let mut delay = Delay::new(48000);
         // amount=1.0, position=0.0 (-> MIN_DELAY_SAMPLES), feedback=1.0
         let effect = Parameters {
             is_enabled: true,
@@ -323,7 +351,7 @@ mod tests {
             ..enabled
         };
 
-        let mut delay = Delay::new();
+        let mut delay = Delay::new(48000);
         for i in 0..64 {
             #[allow(clippy::cast_precision_loss)]
             let t = i as f32 * 0.1;
@@ -339,7 +367,7 @@ mod tests {
         );
         delay.process_samples((0.0, 0.0), &disabled); // triggers reset() via the production path
 
-        let mut fresh = Delay::new();
+        let mut fresh = Delay::new(48000);
 
         let input: Vec<(f32, f32)> = (0..20)
             .map(|i| {

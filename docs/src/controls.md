@@ -367,13 +367,15 @@ Modulates the output level (amplitude)
 
 ### 13 — Delay
 
-A simple stereo delay
+Stereo digital delay with an Phased Delay mode the adds a 2.5Hz 2-stage phaser to the delay feedback.
+The longer you hold notes and the longer the feedback parameter setting, the more phaser effect the repeats will have.
 
 | Control      | Description                                    |
 |--------------|------------------------------------------------|
 | **Amount**   | Wet delay level                                |
 | **Time**     | Delay time                                     |
 | **Feedback** | Amount of delay output fed back into the input |
+| **Phased Delay** | Enabled the phaser effect on the delay repeats |
 
 ### 14 - Utility Filter
 
