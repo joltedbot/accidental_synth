@@ -370,14 +370,25 @@ Modulates the output level (amplitude)
 Stereo digital delay with an Phased Delay mode the adds a 2.5Hz 2-stage phaser to the delay feedback.
 The longer you hold notes and the longer the feedback parameter setting, the more phaser effect the repeats will have.
 
-| Control      | Description                                    |
-|--------------|------------------------------------------------|
-| **Amount**   | Wet delay level                                |
-| **Time**     | Delay time                                     |
-| **Feedback** | Amount of delay output fed back into the input |
+| Control          | Description                                    |
+|------------------|------------------------------------------------|
+| **Amount**       | Wet delay level                                |
+| **Time**         | The amount of time between the echos           |
+| **Feedback**     | Amount of delay output fed back into the input |
 | **Phased Delay** | Enabled the phaser effect on the delay repeats |
 
-### 14 - Utility Filter
+### 13 — Reverb
+
+Stereo algorithmic reverb effect or more specifically a Hadamard feedback delay network (FDN) reverb. Size takes it from tiny rooms to huge caverns 
+with noticeable reflections.
+
+| Control    | Description                        |
+|------------|------------------------------------|
+| **Amount** | Wet reverb level                   |
+| **Size**   | The perceived size of the space    |
+| **Length** | How long the reverb takes to decay |
+
+### 15 - Utility Filter
 
 A multi-mode ZDF/TPT state-variable filter (Zavalishin/Simper). It is intended as a utility rather than character filter. It sits after all other 
 sound 
