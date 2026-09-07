@@ -257,6 +257,15 @@ parameters = [
     0.0,
 ]
 
+[effect.reverb]
+is_enabled = false
+parameters = [
+    0.5,
+    0.5,
+    0.5,
+    0.0,
+]
+
 [effect.filter]
 is_enabled = false
 parameters = [
