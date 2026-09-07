@@ -323,7 +323,9 @@ mod tests {
 
     #[test]
     fn effect_index_from_i32_returns_none_for_out_of_range() {
-        let result = EffectIndex::from_i32(14);
+        // Effect Index is a statically set enum it can't wrap i32
+        #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
+        let result = EffectIndex::from_i32(EffectIndex::COUNT as i32);
 
         assert!(result.is_none());
     }

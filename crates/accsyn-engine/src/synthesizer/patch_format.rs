@@ -324,6 +324,7 @@ mod tests {
     use crate::synthesizer::patches::parse_patch_str;
     use crate::synthesizer::{KeyboardParameters, MixerParameters};
     use accsyn_core::math::f32s_are_equal;
+    use strum::EnumCount;
 
     fn assert_f32_eq(actual: f32, expected: f32, what: &str) {
         assert!(
@@ -410,7 +411,7 @@ mod tests {
 
     #[test]
     fn effect_table_keys_map_to_effect_index_positions() {
-        // saturation is EffectIndex 0, delay is 12, filter (utility) is 13.
+        // saturation is EffectIndex 0, delay is 12, reverb is 13, filter (utility) is 14.
         let parameters = parse_patch_str(
             "[effect.saturation]\nis_enabled = true\n\
              [effect.delay]\nis_enabled = true\n\
@@ -418,7 +419,7 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(parameters.effects.len(), 14);
+        assert_eq!(parameters.effects.len(), EffectIndex::COUNT);
 
         // Effect Index is a statically set enum it can't wrap i32
         #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
@@ -428,12 +429,16 @@ mod tests {
         assert!(parameters.effects[0].is_enabled.load(Relaxed), "saturation");
         assert!(parameters.effects[12].is_enabled.load(Relaxed), "delay");
         assert!(
-            parameters.effects[13].is_enabled.load(Relaxed),
+            parameters.effects[14].is_enabled.load(Relaxed),
             "utility filter"
         );
         assert!(
             !parameters.effects[1].is_enabled.load(Relaxed),
             "compressor absent from the patch -> disabled default"
+        );
+        assert!(
+            !parameters.effects[13].is_enabled.load(Relaxed),
+            "reverb absent from the patch -> disabled default"
         );
     }
 
@@ -453,7 +458,11 @@ mod tests {
         lfos.sort_unstable();
         assert_eq!(lfos, ["filter", "modwheel"]);
 
-        assert_eq!(snapshot.effect.len(), 14, "every effect gets a table");
+        assert_eq!(
+            snapshot.effect.len(),
+            EffectIndex::COUNT,
+            "every effect gets a table"
+        );
     }
 
     // ---- round trips ----------------------------------------------------------------
@@ -581,7 +590,7 @@ mod tests {
     fn missing_effect_tables_fill_to_the_full_chain() {
         let parameters = parse_patch_str("[effect.saturation]\nis_enabled = true\n").unwrap();
 
-        assert_eq!(parameters.effects.len(), 14);
+        assert_eq!(parameters.effects.len(), EffectIndex::COUNT);
         assert!(parameters.effects[0].is_enabled.load(Relaxed));
         for effect in &parameters.effects[1..] {
             assert!(

@@ -1,6 +1,6 @@
 use accsyn_core::math::f32s_are_equal;
 use accsyn_core::parameter_types::Hertz;
-use accsyn_engine::modules::effects::EffectParameters;
+use accsyn_engine::modules::effects::{EffectIndex, EffectParameters};
 use accsyn_engine::modules::envelope::{Envelope, EnvelopeParameters, MAX_ATTACK_MILLISECONDS};
 use accsyn_engine::modules::oscillator::{Oscillator, OscillatorParameters, WaveShape};
 use accsyn_engine::synthesizer::patches::{parse_patch_str, system_patches};
@@ -8,6 +8,7 @@ use accsyn_engine::synthesizer::{ModuleParameters, set_module_parameters_from_pr
 use std::sync::Arc;
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::Duration;
+use strum::EnumCount;
 
 const BURST_SAMPLE_RATE: u32 = 48_000;
 const BURST_SAMPLE_COUNT: usize = 500;
@@ -147,7 +148,7 @@ fn all_factory_patches_load_without_panicking_and_produce_finite_values() {
             .unwrap_or_else(|err| panic!("factory patch '{name}' failed to load: {err}"));
         assert_eq!(
             loaded.effects.len(),
-            14,
+            EffectIndex::COUNT,
             "{name}: loaded patch should have a full effects chain"
         );
         assert_all_f32_fields_finite(&loaded, name);
@@ -426,7 +427,7 @@ const SCHEMA_SNAPSHOT_TOML: &str = include_str!("fixtures/schema-snapshot.toml")
 
 /// A patch missing newer fields and whole tables must still load: `#[serde(default)]` on every
 /// `Patch*` struct fills the gaps, and `create_module_parameters` fills absent `[effect.*]`
-/// tables from defaults up to the full 14-effect chain.
+/// tables from defaults up to the full effect chain (`EffectIndex::COUNT` entries).
 #[test]
 fn frozen_schema_snapshot_still_loads_and_fills_missing_schema() {
     let loaded = parse_patch_str(SCHEMA_SNAPSHOT_TOML).unwrap_or_else(|err| {
@@ -439,7 +440,7 @@ fn frozen_schema_snapshot_still_loads_and_fills_missing_schema() {
 
     assert_eq!(
         loaded.effects.len(),
-        14,
+        EffectIndex::COUNT,
         "missing [effect.*] tables must fill from default up to the full chain"
     );
     assert_all_f32_fields_finite(&loaded, "schema-snapshot");
