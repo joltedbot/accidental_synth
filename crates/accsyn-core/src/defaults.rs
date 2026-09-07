@@ -85,6 +85,8 @@ impl Defaults {
     pub const FILTER_PARAMETERS: [f32; 4] = [1.0, 0.0, 0.0, 0.0];
     /// Default delay effect parameters: [amount, time, feedback, unused].
     pub const DELAY_PARAMETERS: [f32; 4] = [0.5, 0.5, 0.5, 0.0];
+    /// Default reverb effect parameters: [amount, time, feedback, unused].
+    pub const REVERB_PARAMETERS: [f32; 4] = [0.5, 0.5, 0.5, 0.0];
     /// Default chorus effect parameters: [depth, rate, feedback, blend].
     pub const CHORUS_PARAMETERS: [f32; 4] = [1.0, 0.3, 0.0, 0.3];
     /// Default flanger effect parameters: [depth, rate, feedback, blend].

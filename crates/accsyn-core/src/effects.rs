@@ -40,9 +40,12 @@ pub enum EffectIndex {
     /// Amplitude tremolo modulation effect.
     #[strum(to_string = "tremolo")]
     Tremolo,
-    /// Stereo delay effect with feedback.
+    /// Stereo delay effect with phaser delay mode.
     #[strum(to_string = "delay")]
     Delay,
+    /// Reverb effect
+    #[strum(to_string = "reverb")]
+    Reverb,
     /// Multi-mode utility filter effect (lowpass/highpass/bandpass/notch).
     #[strum(to_string = "filter")]
     Filter,

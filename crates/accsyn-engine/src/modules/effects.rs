@@ -9,6 +9,7 @@ use crate::modules::effects::flanger::Flanger;
 use crate::modules::effects::gate::Gate;
 use crate::modules::effects::phaser::Phaser;
 use crate::modules::effects::rectifier::Rectifier;
+use crate::modules::effects::reverb::Reverb;
 use crate::modules::effects::saturation::Saturation;
 use crate::modules::effects::tremolo::Tremolo;
 use crate::modules::effects::wavefolder::WaveFolder;
@@ -33,6 +34,7 @@ mod flanger;
 mod gate;
 mod phaser;
 mod rectifier;
+mod reverb;
 mod saturation;
 mod tremolo;
 mod wavefolder;
@@ -156,6 +158,10 @@ impl Parameters {
                     is_enabled: false,
                     parameters: Defaults::DELAY_PARAMETERS,
                 }),
+                EffectIndex::Reverb => effect_parameters.push(Self {
+                    is_enabled: false,
+                    parameters: Defaults::REVERB_PARAMETERS,
+                }),
                 EffectIndex::Filter => effect_parameters.push(Self {
                     is_enabled: false,
                     parameters: Defaults::FILTER_PARAMETERS,
@@ -184,6 +190,7 @@ impl Effects {
         let rectifier = Box::new(Rectifier::new());
         let bitcrusher = Box::new(BitCrusher::new());
         let delay = Box::new(Delay::new(sample_rate));
+        let reverb = Box::new(Reverb::new(sample_rate));
         let autopan = Box::new(AutoPan::new(sample_rate));
         let tremolo = Box::new(Tremolo::new(sample_rate));
         let chorus = Box::new(Chorus::new(sample_rate));
@@ -194,7 +201,7 @@ impl Effects {
         Self {
             effects: vec![
                 saturation, compressor, wavefolder, bitcrusher, clipper, gate, rectifier, chorus,
-                flanger, phaser, autopan, tremolo, delay, filter,
+                flanger, phaser, autopan, tremolo, delay, reverb, filter,
             ],
             parameters: Parameters::default_all(),
         }
@@ -529,10 +536,8 @@ mod tests {
             EffectIndex::Phaser => [0.5, 1.0, 0.0, 0.0],
             EffectIndex::AutoPan => [0.5, 1.0, 0.0, 0.0],
             EffectIndex::Tremolo => [0.5, 1.0, 0.0, 0.0],
-            // Delay's minimum delay time (`MIN_DELAY_SAMPLES`) is 2048 samples, and its buffer
-            // starts silent, so the probe sequence below must run long enough for feedback to
-            // reach the read pointer. Parameters[1] = 0.0 selects the shortest delay time.
             EffectIndex::Delay => [0.7, 0.0, 0.3, 0.0],
+            EffectIndex::Reverb => [0.5, 0.3, 0.3, 0.0],
             EffectIndex::Filter => [0.5, 0.5, 0.0, 0.0],
         }
     }

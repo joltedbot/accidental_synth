@@ -24,6 +24,7 @@ import {
     AutoPan,
     Tremolo,
     Delay,
+    Reverb,
     Filter,
 } from "effects.slint";
 
@@ -286,8 +287,25 @@ export component EffectsPanel inherits Panel {
                 right-padding: 0px;
             }
 
-            Filter {
+            Reverb {
                 effect-index: 13;
+                effect_values: effects_values[self.effect-index];
+
+                effect_enabled(effect-index, is_enabled) => {
+                    effect_enabled(effect-index, is_enabled);
+                }
+                effect_parameter_changed(effect_index, parameter_index, value) => {
+                    effect_parameter_changed(effect_index, parameter_index, value);
+                }
+            }
+
+            VerticalSpacer {
+                left-padding: 0px;
+                right-padding: 0px;
+            }
+
+            Filter {
+                effect-index: 14;
                 effect_values: effects_values[self.effect-index];
 
                 effect_enabled(effect-index, is_enabled) => {
