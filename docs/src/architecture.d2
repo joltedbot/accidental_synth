@@ -1,0 +1,92 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+    # Terminal theme code
+    theme-id: 300
+  }
+}
+
+Accidental Synthethizer {
+    accidental-synth {
+        main {}
+        UI {}
+        slint {}
+        main <-> ui
+        ui <-> slint
+    }
+    accsyn-audio {
+        coreaudio-rs {
+            coreaudio {
+                macOS {
+                    Audio Interface {}
+                }
+            }
+        }
+        Device Monitor {}
+        Render Callback {}
+        RingBuffer {
+            rtrb {}
+        }
+
+        Device Monitor <-> coreaudio-rs
+        Render Callback <-> coreaudio-rs
+    }
+    accsyn-core {}
+    accsyn-engine {
+        modules {
+            amplifier {}
+            effects {}
+            envelope {}
+            filter {}
+            lfo {}
+            mixer {}
+            oscillator {}
+        }
+        synthesizer {
+            clock {}
+            event listener {}
+            patches {
+                open {
+                    macOS {
+                        filesystem {}
+                    }
+                }
+            }
+            sample generator {}
+        }
+        synthesizer.sample generator <-> modules.amplifier
+        synthesizer.sample generator <-> modules.effects
+        synthesizer.sample generator <-> modules.envelope
+        synthesizer.sample generator <-> modules.filter
+        synthesizer.sample generator <-> modules.lfo
+        synthesizer.sample generator <-> modules.mixer
+        synthesizer.sample generator <-> modules.oscillator
+    }
+    accsyn-midi {
+        Device Monitor {}
+        Input Listener {}
+        midir {
+            coremidi {
+                macOS {
+                    Midi Devices {}
+                }
+            }
+        }
+        Device Monitor <-> midir
+        Input Listener <-> midir
+    }
+    accsyn-midi.Input Listener -> accsyn-engine.synthesizer.clock
+    accsyn-engine.synthesizer.clock -> accidental-synth.ui
+    accidental-synth.UI -> accsyn-engine.synthesizer.event listener
+    accsyn-audio.Device Monitor -> accsyn-engine.synthesizer.event listener
+    accsyn-engine -> accsyn-core
+    accsyn-audio -> accsyn-core
+    accidental-synth.ui -> accsyn-core
+    accsyn-audio.Device Monitor -> accidental-synth.ui
+    accsyn-midi.Device Monitor -> accidental-synth.ui
+    accidental-synth.main <-> accsyn-audio
+    accidental-synth.main <-> accsyn-engine
+    accidental-synth.main <-> accsyn-midi
+    accidental-synth.main <-> accsyn-audio
+    accsyn-engine.synthesizer.sample_generator <-> accsyn-audio.RingBuffer
+}
