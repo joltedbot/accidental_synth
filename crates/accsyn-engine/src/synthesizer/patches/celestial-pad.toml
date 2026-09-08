@@ -258,11 +258,11 @@ parameters = [
 ]
 
 [effect.reverb]
-is_enabled = false
+is_enabled = true
 parameters = [
-    0.5,
-    0.5,
-    0.5,
+    0.61131114,
+    0.9789572,
+    0.8782948,
     0.0,
 ]
 
