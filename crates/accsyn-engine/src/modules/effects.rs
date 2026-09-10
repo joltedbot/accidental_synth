@@ -465,7 +465,7 @@ mod tests {
 
     /// `EffectIndex::BitCrusher` (3) sits before `EffectIndex::Clipper` (4) in `Effects::new`'s
     /// chain, so the chain always quantizes before clamping. Unlike the Clipper/Rectifier pair
-    /// above, `BitCrusher's` ceil-based quantizer and Clipper's threshold clamp do NOT commute:
+    /// above, `BitCrusher's` floor-based quantizer and Clipper's threshold clamp do NOT commute:
     /// quantizing first can push a sample from just under the threshold to just over it (or vice
     /// versa), so which one runs first changes the result. This pins the chain's actual order
     /// rather than merely proving both effects ran.
@@ -475,8 +475,8 @@ mod tests {
         let mut params: Vec<EffectParameters> =
             (0..5).map(|_| EffectParameters::default()).collect();
 
-        // BitCrusher: 1.0 - 0.8 = 0.2 normalized -> bits = 2 + round(0.2 * 10) = 4 (8 quantization
-        // levels), gain_factor 1.0, 100% wet.
+        // BitCrusher: 1.0 - 0.8 = 0.2 normalized -> bit depth = 1 + round(0.2 * 11) = 3 (4
+        // quantization levels), gain_factor 1.0, 100% wet.
         params[EffectIndex::BitCrusher as usize].is_enabled = AtomicBool::new(true);
         params[EffectIndex::BitCrusher as usize].parameters[0] = NormalizedValue::new(0.8_f32);
         params[EffectIndex::BitCrusher as usize].parameters[1] = NormalizedValue::new(1.0_f32); // gain_factor
@@ -494,11 +494,11 @@ mod tests {
 
         let result = effects.process(input);
 
-        // Actual order (BitCrusher then Clipper): 0.6 quantizes to ceil(0.6*8)/8 = 0.625, whose
+        // Actual order (BitCrusher then Clipper): 0.6 quantizes to floor(0.6*4)/4 = 0.5, whose
         // magnitude exceeds the clipper's 0.3025 effective threshold (0.55^2) and gets clamped to it.
         //
         // The reversed order (Clipper then BitCrusher) would instead clamp 0.6 to 0.3025 first,
-        // then quantize: ceil(0.3025*8)/8 = 0.375 — a different result. This test only passes if
+        // then quantize: floor(0.3025*4)/4 = 0.25 — a different result. This test only passes if
         // the chain actually runs BitCrusher before Clipper.
         assert!(
             f32s_are_equal(result.0, 0.3025),

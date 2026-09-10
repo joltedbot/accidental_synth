@@ -41,7 +41,7 @@ fn shift_sample(sample: f32, new_bit_depth: u32) -> f32 {
     #[allow(clippy::cast_precision_loss)]
     let bits = (2_u32.pow(new_bit_depth) / 2) as f32;
 
-    let quantized_sample = (sample.abs() * bits).ceil();
+    let quantized_sample = (sample.abs() * bits).floor();
     let mut bitcrushed_sample = quantized_sample / bits;
 
     if sample.is_sign_negative() {
@@ -78,7 +78,7 @@ mod tests {
 
         let result = shift_sample(sample, bit_depth);
 
-        // 0.5 * 8 = 4.0, ceil = 4.0, 4.0 / 8 = 0.5
+        // 0.5 * 8 = 4.0, floor = 4.0, 4.0 / 8 = 0.5
         assert!(f32s_are_equal(result, 0.5));
     }
 
@@ -89,7 +89,7 @@ mod tests {
 
         let result = shift_sample(sample, bit_depth);
 
-        // abs(-0.5) * 8 = 4.0, ceil = 4.0, 4.0 / 8 = 0.5, then negated
+        // abs(-0.5) * 8 = 4.0, floor = 4.0, 4.0 / 8 = 0.5, then negated
         assert!(f32s_are_equal(result, -0.5));
     }
 
@@ -105,23 +105,23 @@ mod tests {
 
     #[test]
     fn shift_sample_handles_min_bit_depth() {
-        let sample = 0.7;
-        let bit_depth = MIN_BITSHIFT_BITS; // 1 bit: 2^1 / 2 = 1 level
+        // 1 "bit": 2^1 / 2 = 1 level, so `floor` turns this into a hard gate at full scale.
+        let bit_depth = MIN_BITSHIFT_BITS;
 
-        let result = shift_sample(sample, bit_depth);
-
-        // 0.7 * 1 = 0.7, ceil = 1.0, 1.0 / 1 = 1.0
-        assert!(f32s_are_equal(result, 1.0));
+        // Anything below full scale floors to silence: 0.7 * 1 = 0.7, floor = 0.0, 0.0 / 1 = 0.0
+        assert!(f32s_are_equal(shift_sample(0.7, bit_depth), 0.0));
+        // Only a full-scale sample survives: 1.0 * 1 = 1.0, floor = 1.0, 1.0 / 1 = 1.0
+        assert!(f32s_are_equal(shift_sample(1.0, bit_depth), 1.0));
     }
 
     #[test]
     fn shift_sample_handles_max_bit_depth() {
         let sample = 0.5;
-        let bit_depth = MAX_BITSHIFT_BITS; // 16 bits: 2^16 / 2 = 32768 levels
+        let bit_depth = MAX_BITSHIFT_BITS; // 12 "bits": 2^12 / 2 = 2048 levels
 
         let result = shift_sample(sample, bit_depth);
 
-        // 0.5 * 32768 = 16384.0, ceil = 16384.0, 16384.0 / 32768 = 0.5
+        // 0.5 * 2048 = 1024.0, floor = 1024.0, 1024.0 / 2048 = 0.5
         assert!(f32s_are_equal(result, 0.5));
     }
 
@@ -132,8 +132,8 @@ mod tests {
 
         let result = shift_sample(sample, bit_depth);
 
-        // 0.6 * 2 = 1.2, ceil = 2.0, 2.0 / 2 = 1.0
-        assert!(f32s_are_equal(result, 1.0));
+        // 0.6 * 2 = 1.2, floor = 1.0, 1.0 / 2 = 0.5
+        assert!(f32s_are_equal(result, 0.5));
     }
 
     #[test]
@@ -143,8 +143,8 @@ mod tests {
 
         let result = shift_sample(sample, bit_depth);
 
-        // abs(-0.7) * 4 = 2.8, ceil = 3.0, 3.0 / 4 = 0.75, then negated
-        assert!(f32s_are_equal(result, -0.75));
+        // abs(-0.7) * 4 = 2.8, floor = 2.0, 2.0 / 4 = 0.5, then negated
+        assert!(f32s_are_equal(result, -0.5));
     }
 
     #[test]
@@ -154,8 +154,8 @@ mod tests {
 
         let result = shift_sample(sample, bit_depth);
 
-        // 0.1 * 4 = 0.4, ceil = 1.0, 1.0 / 4 = 0.25
-        assert!(f32s_are_equal(result, 0.25));
+        // 0.1 * 4 = 0.4, floor = 0.0, 0.0 / 4 = 0.0 — sub-quantum values floor to silence
+        assert!(f32s_are_equal(result, 0.0));
     }
 
     #[test]
@@ -165,7 +165,7 @@ mod tests {
 
         let result = shift_sample(sample, bit_depth);
 
-        // abs(-0.1) * 4 = 0.4, ceil = 1.0, 1.0 / 4 = 0.25, then negated
-        assert!(f32s_are_equal(result, -0.25));
+        // abs(-0.1) * 4 = 0.4, floor = 0.0 — sub-quantum values floor to silence
+        assert!(f32s_are_equal(result, 0.0));
     }
 }
