@@ -51,6 +51,7 @@ export component AccidentalSynth inherits Window {
     callback audio-buffer-size-changed(string);
     callback midi-input-port-changed(string);
     callback midi-input-channel-changed(string);
+    callback midi-effects-channel-changed(string);
     callback patch-changed(int);
     callback patch-saved(string);
     callback patch-deleted(string);
@@ -127,7 +128,7 @@ export component AccidentalSynth inherits Window {
     // Effects Panel Properties & Callbacks
     callback effect_enabled(int, bool);
     callback effect_parameter_changed(int, int, float);
-    in property <[EffectsValues]> effects_values;
+    in property <[EffectsValues]> effects-values;
 
     // Menubar
     callback open_manual();
@@ -221,6 +222,9 @@ export component AccidentalSynth inherits Window {
                 midi-input-channel-changed(channel) => {
                     midi-input-channel-changed(channel);
                 }
+                midi-effects-channel-changed(channel) => {
+                    midi-effects-channel-changed(channel);
+                }
                 patch-changed(patch_index) => {
                     patch-changed(patch-index);
                 }
@@ -309,14 +313,14 @@ export component AccidentalSynth inherits Window {
                                 lfo-phase-reset(lfo_index) => {
                                     lfo-phase-reset(lfo_index);
                                 }
-                                lfo-clock-sync-enabled(lfo_index, is_enabled) => {
-                                    lfo-clock-sync-enabled(lfo_index, is_enabled);
+                                lfo-clock-sync-enabled(lfo_index, is-enabled) => {
+                                    lfo-clock-sync-enabled(lfo_index, is-enabled);
                                 }
-                                lfo-key-sync-enabled(lfo_index, is_enabled) => {
-                                    lfo-key-sync-enabled(lfo_index, is_enabled);
+                                lfo-key-sync-enabled(lfo_index, is-enabled) => {
+                                    lfo-key-sync-enabled(lfo_index, is-enabled);
                                 }
-                                portamento-enabled(is_enabled) => {
-                                    portamento-enabled(is_enabled);
+                                portamento-enabled(is-enabled) => {
+                                    portamento-enabled(is-enabled);
                                 }
                                 portamento-time-changed(milliseconds) => {
                                     portamento-time-changed(milliseconds);
@@ -327,14 +331,14 @@ export component AccidentalSynth inherits Window {
                                 velocity-curve-changed(curve) => {
                                     velocity-curve-changed(curve);
                                 }
-                                hard-(is_enabled) => {
-                                    hard-sync-enabled(is_enabled);
+                                hard-(is-enabled) => {
+                                    hard-sync-enabled(is-enabled);
                                 }
-                                key-(is_enabled) => {
-                                    key-sync-enabled(is_enabled);
+                                key-(is-enabled) => {
+                                    key-sync-enabled(is-enabled);
                                 }
-                                sustain-enabled(is_enabled) => {
-                                    sustain-enabled(is_enabled);
+                                sustain-enabled(is-enabled) => {
+                                    sustain-enabled(is-enabled);
                                 }
                                 output-balance-update(value) => {
                                     output-balance-update(value);
@@ -412,11 +416,11 @@ export component AccidentalSynth inherits Window {
                             lfo-phase-reset(lfo_index) => {
                                 lfo-phase-reset(lfo_index);
                             }
-                            lfo-clock-sync-enabled(lfo_index, is_enabled) => {
-                                lfo-clock-sync-enabled(lfo_index, is_enabled);
+                            lfo-clock-sync-enabled(lfo_index, is-enabled) => {
+                                lfo-clock-sync-enabled(lfo_index, is-enabled);
                             }
-                            lfo-key-sync-enabled(lfo_index, is_enabled) => {
-                                lfo-key-sync-enabled(lfo_index, is_enabled);
+                            lfo-key-sync-enabled(lfo_index, is-enabled) => {
+                                lfo-key-sync-enabled(lfo_index, is-enabled);
                             }
                         }
                     }
@@ -425,7 +429,7 @@ export component AccidentalSynth inherits Window {
                 Tab {
                     title: Theme.tab-title-effects;
                     EffectsPanel {
-                        effects_values: effects_values;
+                        effects-values: effects-values;
                         effect_enabled(effect_index, is_enable) => {
                             effect_enabled(effect_index, is_enable);
                         }

@@ -7,7 +7,7 @@ use crate::constants::{
     PROGRAM_CHANGE_VALUE_BYTE_INDEX, RAW_CHANNEL_TO_USER_READABLE_CHANNEL_OFFSET,
 };
 use crate::{Status, control_change};
-use accsyn_core::midi_events::MidiEvent;
+use accsyn_core::midi_events::{CC, FxCC, MidiEvent};
 use anyhow::Result;
 use crossbeam_channel::Sender;
 use midir::{MidiInput, MidiInputConnection, MidiInputPort};
@@ -15,7 +15,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 pub(crate) fn create_midi_input_listener(
     input_port: &MidiInputPort,
-    current_channel_arc: Arc<Mutex<Option<u8>>>,
+    current_input_channel_arc: Arc<Mutex<Option<u8>>>,
+    current_effects_channel_arc: Arc<Mutex<Option<u8>>>,
     midi_message_sender: Sender<MidiEvent>,
     current_note_arc: Arc<Mutex<Option<u8>>>,
 ) -> Result<MidiInputConnection<()>> {
@@ -28,7 +29,8 @@ pub(crate) fn create_midi_input_listener(
         move |_, message, ()| {
             process_midi_message(
                 message,
-                &current_channel_arc,
+                &current_input_channel_arc,
+                &current_effects_channel_arc,
                 &midi_message_sender,
                 &current_note_arc,
             );
@@ -41,7 +43,8 @@ pub(crate) fn create_midi_input_listener(
 
 pub(crate) fn process_midi_message(
     message: &[u8],
-    current_channel_arc: &Arc<Mutex<Option<u8>>>,
+    current_input_channel_arc: &Arc<Mutex<Option<u8>>>,
+    current_effects_channel_arc: &Arc<Mutex<Option<u8>>>,
     midi_message_sender: &Sender<MidiEvent>,
     current_note_arc: &Arc<Mutex<Option<u8>>>,
 ) {
@@ -49,61 +52,94 @@ pub(crate) fn process_midi_message(
         return;
     }
 
+    let is_channel_message = NON_CHANNEL_MESSAGE_BYTES
+        .binary_search(&message[0])
+        .is_err();
     let message_channel = channel_from_status_byte(message[MESSAGE_STATUS_BYTE_INDEX]);
 
-    if NON_CHANNEL_MESSAGE_BYTES
-        .binary_search(&message[0])
-        .is_err()
-        && !message_channel_matches_current_channel(message_channel, current_channel_arc)
-    {
+    let current_input_channel = current_input_channel_arc
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    let message_is_input_channel =
+        valid_input_message_channel(message_channel, *current_input_channel);
+    let current_effects_channel = current_effects_channel_arc
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    let message_is_effects_channel =
+        valid_effects_message_channel(message_channel, *current_effects_channel);
+
+    if is_channel_message && !message_is_input_channel && !message_is_effects_channel {
         log::trace!(target: "midi::input", "Dropping message {message:?} for non-matching channel {message_channel}");
         return;
     }
 
-    let Some(event) = event_from_message_status(message, current_note_arc) else {
+    let Some(event) = event_from_message_status(
+        message,
+        message_is_input_channel,
+        message_is_effects_channel,
+        current_note_arc,
+    ) else {
         return;
     };
 
     if let Err(err) = midi_message_sender.send(event) {
         log::error!(
-            target: "midi::input",
-            "Could not send MIDI message to the synthesizer module: {err}"
+        target: "midi::input",
+        "Could not send MIDI message to the synthesizer module: {err}"
         );
     }
 }
 
-fn message_channel_matches_current_channel(
-    message_channel: u8,
-    current_channel_arc: &Arc<Mutex<Option<u8>>>,
-) -> bool {
-    let current_channel = current_channel_arc
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner);
-
+fn valid_input_message_channel(message_channel: u8, current_channel: Option<u8>) -> bool {
     if current_channel.is_none() {
         return true;
     }
-    if let Some(channel) = *current_channel
+
+    if let Some(channel) = current_channel
         && channel == message_channel
     {
         return true;
-    }
+    };
+
+    false
+}
+
+fn valid_effects_message_channel(message_channel: u8, current_channel: Option<u8>) -> bool {
+    if let Some(channel) = current_channel
+        && channel == message_channel
+    {
+        return true;
+    };
 
     false
 }
 
 fn event_from_message_status(
     message: &[u8],
+    is_input_channel: bool,
+    is_effects_channel: bool,
     current_note_arc: &Arc<Mutex<Option<u8>>>,
 ) -> Option<MidiEvent> {
     match message_status_from_status_byte(message[MESSAGE_STATUS_BYTE_INDEX]) {
         Status::NoteOn => process_note_on_message(message, current_note_arc),
         Status::NoteOff => process_note_off_message(message, current_note_arc),
-        Status::ControlChange => process_cc_message(message),
+        Status::ControlChange => {
+            let input_cc = if is_input_channel {
+                process_input_cc_message(message)
+            } else {
+                None
+            };
+            let effect_cc = if is_effects_channel {
+                process_effects_cc_message(message)
+            } else {
+                None
+            };
+            Some(MidiEvent::ControlChange(input_cc, effect_cc))
+        }
         Status::PitchBend => process_pitch_bend_message(message),
-        Status::Stop => Some(MidiEvent::Stop),
         Status::ProgramChange => process_program_change_message(message),
         Status::ChannelPressure => process_channel_pressure_message(message),
+        Status::Stop => Some(MidiEvent::Stop),
         Status::Clock => Some(MidiEvent::Clock),
         Status::Reset => Some(MidiEvent::Reset),
         _ => {
@@ -131,12 +167,18 @@ fn process_pitch_bend_message(message: &[u8]) -> Option<MidiEvent> {
     Some(MidiEvent::PitchBend(pitch_bend_amount))
 }
 
-fn process_cc_message(message: &[u8]) -> Option<MidiEvent> {
+fn process_input_cc_message(message: &[u8]) -> Option<CC> {
     let cc_number = *message.get(CC_MESSAGE_NUMBER_BYTE_INDEX)?;
     let cc_value = *message.get(CC_MESSAGE_VALUE_BYTE_INDEX)?;
     log::trace!(target: "midi::input", "CC Message number {cc_number} value {cc_value} received");
-    control_change::get_supported_cc_from_cc_number(cc_number, cc_value)
-        .map(MidiEvent::ControlChange)
+    control_change::get_supported_input_cc_from_cc_number(cc_number, cc_value)
+}
+
+fn process_effects_cc_message(message: &[u8]) -> Option<FxCC> {
+    let cc_number = *message.get(CC_MESSAGE_NUMBER_BYTE_INDEX)?;
+    let cc_value = *message.get(CC_MESSAGE_VALUE_BYTE_INDEX)?;
+    log::trace!(target: "midi::input", "Effects CC Message number {cc_number} value {cc_value} received");
+    control_change::get_supported_effects_cc_from_cc_number(cc_number, cc_value)
 }
 
 fn process_note_off_message(
@@ -226,10 +268,17 @@ mod tests {
         current_note: Option<u8>,
     ) -> (Option<MidiEvent>, Option<u8>) {
         let (tx, rx) = unbounded::<MidiEvent>();
-        let channel_arc = Arc::new(Mutex::new(current_channel));
+        let input_channel_arc = Arc::new(Mutex::new(current_channel));
+        let effects_channel_arc = Arc::new(Mutex::new(None));
         let note_arc = Arc::new(Mutex::new(current_note));
 
-        process_midi_message(message, &channel_arc, &tx, &note_arc);
+        process_midi_message(
+            message,
+            &input_channel_arc,
+            &effects_channel_arc,
+            &tx,
+            &note_arc,
+        );
 
         let event = rx.try_recv().ok();
         let resulting_note = *note_arc.lock().unwrap();
@@ -380,7 +429,10 @@ mod tests {
     #[test]
     fn control_change_maps_a_supported_cc_number() {
         let (event, _) = process(&[0xB0, 1, 100], None, None);
-        assert_eq!(event, Some(MidiEvent::ControlChange(CC::ModWheel(100))));
+        assert_eq!(
+            event,
+            Some(MidiEvent::ControlChange(Some(CC::ModWheel(100)), None))
+        );
     }
 
     #[test]

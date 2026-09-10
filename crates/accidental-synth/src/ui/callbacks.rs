@@ -30,7 +30,8 @@ pub fn register_callbacks(
     settings::callback_output_soft_clip_enabled(ui_weak, synthesizer_update_sender.clone());
     settings::callback_polarity_flipped(ui_weak, synthesizer_update_sender.clone());
     settings::callback_midi_input_channel_changed(ui_weak, midi_update_sender.clone());
-    settings::callback_midi_input_port_changed(ui_weak, midi_update_sender);
+    settings::callback_midi_input_port_changed(ui_weak, midi_update_sender.clone());
+    settings::callback_midi_effects_channel_changed(ui_weak, midi_update_sender.clone());
     settings::callback_audio_output_device_changed(ui_weak, audio_output_device_sender.clone());
     settings::callback_audio_output_left_channel_changed(
         ui_weak,

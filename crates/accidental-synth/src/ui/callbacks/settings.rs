@@ -30,6 +30,22 @@ pub fn callback_midi_input_channel_changed(
     }
 }
 
+pub fn callback_midi_effects_channel_changed(
+    ui_weak: &Weak<AccidentalSynth>,
+    midi_update_sender: Sender<MidiDeviceUpdateEvents>,
+) {
+    if let Some(ui) = ui_weak.upgrade() {
+        ui.on_midi_effects_channel_changed(move |channel| {
+            log::trace!(target: "ui::settings", "callback_midi_effects_channel_changed(): Sending \
+            MidiDeviceUpdateEvents::UIMidiEffectsChannelIndex : {channel}");
+            midi_update_sender.send(MidiDeviceUpdateEvents::UIMidiEffectsChannelIndex(channel.to_string())).expect(
+                "callback_midi_effects_port_changed(): Could not send new midi effects port name update to the midi \
+                module. Exiting. ",
+            );
+        });
+    }
+}
+
 pub fn callback_midi_input_port_changed(
     ui_weak: &Weak<AccidentalSynth>,
     midi_update_sender: Sender<MidiDeviceUpdateEvents>,

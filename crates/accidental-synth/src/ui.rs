@@ -394,8 +394,10 @@ fn slint_midi_port_from_ui_midi_port(midi_port_values: &UIMidiPort) -> MidiPort 
     MidiPort {
         input_ports: vec_to_model_rc_shared_string(&midi_port_values.input_ports),
         channels: vec_to_model_rc_shared_string(&midi_port_values.channels),
+        effects_channels: vec_to_model_rc_shared_string(&midi_port_values.effects_channels),
         input_port_index: midi_port_values.input_port_index,
-        channel_index: midi_port_values.channel_index,
+        input_channel_index: midi_port_values.input_channel_index,
+        effects_channel_index: midi_port_values.effects_channel_index,
     }
 }
 

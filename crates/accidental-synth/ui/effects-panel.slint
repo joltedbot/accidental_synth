@@ -30,7 +30,7 @@ import {
 
 export component EffectsPanel inherits Panel {
     in property <string> title;
-    in property <[EffectsValues]> effects_values;
+    in property <[EffectsValues]> effects-values;
 
     callback effect_enabled(int, bool);
     callback effect_parameter_changed(int, int, float);
@@ -48,10 +48,10 @@ export component EffectsPanel inherits Panel {
 
                 Saturation {
                     effect-index: 0;
-                    effect_values: effects_values[self.effect-index];
+                    effects-values: effects-values[self.effect-index];
 
-                    effect_enabled(effect-index, is_enabled) => {
-                        effect_enabled(effect-index, is_enabled);
+                    effect_enabled(effect-index, is-enabled) => {
+                        effect_enabled(effect-index, is-enabled);
                     }
                     effect_parameter_changed(effect_index, parameter_index, value) => {
                         effect_parameter_changed(effect_index, parameter_index, value);
@@ -65,10 +65,10 @@ export component EffectsPanel inherits Panel {
 
                 Compressor {
                     effect-index: 1;
-                    effect_values: effects_values[self.effect-index];
+                    effects-values: effects-values[self.effect-index];
 
-                    effect_enabled(effect-index, is_enabled) => {
-                        effect_enabled(effect-index, is_enabled);
+                    effect_enabled(effect-index, is-enabled) => {
+                        effect_enabled(effect-index, is-enabled);
                     }
                     effect_parameter_changed(effect_index, parameter_index, value) => {
                         effect_parameter_changed(effect_index, parameter_index, value);
@@ -82,10 +82,10 @@ export component EffectsPanel inherits Panel {
 
                 Wavefolder {
                     effect-index: 2;
-                    effect_values: effects_values[self.effect-index];
+                    effects-values: effects-values[self.effect-index];
 
-                    effect_enabled(effect-index, is_enabled) => {
-                        effect_enabled(effect-index, is_enabled);
+                    effect_enabled(effect-index, is-enabled) => {
+                        effect_enabled(effect-index, is-enabled);
                     }
                     effect_parameter_changed(effect_index, parameter_index, value) => {
                         effect_parameter_changed(effect_index, parameter_index, value);
@@ -99,10 +99,10 @@ export component EffectsPanel inherits Panel {
 
                 BitCrusher {
                     effect-index: 3;
-                    effect_values: effects_values[self.effect-index];
+                    effects-values: effects-values[self.effect-index];
 
-                    effect_enabled(effect-index, is_enabled) => {
-                        effect_enabled(effect-index, is_enabled);
+                    effect_enabled(effect-index, is-enabled) => {
+                        effect_enabled(effect-index, is-enabled);
                     }
                     effect_parameter_changed(effect_index, parameter_index, value) => {
                         effect_parameter_changed(effect_index, parameter_index, value);
@@ -116,10 +116,10 @@ export component EffectsPanel inherits Panel {
 
                 Clipper {
                     effect-index: 4;
-                    effect_values: effects_values[self.effect-index];
+                    effects-values: effects-values[self.effect-index];
 
-                    effect_enabled(effect-index, is_enabled) => {
-                        effect_enabled(effect-index, is_enabled);
+                    effect_enabled(effect-index, is-enabled) => {
+                        effect_enabled(effect-index, is-enabled);
                     }
                     effect_parameter_changed(effect_index, parameter_index, value) => {
                         effect_parameter_changed(effect_index, parameter_index, value);
@@ -140,10 +140,10 @@ export component EffectsPanel inherits Panel {
 
                 Gate {
                     effect-index: 5;
-                    effect_values: effects_values[self.effect-index];
+                    effects-values: effects-values[self.effect-index];
 
-                    effect_enabled(effect-index, is_enabled) => {
-                        effect_enabled(effect-index, is_enabled);
+                    effect_enabled(effect-index, is-enabled) => {
+                        effect_enabled(effect-index, is-enabled);
                     }
                     effect_parameter_changed(effect_index, parameter_index, value) => {
                         effect_parameter_changed(effect_index, parameter_index, value);
@@ -157,10 +157,10 @@ export component EffectsPanel inherits Panel {
 
                 Rectifier {
                     effect-index: 6;
-                    effect_values: effects_values[self.effect-index];
+                    effects-values: effects-values[self.effect-index];
 
-                    effect_enabled(effect-index, is_enabled) => {
-                        effect_enabled(effect-index, is_enabled);
+                    effect_enabled(effect-index, is-enabled) => {
+                        effect_enabled(effect-index, is-enabled);
                     }
                     effect_parameter_changed(effect_index, parameter_index, value) => {
                         effect_parameter_changed(effect_index, parameter_index, value);
@@ -174,10 +174,10 @@ export component EffectsPanel inherits Panel {
 
                 Chorus {
                     effect-index: 7;
-                    effect_values: effects_values[self.effect-index];
+                    effects-values: effects-values[self.effect-index];
 
-                    effect_enabled(effect-index, is_enabled) => {
-                        effect_enabled(effect-index, is_enabled);
+                    effect_enabled(effect-index, is-enabled) => {
+                        effect_enabled(effect-index, is-enabled);
                     }
                     effect_parameter_changed(effect_index, parameter_index, value) => {
                         effect_parameter_changed(effect_index, parameter_index, value);
@@ -191,10 +191,10 @@ export component EffectsPanel inherits Panel {
 
                 Flanger {
                     effect-index: 8;
-                    effect_values: effects_values[self.effect-index];
+                    effects-values: effects-values[self.effect-index];
 
-                    effect_enabled(effect-index, is_enabled) => {
-                        effect_enabled(effect-index, is_enabled);
+                    effect_enabled(effect-index, is-enabled) => {
+                        effect_enabled(effect-index, is-enabled);
                     }
                     effect_parameter_changed(effect_index, parameter_index, value) => {
                         effect_parameter_changed(effect_index, parameter_index, value);
@@ -208,10 +208,10 @@ export component EffectsPanel inherits Panel {
 
                 Phaser {
                     effect-index: 9;
-                    effect_values: effects_values[self.effect-index];
+                    effects-values: effects-values[self.effect-index];
 
-                    effect_enabled(effect-index, is_enabled) => {
-                        effect_enabled(effect-index, is_enabled);
+                    effect_enabled(effect-index, is-enabled) => {
+                        effect_enabled(effect-index, is-enabled);
                     }
                     effect_parameter_changed(effect_index, parameter_index, value) => {
                         effect_parameter_changed(effect_index, parameter_index, value);
@@ -238,10 +238,10 @@ export component EffectsPanel inherits Panel {
 
             AutoPan {
                 effect-index: 10;
-                effect_values: effects_values[self.effect-index];
+                effects-values: effects-values[self.effect-index];
 
-                effect_enabled(effect-index, is_enabled) => {
-                    effect_enabled(effect-index, is_enabled);
+                effect_enabled(effect-index, is-enabled) => {
+                    effect_enabled(effect-index, is-enabled);
                 }
                 effect_parameter_changed(effect_index, parameter_index, value) => {
                     effect_parameter_changed(effect_index, parameter_index, value);
@@ -255,10 +255,10 @@ export component EffectsPanel inherits Panel {
 
             Tremolo {
                 effect-index: 11;
-                effect_values: effects_values[self.effect-index];
+                effects-values: effects-values[self.effect-index];
 
-                effect_enabled(effect-index, is_enabled) => {
-                    effect_enabled(effect-index, is_enabled);
+                effect_enabled(effect-index, is-enabled) => {
+                    effect_enabled(effect-index, is-enabled);
                 }
                 effect_parameter_changed(effect_index, parameter_index, value) => {
                     effect_parameter_changed(effect_index, parameter_index, value);
@@ -272,10 +272,10 @@ export component EffectsPanel inherits Panel {
 
             Delay {
                 effect-index: 12;
-                effect_values: effects_values[self.effect-index];
+                effects-values: effects-values[self.effect-index];
 
-                effect_enabled(effect-index, is_enabled) => {
-                    effect_enabled(effect-index, is_enabled);
+                effect_enabled(effect-index, is-enabled) => {
+                    effect_enabled(effect-index, is-enabled);
                 }
                 effect_parameter_changed(effect_index, parameter_index, value) => {
                     effect_parameter_changed(effect_index, parameter_index, value);
@@ -289,10 +289,10 @@ export component EffectsPanel inherits Panel {
 
             Reverb {
                 effect-index: 13;
-                effect_values: effects_values[self.effect-index];
+                effects-values: effects-values[self.effect-index];
 
-                effect_enabled(effect-index, is_enabled) => {
-                    effect_enabled(effect-index, is_enabled);
+                effect_enabled(effect-index, is-enabled) => {
+                    effect_enabled(effect-index, is-enabled);
                 }
                 effect_parameter_changed(effect_index, parameter_index, value) => {
                     effect_parameter_changed(effect_index, parameter_index, value);
@@ -306,10 +306,10 @@ export component EffectsPanel inherits Panel {
 
             Filter {
                 effect-index: 14;
-                effect_values: effects_values[self.effect-index];
+                effects-values: effects-values[self.effect-index];
 
-                effect_enabled(effect-index, is_enabled) => {
-                    effect_enabled(effect-index, is_enabled);
+                effect_enabled(effect-index, is-enabled) => {
+                    effect_enabled(effect-index, is-enabled);
                 }
                 effect_parameter_changed(effect_index, parameter_index, value) => {
                     effect_parameter_changed(effect_index, parameter_index, value);

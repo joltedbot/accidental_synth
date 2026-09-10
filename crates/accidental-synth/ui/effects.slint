@@ -13,7 +13,7 @@ import { Switch } from "std-widgets.slint";
 import { PatchState, Constant } from "constants.slint";
 
 export struct EffectsValues {
-    is_enabled: bool,
+    is-enabled: bool,
     parameters: [float],
 }
 
@@ -23,7 +23,7 @@ export component EffectBox inherits VerticalLayout {
     in property <length> box-width: Theme.effect-box-width;
     in property <length> box-height: Theme.effect-box-height;
     callback effect_enabled(int, bool);
-    in-out property <bool> is_enabled: false;
+    in-out property <bool> is-enabled: false;
     property <int> patch_gen: PatchState.generation;
 
     padding: Theme.effect-box-padding;
@@ -33,10 +33,10 @@ export component EffectBox inherits VerticalLayout {
     alignment: start;
 
     changed patch_gen => {
-        effect-enable.checked = root.is_enabled;
+        effect-enable.checked = root.is-enabled;
     }
-    changed is_enabled => {
-        effect-enable.checked = root.is_enabled;
+    changed is-enabled => {
+        effect-enable.checked = root.is-enabled;
     }
 
     VerticalLayout {
@@ -51,9 +51,9 @@ export component EffectBox inherits VerticalLayout {
             }
 
             effect-enable := Switch {
-                checked: root.is_enabled;
+                checked: root.is-enabled;
                 toggled() => {
-                    is_enabled = effect-enable.checked;
+                    is-enabled = effect-enable.checked;
                     effect_enabled(effect-index, self.checked);
                 }
             }
@@ -63,20 +63,24 @@ export component EffectBox inherits VerticalLayout {
 
 export component Saturation inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-saturation;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        type.enabled = self.is_enabled;
-        amount.enabled = self.is_enabled;
-        gain.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        type.enabled = self.is-enabled;
+        amount.enabled = self.is-enabled;
+        gain.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -89,7 +93,7 @@ export component Saturation inherits EffectBox {
             value-list: Constant.SATURATION_MODES;
             dropdown-width: Theme.effect-dropdown-width;
             enabled: false;
-            value-index: round(effect_values.parameters[0] * (Constant.SATURATION_MODES.length - 1));
+            value-index: round(effects-values.parameters[0] * (Constant.SATURATION_MODES.length - 1));
             drop_down_changed(index, name) => {
                 effect_parameter_changed(root.effect-index, 0, index / (Constant.SATURATION_MODES.length - 1));
             }
@@ -98,7 +102,7 @@ export component Saturation inherits EffectBox {
         amount := HorizontalParameterSlider {
             enabled: false;
             slider-width: 230px;
-            value: effect_values.parameters[1];
+            value: effects-values.parameters[1];
             label: Theme.saturation-parameter2;
             horizontal-parameter-slider-changed(amount) => {
                 effect_parameter_changed(root.effect-index, 1, amount);
@@ -109,7 +113,7 @@ export component Saturation inherits EffectBox {
             enabled: false;
             slider-width: 230px;
             label: Theme.saturation-parameter3;
-            value: effect_values.parameters[2];
+            value: effects-values.parameters[2];
             horizontal-parameter-slider-changed(amount) => {
                 effect_parameter_changed(root.effect-index, 2, amount);
             }
@@ -119,21 +123,25 @@ export component Saturation inherits EffectBox {
 
 export component Compressor inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-compressor;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        threshold.enabled = self.is_enabled;
-        ratio.enabled = self.is_enabled;
-        postgain.enabled = self.is_enabled;
-        blend.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        threshold.enabled = self.is-enabled;
+        ratio.enabled = self.is-enabled;
+        postgain.enabled = self.is-enabled;
+        blend.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -141,7 +149,7 @@ export component Compressor inherits EffectBox {
     threshold := HorizontalParameterSlider {
         slider-width: 230px;
         label: Theme.compressor-parameter1;
-        value: effect_values.parameters[0];
+        value: effects-values.parameters[0];
         enabled: false;
         horizontal-parameter-slider-changed(theshold) => {
             effect_parameter_changed(parent.effect-index, 0, theshold);
@@ -152,7 +160,7 @@ export component Compressor inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.compressor-parameter2;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
         }
@@ -161,7 +169,7 @@ export component Compressor inherits EffectBox {
     postgain := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
-        value: effect_values.parameters[2];
+        value: effects-values.parameters[2];
         label: Theme.compressor-parameter3;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 2, amount);
@@ -171,7 +179,7 @@ export component Compressor inherits EffectBox {
     blend := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
-        value: effect_values.parameters[3];
+        value: effects-values.parameters[3];
         label: Theme.rectifier-blend;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 3, amount);
@@ -181,24 +189,28 @@ export component Compressor inherits EffectBox {
 
 export component Wavefolder inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-wavefolder;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
+
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
+    }
 
     changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+        root.is-enabled = effects-values.is-enabled;
     }
 
     init => {
         negative-amount.enabled = false;
     }
 
-    changed is_enabled => {
-        amount.enabled = self.is_enabled;
-        negative-switch.enabled = self.is_enabled;
-        negative-amount.enabled = (self.is_enabled && negative-switch.is-checked) ? true : false;
+    changed is-enabled => {
+        amount.enabled = self.is-enabled;
+        negative-switch.enabled = self.is-enabled;
+        negative-amount.enabled = (self.is-enabled && negative-switch.is-checked) ? true : false;
     }
 
     HorizontalSpacer { }
@@ -206,19 +218,19 @@ export component Wavefolder inherits EffectBox {
     amount := HorizontalParameterSlider {
         slider-width: 230px;
         label: Theme.wavefolder-parameter1;
-        value: effect_values.parameters[0];
-        enabled: parent.is_enabled;
+        value: effects-values.parameters[0];
+        enabled: parent.is-enabled;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 0, amount);
         }
     }
 
     negative-switch := ToggleSwitch {
-        enabled: parent.is_enabled;
+        enabled: parent.is-enabled;
         label: Theme.wavefolder-parameter2-switch;
-        checked: effect_values.parameters[1] > 0.0;
+        checked: effects-values.parameters[1] > 0.0;
         toggle_switch_updated(enabled) => {
-            negative-amount.enabled = parent.is_enabled && enabled ? true : false;
+            negative-amount.enabled = parent.is-enabled && enabled ? true : false;
             if (enabled) {
                 effect_parameter_changed(parent.effect-index, 1,  Constant.EFFECT_ENABLED_VALUE);
             } else {
@@ -229,7 +241,7 @@ export component Wavefolder inherits EffectBox {
 
     negative-amount := HorizontalParameterSlider {
         slider-width: 230px;
-        value: effect_values.parameters[2];
+        value: effects-values.parameters[2];
         label: Theme.wavefolder-parameter2;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 2, amount);
@@ -239,20 +251,24 @@ export component Wavefolder inherits EffectBox {
 
 export component BitCrusher inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-bitcrusher;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        bits.enabled = self.is_enabled;
-        cut.enabled = self.is_enabled;
-        blend.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        bits.enabled = self.is-enabled;
+        cut.enabled = self.is-enabled;
+        blend.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -260,7 +276,7 @@ export component BitCrusher inherits EffectBox {
     bits := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
-        value: effect_values.parameters[0];
+        value: effects-values.parameters[0];
         label: Theme.bitcrusher-parameter1;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 0, amount);
@@ -270,7 +286,7 @@ export component BitCrusher inherits EffectBox {
     cut := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         label: Theme.rectifier-cut;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
@@ -280,7 +296,7 @@ export component BitCrusher inherits EffectBox {
     blend := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
-        value: effect_values.parameters[2];
+        value: effects-values.parameters[2];
         label: Theme.rectifier-blend;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 2, amount);
@@ -290,21 +306,25 @@ export component BitCrusher inherits EffectBox {
 
 export component Clipper inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-clipper;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        threshold.enabled = self.is_enabled;
-        pregain.enabled = self.is_enabled;
-        postgain.enabled = self.is_enabled;
-        notch.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        threshold.enabled = self.is-enabled;
+        pregain.enabled = self.is-enabled;
+        postgain.enabled = self.is-enabled;
+        notch.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -312,7 +332,7 @@ export component Clipper inherits EffectBox {
     threshold := HorizontalParameterSlider {
         slider-width: 230px;
         label: Theme.clipper-parameter1;
-        value: effect_values.parameters[0];
+        value: effects-values.parameters[0];
         enabled: false;
         horizontal-parameter-slider-changed(theshold) => {
             effect_parameter_changed(parent.effect-index, 0, theshold);
@@ -322,7 +342,7 @@ export component Clipper inherits EffectBox {
     pregain := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         label: Theme.clipper-parameter2;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
@@ -332,7 +352,7 @@ export component Clipper inherits EffectBox {
     postgain := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
-        value: effect_values.parameters[2];
+        value: effects-values.parameters[2];
         label: Theme.clipper-parameter3;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 2, amount);
@@ -342,7 +362,7 @@ export component Clipper inherits EffectBox {
     notch := ToggleSwitch {
         enabled: false;
         label: Theme.clipper-parameter4;
-        checked: effect_values.parameters[3] > 0.0;
+        checked: effects-values.parameters[3] > 0.0;
         toggle_switch_updated(enabled) => {
             if (enabled) {
                 effect_parameter_changed(parent.effect-index, 3, Constant.EFFECT_ENABLED_VALUE);
@@ -355,21 +375,25 @@ export component Clipper inherits EffectBox {
 
 export component Gate inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-gate;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        threshold.enabled = self.is_enabled;
-        pregain.enabled = self.is_enabled;
-        postgain.enabled = self.is_enabled;
-        notch.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        threshold.enabled = self.is-enabled;
+        pregain.enabled = self.is-enabled;
+        postgain.enabled = self.is-enabled;
+        notch.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -377,7 +401,7 @@ export component Gate inherits EffectBox {
     threshold := HorizontalParameterSlider {
         slider-width: 230px;
         label: Theme.gate-parameter1;
-        value: effect_values.parameters[0];
+        value: effects-values.parameters[0];
         enabled: false;
         horizontal-parameter-slider-changed(theshold) => {
             effect_parameter_changed(parent.effect-index, 0, theshold);
@@ -387,7 +411,7 @@ export component Gate inherits EffectBox {
     pregain := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         label: Theme.gate-parameter2;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
@@ -397,7 +421,7 @@ export component Gate inherits EffectBox {
     postgain := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
-        value: effect_values.parameters[2];
+        value: effects-values.parameters[2];
         label: Theme.gate-parameter3;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 2, amount);
@@ -407,7 +431,7 @@ export component Gate inherits EffectBox {
     notch := ToggleSwitch {
         enabled: false;
         label: Theme.clipper-parameter4;
-        checked: effect_values.parameters[3] > 0.0;
+        checked: effects-values.parameters[3] > 0.0;
         toggle_switch_updated(enabled) => {
             if (enabled) {
                 effect_parameter_changed(parent.effect-index, 3, Constant.EFFECT_ENABLED_VALUE);
@@ -420,26 +444,30 @@ export component Gate inherits EffectBox {
 
 export component Rectifier inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-rectifier;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        full_wave.enabled = self.is_enabled;
-        blend.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        full_wave.enabled = self.is-enabled;
+        blend.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
 
     full_wave := ToggleSwitch {
         enabled: false;
-        checked: effect_values.parameters[0] > 0.0;
+        checked: effects-values.parameters[0] > 0.0;
         label: self.checked ? Theme.rectifier-parameter1-on : Theme.rectifier-parameter1-off;
         toggle_switch_updated(enabled) => {
             if (enabled) {
@@ -453,7 +481,7 @@ export component Rectifier inherits EffectBox {
     blend := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         label: Theme.rectifier-blend;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
@@ -463,20 +491,24 @@ export component Rectifier inherits EffectBox {
 
 export component AutoPan inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-autopan;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        rate.enabled = self.is_enabled;
-        width.enabled = self.is_enabled;
-        waveshape.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        rate.enabled = self.is-enabled;
+        width.enabled = self.is-enabled;
+        waveshape.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -485,7 +517,7 @@ export component AutoPan inherits EffectBox {
         slider-width: 230px;
         label: Theme.autopan-parameter1;
         enabled: false;
-        value: effect_values.parameters[0];
+        value: effects-values.parameters[0];
         horizontal-parameter-slider-changed(theshold) => {
             effect_parameter_changed(parent.effect-index, 0, theshold);
         }
@@ -494,7 +526,7 @@ export component AutoPan inherits EffectBox {
     width := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         label: Theme.autopan-parameter2;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
@@ -505,7 +537,7 @@ export component AutoPan inherits EffectBox {
         label: Theme.lfo-label-wave-shape;
         value-list: Constant.OSC_WAVE_SHAPES;
         dropdown-width: Theme.effect-dropdown-width;
-        value_index: round(effect_values.parameters[2] * (Constant.OSC_WAVE_SHAPES.length - 1));
+        value_index: round(effects-values.parameters[2] * (Constant.OSC_WAVE_SHAPES.length - 1));
         enabled: false;
         drop_down_changed(index, name) => {
             effect_parameter_changed(root.effect-index, 2, index / (Constant.OSC_WAVE_SHAPES.length - 1));
@@ -515,20 +547,24 @@ export component AutoPan inherits EffectBox {
 
 export component Tremolo inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-tremolo;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        rate.enabled = self.is_enabled;
-        depth.enabled = self.is_enabled;
-        waveshape.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        rate.enabled = self.is-enabled;
+        depth.enabled = self.is-enabled;
+        waveshape.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -537,7 +573,7 @@ export component Tremolo inherits EffectBox {
         slider-width: 230px;
         label: Theme.tremolo-parameter1;
         enabled: false;
-        value: effect_values.parameters[0];
+        value: effects-values.parameters[0];
         horizontal-parameter-slider-changed(theshold) => {
             effect_parameter_changed(parent.effect-index, 0, theshold);
         }
@@ -546,7 +582,7 @@ export component Tremolo inherits EffectBox {
     depth := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         label: Theme.tremolo-parameter2;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
@@ -558,7 +594,7 @@ export component Tremolo inherits EffectBox {
         value-list: Constant.OSC_WAVE_SHAPES;
         dropdown-width: Theme.effect-dropdown-width;
         enabled: false;
-        value_index: round(effect_values.parameters[2] * (Constant.OSC_WAVE_SHAPES.length - 1));
+        value_index: round(effects-values.parameters[2] * (Constant.OSC_WAVE_SHAPES.length - 1));
         drop_down_changed(index, name) => {
             effect_parameter_changed(root.effect-index, 2, index / (Constant.OSC_WAVE_SHAPES.length - 1));
         }
@@ -567,21 +603,25 @@ export component Tremolo inherits EffectBox {
 
 export component Delay inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-delay;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        amount.enabled = self.is_enabled;
-        delay.enabled = self.is_enabled;
-        decay.enabled = self.is_enabled;
-        phaser.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        amount.enabled = self.is-enabled;
+        delay.enabled = self.is-enabled;
+        decay.enabled = self.is-enabled;
+        phaser.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -589,7 +629,7 @@ export component Delay inherits EffectBox {
     amount := HorizontalParameterSlider {
         slider-width: 230px;
         label: Theme.delay-parameter1;
-        value: effect_values.parameters[0];
+        value: effects-values.parameters[0];
         enabled: false;
         horizontal-parameter-slider-changed(theshold) => {
             effect_parameter_changed(parent.effect-index, 0, theshold);
@@ -600,7 +640,7 @@ export component Delay inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.delay-parameter2;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
         }
@@ -610,16 +650,16 @@ export component Delay inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.delay-parameter3;
-        value: effect_values.parameters[2];
+        value: effects-values.parameters[2];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 2, amount);
         }
     }
 
     phaser := ToggleSwitch {
-        enabled: parent.is_enabled;
+        enabled: parent.is-enabled;
         label: Theme.delay-parameter4;
-        checked: effect_values.parameters[3] > 0.0;
+        checked: effects-values.parameters[3] > 0.0;
         toggle_switch_updated(enabled) => {
             if (enabled) {
                 effect_parameter_changed(parent.effect-index, 3,  Constant.EFFECT_ENABLED_VALUE);
@@ -632,20 +672,24 @@ export component Delay inherits EffectBox {
 
 export component Reverb inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-reverb;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        amount.enabled = self.is_enabled;
-        size.enabled = self.is_enabled;
-        length.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        amount.enabled = self.is-enabled;
+        size.enabled = self.is-enabled;
+        length.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -653,7 +697,7 @@ export component Reverb inherits EffectBox {
     amount := HorizontalParameterSlider {
         slider-width: 230px;
         label: Theme.reverb-parameter1;
-        value: effect_values.parameters[0];
+        value: effects-values.parameters[0];
         enabled: false;
         horizontal-parameter-slider-changed(theshold) => {
             effect_parameter_changed(parent.effect-index, 0, theshold);
@@ -664,7 +708,7 @@ export component Reverb inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.reverb-parameter2;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
         }
@@ -674,7 +718,7 @@ export component Reverb inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.reverb-parameter3;
-        value: effect_values.parameters[2];
+        value: effects-values.parameters[2];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 2, amount);
         }
@@ -683,21 +727,25 @@ export component Reverb inherits EffectBox {
 
 export component Chorus inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-chorus;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        depth.enabled = self.is_enabled;
-        rate.enabled = self.is_enabled;
-        feedback.enabled = self.is_enabled;
-        blend.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        depth.enabled = self.is-enabled;
+        rate.enabled = self.is-enabled;
+        feedback.enabled = self.is-enabled;
+        blend.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -705,7 +753,7 @@ export component Chorus inherits EffectBox {
     depth := HorizontalParameterSlider {
         slider-width: 230px;
         label: Theme.chorus-parameter1;
-        value: effect_values.parameters[0];
+        value: effects-values.parameters[0];
         enabled: false;
         horizontal-parameter-slider-changed(theshold) => {
             effect_parameter_changed(parent.effect-index, 0, theshold);
@@ -716,7 +764,7 @@ export component Chorus inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.chorus-parameter2;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
         }
@@ -726,7 +774,7 @@ export component Chorus inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.chorus-parameter3;
-        value: effect_values.parameters[2];
+        value: effects-values.parameters[2];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 2, amount);
         }
@@ -736,7 +784,7 @@ export component Chorus inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.chorus-parameter4;
-        value: effect_values.parameters[3];
+        value: effects-values.parameters[3];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 3, amount);
         }
@@ -746,21 +794,25 @@ export component Chorus inherits EffectBox {
 
 export component Flanger inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-flanger;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        depth.enabled = self.is_enabled;
-        rate.enabled = self.is_enabled;
-        feedback.enabled = self.is_enabled;
-        blend.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        depth.enabled = self.is-enabled;
+        rate.enabled = self.is-enabled;
+        feedback.enabled = self.is-enabled;
+        blend.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -768,7 +820,7 @@ export component Flanger inherits EffectBox {
     depth := HorizontalParameterSlider {
         slider-width: 230px;
         label: Theme.flanger-parameter1;
-        value: effect_values.parameters[0];
+        value: effects-values.parameters[0];
         enabled: false;
         horizontal-parameter-slider-changed(theshold) => {
             effect_parameter_changed(parent.effect-index, 0, theshold);
@@ -779,7 +831,7 @@ export component Flanger inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.flanger-parameter2;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
         }
@@ -789,7 +841,7 @@ export component Flanger inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.flanger-parameter3;
-        value: effect_values.parameters[2];
+        value: effects-values.parameters[2];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 2, amount);
         }
@@ -799,7 +851,7 @@ export component Flanger inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.flanger-parameter4;
-        value: effect_values.parameters[3];
+        value: effects-values.parameters[3];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 3, amount);
         }
@@ -808,19 +860,23 @@ export component Flanger inherits EffectBox {
 
 export component Phaser inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-phaser;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        rate.enabled = self.is_enabled;
-        blend.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        rate.enabled = self.is-enabled;
+        blend.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -829,7 +885,7 @@ export component Phaser inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.flanger-parameter2;
-        value: effect_values.parameters[0];
+        value: effects-values.parameters[0];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 0, amount);
         }
@@ -839,7 +895,7 @@ export component Phaser inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.flanger-parameter4;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
         }
@@ -848,20 +904,24 @@ export component Phaser inherits EffectBox {
 
 export component Filter inherits EffectBox {
     callback effect_parameter_changed(int, int, float);
-    in property <EffectsValues> effect_values;
+    in property <EffectsValues> effects-values;
     property <int> patch_generation: PatchState.generation;
 
     title: Theme.effect-filter;
-    is_enabled: effect_values.is_enabled;
+    is-enabled: effects-values.is-enabled;
 
-    changed patch_generation => {
-        root.is_enabled = effect_values.is_enabled;
+    changed effects-values => {
+        root.is-enabled = effects-values.is-enabled;
     }
 
-    changed is_enabled => {
-        cutoff.enabled = self.is_enabled;
-        resonance.enabled = self.is_enabled;
-        modes.enabled = self.is_enabled;
+    changed patch_generation => {
+        root.is-enabled = effects-values.is-enabled;
+    }
+
+    changed is-enabled => {
+        cutoff.enabled = self.is-enabled;
+        resonance.enabled = self.is-enabled;
+        modes.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
@@ -869,7 +929,7 @@ export component Filter inherits EffectBox {
     cutoff := HorizontalParameterSlider {
         slider-width: 230px;
         label: Theme.filter-parameter1;
-        value: effect_values.parameters[0];
+        value: effects-values.parameters[0];
         enabled: false;
         horizontal-parameter-slider-changed(theshold) => {
             effect_parameter_changed(parent.effect-index, 0, theshold);
@@ -880,7 +940,7 @@ export component Filter inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         label: Theme.filter-parameter2;
-        value: effect_values.parameters[1];
+        value: effects-values.parameters[1];
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
         }
@@ -890,7 +950,7 @@ export component Filter inherits EffectBox {
         label: Theme.filter-parameter3;
         value-list: Constant.FILTER_MODES;
         dropdown-width: Theme.effect-dropdown-width;
-        value_index: round(effect_values.parameters[2] * (Constant.FILTER_MODES.length - 1));
+        value_index: round(effects-values.parameters[2] * (Constant.FILTER_MODES.length - 1));
         enabled: false;
         drop_down_changed(index, name) => {
             effect_parameter_changed(root.effect-index, 2, index / (Constant.FILTER_MODES.length - 1));

@@ -63,9 +63,14 @@ pub fn start_ui_update_listener(
                     midi_port_values.input_port_index = index;
                     set_midi_port_values(&ui_weak_thread, &values.midi_port);
                 }
-                UIUpdates::MidiChannelIndex(index) => {
+                UIUpdates::MidiInputChannelIndex(index) => {
                     let midi_port_values = &mut values.midi_port;
-                    midi_port_values.channel_index = index;
+                    midi_port_values.input_channel_index = index;
+                    set_midi_port_values(&ui_weak_thread, &values.midi_port);
+                }
+                UIUpdates::MidiEffectsChannelIndex(index) => {
+                    let midi_port_values = &mut values.midi_port;
+                    midi_port_values.effects_channel_index = index;
                     set_midi_port_values(&ui_weak_thread, &values.midi_port);
                 }
                 UIUpdates::AudioDeviceList(device_list) => {

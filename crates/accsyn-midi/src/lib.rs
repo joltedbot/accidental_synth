@@ -55,6 +55,8 @@ pub enum MidiDeviceUpdateEvents {
     UIMidiInputPort(String),
     /// User changed the MIDI channel filter from the UI.
     UIMidiInputChannelIndex(String),
+    /// User changed the effects MIDI channel filter from the UI.
+    UIMidiEffectsChannelIndex(String),
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -81,7 +83,8 @@ pub struct Midi {
     input_listener: Arc<Mutex<Option<MidiInputConnection<()>>>>,
     virtual_input_port: Arc<Mutex<Option<MidiInputConnection<()>>>>,
     current_note: Arc<Mutex<Option<u8>>>,
-    current_channel: Arc<Mutex<Option<u8>>>,
+    current_input_channel: Arc<Mutex<Option<u8>>>,
+    current_effects_channel: Arc<Mutex<Option<u8>>>,
 }
 
 impl Default for Midi {
@@ -110,7 +113,8 @@ impl Midi {
             input_listener: Arc::new(Mutex::new(None)),
             virtual_input_port: Arc::new(Mutex::new(None)),
             current_note: Arc::new(Mutex::new(None)),
-            current_channel: Arc::new(Mutex::new(None)),
+            current_input_channel: Arc::new(Mutex::new(None)),
+            current_effects_channel: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -151,12 +155,17 @@ impl Midi {
 
     fn create_virtual_input_port(&self) -> Result<()> {
         let virtual_input_port_arc = self.virtual_input_port.clone();
-        let current_channel_arc = self.current_channel.clone();
+        let current_input_channel_arc = self.current_input_channel.clone();
+        let current_effects_channel_arc = self.current_effects_channel.clone();
         let message_sender_arc = self.message_sender.clone();
         let current_note_arc = self.current_note.clone();
 
-        let new_virtual_input_port =
-            create_midi_virtual_input(current_channel_arc, message_sender_arc, current_note_arc)?;
+        let new_virtual_input_port = create_midi_virtual_input(
+            current_input_channel_arc,
+            current_effects_channel_arc,
+            message_sender_arc,
+            current_note_arc,
+        )?;
 
         let mut virtual_input_port = virtual_input_port_arc
             .lock()
@@ -173,7 +182,8 @@ impl Midi {
         ui_update_sender: Sender<UIUpdates>,
     ) {
         let input_listener_arc = self.input_listener.clone();
-        let current_channel_arc = self.current_channel.clone();
+        let current_input_channel_arc = self.current_input_channel.clone();
+        let current_effects_channel_arc = self.current_effects_channel.clone();
         let message_sender_arc = self.message_sender.clone();
         let current_note_arc = self.current_note.clone();
 
@@ -202,7 +212,8 @@ impl Midi {
                         if let Some(port) = input_port {
                             reload_midi_input_listener(
                                 &input_listener_arc,
-                                &current_channel_arc,
+                                &current_input_channel_arc,
+                                &current_effects_channel_arc,
                                 &message_sender_arc,
                                 &current_note_arc,
                                 &port.1,
@@ -226,7 +237,8 @@ impl Midi {
                         if let Some(port) = midi_port_from_port_name(&port_name) {
                             reload_midi_input_listener(
                                 &input_listener_arc,
-                                &current_channel_arc,
+                                &current_input_channel_arc,
+                                &current_effects_channel_arc,
                                 &message_sender_arc,
                                 &current_note_arc,
                                 &port.1,
@@ -252,17 +264,37 @@ impl Midi {
                             channel = channel_index.as_str();
                             "Channel filter changed"
                         );
-                        let mut current_channel = current_channel_arc
+                        let mut current_channel = current_input_channel_arc
                             .lock()
                             .unwrap_or_else(PoisonError::into_inner);
                         *current_channel = channel_index.parse().ok();
                         let channel_index_number = i32::from(current_channel.unwrap_or(0));
                         drop(current_channel);
 
-                        if let Err(e) =
-                            ui_update_sender.send(UIUpdates::MidiChannelIndex(channel_index_number))
+                        if let Err(e) = ui_update_sender
+                            .send(UIUpdates::MidiInputChannelIndex(channel_index_number))
                         {
                             log::error!(target: "midi::control", "Failed to send MIDI channel index to UI: {e}");
+                        }
+                    }
+                    MidiDeviceUpdateEvents::UIMidiEffectsChannelIndex(channel_index) => {
+                        log::debug!(
+                            target: "midi::control",
+                            channel = channel_index.as_str();
+                            "Effects Channel filter changed"
+                        );
+                        let mut current_channel = current_effects_channel_arc
+                            .lock()
+                            .unwrap_or_else(PoisonError::into_inner);
+                        *current_channel = channel_index.parse().ok();
+                        let channel_index_number = i32::from(current_channel.unwrap_or(0));
+                        drop(current_channel);
+
+                        if let Err(e) = ui_update_sender
+                            .send(UIUpdates::MidiEffectsChannelIndex(channel_index_number))
+                        {
+                            log::error!(target: "midi::control", "Failed to send MIDI effects channel index to UI: \
+                            {e}");
                         }
                     }
                 }
@@ -273,7 +305,8 @@ impl Midi {
 
 fn reload_midi_input_listener(
     input_listener_arc: &Arc<Mutex<Option<MidiInputConnection<()>>>>,
-    current_channel_arc: &Arc<Mutex<Option<u8>>>,
+    current_input_channel_arc: &Arc<Mutex<Option<u8>>>,
+    current_effects_channel_arc: &Arc<Mutex<Option<u8>>>,
     message_sender_arc: &Sender<MidiEvent>,
     current_note_arc: &Arc<Mutex<Option<u8>>>,
     port: &MidiInputPort,
@@ -282,7 +315,8 @@ fn reload_midi_input_listener(
 
     let new_input_listener = match create_midi_input_listener(
         port,
-        current_channel_arc.clone(),
+        current_input_channel_arc.clone(),
+        current_effects_channel_arc.clone(),
         message_sender_arc.clone(),
         current_note_arc.clone(),
     ) {
@@ -325,7 +359,8 @@ fn midi_port_from_port_name(port_name: &str) -> Option<(usize, MidiInputPort)> {
 }
 
 pub(crate) fn create_midi_virtual_input(
-    current_channel_arc: Arc<Mutex<Option<u8>>>,
+    current_input_channel_arc: Arc<Mutex<Option<u8>>>,
+    current_effects_channel_arc: Arc<Mutex<Option<u8>>>,
     midi_message_sender: Sender<MidiEvent>,
     current_note_arc: Arc<Mutex<Option<u8>>>,
 ) -> Result<MidiInputConnection<()>> {
@@ -337,7 +372,8 @@ pub(crate) fn create_midi_virtual_input(
         move |_, message, ()| {
             process_midi_message(
                 message,
-                &current_channel_arc,
+                &current_input_channel_arc,
+                &current_effects_channel_arc,
                 &midi_message_sender,
                 &current_note_arc,
             );

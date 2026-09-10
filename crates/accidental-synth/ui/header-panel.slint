@@ -180,6 +180,7 @@ export component HeaderPanel inherits Panel {
     callback audio-buffer-size-changed(string);
     callback midi-input-port-changed(string);
     callback midi-input-channel-changed(string);
+    callback midi-effects-channel-changed(string);
     callback patch-changed(int);
     callback patch-saved(string);
     callback patch-deleted(string);
@@ -218,6 +219,9 @@ export component HeaderPanel inherits Panel {
         }
         midi-input-channel-changed(channel) => {
             midi-input-channel-changed(channel);
+        }
+        midi-effects-channel-changed(channel) => {
+            midi-effects-channel-changed(channel);
         }
         patch-saved(name) => {
             patch-saved(name);

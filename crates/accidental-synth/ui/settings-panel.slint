@@ -30,7 +30,9 @@ export struct MidiPort {
     input-ports: [string],
     input-port-index: int,
     channels: [string],
-    channel-index: int,
+    effects-channels: [string],
+    input-channel-index: int,
+    effects-channel-index: int,
 }
 
 export struct PatchStatus { status: bool, message: string }
@@ -119,6 +121,7 @@ export component MidiSettings inherits VerticalLayout {
 
     callback midi-input-port-changed(string);
     callback midi-input-channel-changed(string);
+    callback midi-effects-channel-changed(string);
     callback reload-popupwindow();
 
     changed midi-port-values => {
@@ -133,7 +136,7 @@ export component MidiSettings inherits VerticalLayout {
     }
 
     port := DropDownMenu {
-        label: "Input Port";
+        label: Theme.settings-midi-settings-port;
         value-list: midi-port-values.input-ports;
         value-index: midi-port-values.input-port-index;
         dropdown-width: Theme.oscillator-panel-widget-width;
@@ -142,13 +145,23 @@ export component MidiSettings inherits VerticalLayout {
         }
     }
 
-    channel := DropDownMenu {
-        label: "Channel";
+    synth-channel := DropDownMenu {
+        label: Theme.settings-midi-settings-main-channel;
         value-list: midi-port-values.channels;
-        value-index: midi-port-values.channel-index;
+        value-index: midi-port-values.input-channel-index;
         dropdown-width: Theme.oscillator-panel-widget-width;
-        drop_down_changed(index, left) => {
-            midi-input-channel-changed(left);
+        drop_down_changed(index, channel) => {
+            midi-input-channel-changed(channel);
+        }
+    }
+
+    effects-channel := DropDownMenu {
+        label: Theme.settings-midi-settings-effects-channel;
+        value-list: midi-port-values.effects-channels;
+        value-index: midi-port-values.effects-channel-index;
+        dropdown-width: Theme.oscillator-panel-widget-width;
+        drop_down_changed(index, channel) => {
+            midi-effects-channel-changed(channel);
         }
     }
 }
@@ -180,8 +193,8 @@ export component SynthSettings inherits VerticalLayout {
         soft-clip := ToggleSwitch {
             label: Theme.osc-options-soft-clip;
             checked: soft-clip-is-enabled;
-            toggle_switch_updated(is_enabled) => {
-                soft-clip-enabled(is_enabled);
+            toggle_switch_updated(is-enabled) => {
+                soft-clip-enabled(is-enabled);
             }
         }
     }
@@ -319,6 +332,7 @@ export component SettingsWindow inherits PopupWindow {
     callback audio-buffer-size-changed(string);
     callback midi-input-port-changed(string);
     callback midi-input-channel-changed(string);
+    callback midi-effects-channel-changed(string);
     callback patch-saved(string);
     callback patch-deleted(string);
     callback polarity-flipped(bool);
@@ -394,6 +408,9 @@ export component SettingsWindow inherits PopupWindow {
                         }
                         midi-input-channel-changed(channel) => {
                             midi-input-channel-changed(channel);
+                        }
+                        midi-effects-channel-changed(channel) => {
+                            midi-effects-channel-changed(channel);
                         }
                     }
                 }

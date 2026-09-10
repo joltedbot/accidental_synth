@@ -8,6 +8,7 @@ mod patch_format;
 mod patch_format_structs;
 /// Patch and preset file management for saving and loading synthesizer state.
 pub mod patches;
+mod process_cc_values;
 mod sample_generator;
 mod set_parameters;
 
@@ -32,9 +33,12 @@ use crate::synthesizer::constants::{
 };
 use crate::synthesizer::event_listener::start_update_event_listener;
 use crate::synthesizer::midi_messages::{
-    process_midi_cc_values, process_midi_channel_pressure_message, process_midi_note_off_message,
+    process_midi_channel_pressure_message, process_midi_note_off_message,
     process_midi_note_on_message, process_midi_pitch_bend_message,
     process_midi_program_change_message, process_midi_reset_message,
+};
+use crate::synthesizer::process_cc_values::{
+    process_midi_effects_cc_values, process_midi_input_cc_values,
 };
 use crate::synthesizer::sample_generator::sample_generator;
 
@@ -394,8 +398,18 @@ impl Synthesizer {
                             }
                         }
                     }
-                    MidiEvent::ControlChange(cc_value) => {
-                        process_midi_cc_values(cc_value, &module_parameters, &ui_update_sender);
+                    MidiEvent::ControlChange(cc_value, fxcc_value) => {
+                        if let Some(cc) = cc_value {
+                            process_midi_input_cc_values(cc, &module_parameters, &ui_update_sender);
+                        }
+
+                        if let Some(fxcc) = fxcc_value {
+                            process_midi_effects_cc_values(
+                                fxcc,
+                                &module_parameters,
+                                &ui_update_sender,
+                            );
+                        }
                     }
                     MidiEvent::Reset => {
                         process_midi_reset_message(&module_parameters);

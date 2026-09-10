@@ -10,7 +10,9 @@ pub enum UIUpdates {
     /// Currently selected MIDI port index.
     MidiPortIndex(i32),
     /// Currently selected MIDI channel filter index.
-    MidiChannelIndex(i32),
+    MidiInputChannelIndex(i32),
+    /// Currently selected MIDI channel filter index.
+    MidiEffectsChannelIndex(i32),
     /// Updated list of available audio output device names.
     AudioDeviceList(Vec<String>),
     /// Currently selected audio output device index.

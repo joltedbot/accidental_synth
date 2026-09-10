@@ -1,4 +1,6 @@
-use crate::ui::constants::{DEFAULT_FINE_TUNE_NORMAL_VALUE, MIDI_CHANNEL_LIST};
+use crate::ui::constants::{
+    DEFAULT_FINE_TUNE_NORMAL_VALUE, EFFECTS_MIDI_CHANNEL_LIST, MIDI_CHANNEL_LIST,
+};
 use accsyn_core::defaults::Defaults;
 use accsyn_core::math::{
     EXPONENTIAL_ENVELOPE_CURVE_ATTACK_VALUES, EXPONENTIAL_ENVELOPE_CURVE_DECAY_VALUES,
@@ -70,16 +72,23 @@ pub struct UIMidiPort {
     pub input_ports: Vec<String>,
     pub input_port_index: i32,
     pub channels: Vec<String>,
-    pub channel_index: i32,
+    pub effects_channels: Vec<String>,
+    pub input_channel_index: i32,
+    pub effects_channel_index: i32,
 }
 
 impl Default for UIMidiPort {
     fn default() -> Self {
         Self {
             channels: MIDI_CHANNEL_LIST.iter().map(ToString::to_string).collect(),
+            effects_channels: EFFECTS_MIDI_CHANNEL_LIST
+                .iter()
+                .map(ToString::to_string)
+                .collect(),
             input_ports: Vec::new(),
             input_port_index: i32::default(),
-            channel_index: i32::default(),
+            input_channel_index: i32::default(),
+            effects_channel_index: i32::default(),
         }
     }
 }

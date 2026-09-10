@@ -8,7 +8,7 @@ pub enum MidiEvent {
     /// Note off event.
     NoteOff,
     /// Control change message.
-    ControlChange(CC),
+    ControlChange(Option<CC>, Option<FxCC>),
     /// Pitch bend event (14-bit unsigned value, center at 8192).
     PitchBend(u16),
     /// Channel pressure (aftertouch) event (pressure value).
@@ -200,6 +200,161 @@ pub enum CC {
     ModWheelLFOKeySync(u8),
     /// Turn off all currently sounding notes.
     AllNotesOff,
+}
+
+/// MIDI Control Change message types mapped to effects parameters.
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum FxCC {
+    /// Enable/Disable the Saturation effect
+    SaturationEnabled(u8),
+    /// Saturation effect type
+    SaturationParam1(u8),
+    /// Saturation effect amount
+    SaturationParam2(u8),
+    /// Saturation effect gain cut
+    SaturationParam3(u8),
+    /// Saturation effect
+    SaturationParam4(u8),
+    /// Enable/Disable the Compressor effect
+    CompressorEnabled(u8),
+    /// Compressor effect threshold
+    CompressorParam1(u8),
+    /// Compressor effect ratio
+    CompressorParam2(u8),
+    /// Compressor effect makeup gain
+    CompressorParam3(u8),
+    /// Compressor effect dry/wet blend
+    CompressorParam4(u8),
+    /// Enable/Disable the Wave Folder effect
+    WaveFolderEnabled(u8),
+    /// Wave Folder effect fold amount
+    WaveFolderParam1(u8),
+    /// Wave Folder effect enable/disable independent negative fold
+    WaveFolderParam2(u8),
+    /// Wave Folder effect negative fold amount
+    WaveFolderParam3(u8),
+    /// Wave Folder effect saved for future use
+    WaveFolderParam4(u8),
+    /// Enable/Disable the Bit Crush effect
+    BitCrusherEnabled(u8),
+    /// Bit Crusher effect number of bits to reduce the bit rate to
+    BitCrusherParam1(u8),
+    /// Bit Crusher effect post bit-reduction gain cut
+    BitCrusherParam2(u8),
+    /// Bit Crusher effect dry/wet blend
+    BitCrusherParam3(u8),
+    /// Bit Crusher effect saved for future use
+    BitCrusherParam4(u8),
+    /// Enable/Disable the Clipper effect
+    ClipperEnabled(u8),
+    /// Clipper effect threshold
+    ClipperParam1(u8),
+    /// Clipper effect pre-clip boost
+    ClipperParam2(u8),
+    /// Clipper effect post-clip makeup gain
+    ClipperParam3(u8),
+    /// Clipper effect notch mode enable/disable
+    ClipperParam4(u8),
+    /// Enable/Disable the Clipper Gate effect
+    GateEnabled(u8),
+    /// Gate Clipper effect threshold
+    GateParam1(u8),
+    /// Gate Clipper effect pre-gate gain cut
+    GateParam2(u8),
+    /// Gate Clipper effect pre-gate gain cut
+    GateParam3(u8),
+    /// Gate Clipper effect pre-gate gain cut
+    GateParam4(u8),
+    /// Enable/Disable the Rectifier effect
+    WaveRectifierEnabled(u8),
+    /// Wave Rectifier effects full wave mode enable/disable
+    WaveRectifierParam1(u8),
+    /// Wave Rectifier effects dry/wet blend
+    WaveRectifierParam2(u8),
+    /// Wave Rectifier effects saved for future use
+    WaveRectifierParam3(u8),
+    /// Wave Rectifier effects
+    WaveRectifierParam4(u8),
+    /// Enable/Disable the Chorus effect
+    ChorusEnabled(u8),
+    /// Chorus effect depth
+    ChorusParam1(u8),
+    /// Chorus effect rate
+    ChorusParam2(u8),
+    /// Chorus effect feedback
+    ChorusParam3(u8),
+    /// Chorus effect dry/wet blend
+    ChorusParam4(u8),
+    /// Enable/Disable the Flanger effect
+    FlangerEnabled(u8),
+    /// Flange effect depth
+    FlangerParam1(u8),
+    /// Flange effect rate
+    FlangerParam2(u8),
+    /// Flange effect feedback
+    FlangerParam3(u8),
+    /// Flange effect dry/wet blend
+    FlangerParam4(u8),
+    /// Enable/Disable the Phaser effect
+    PhaserEnabled(u8),
+    /// Phase effect rate
+    PhaserParam1(u8),
+    /// Phase effect dry/wet blend
+    PhaserParam2(u8),
+    /// Phaser effect saved for future use
+    PhaserParam3(u8),
+    /// Phaser effect saved for future use
+    PhaserParam4(u8),
+    /// Enable/Disable the Auto-Pan effect
+    AutoPanEnabled(u8),
+    /// Auto-Pam effect rate
+    AutoPanParam1(u8),
+    /// Auto-Pam effect width
+    AutoPanParam2(u8),
+    /// Auto-Pam effect wave shape
+    AutoPanParam3(u8),
+    /// Auto-Pan effect saved for future use
+    AutoPanParam4(u8),
+    /// Enable/Disable the Tremolo effect
+    TremoloEnabled(u8),
+    /// Tremolo effect rate
+    TremoloParam1(u8),
+    /// Tremolo effect depth
+    TremoloParam2(u8),
+    /// Tremolo effect wave shape
+    TremoloParam3(u8),
+    /// Tremolo effect saved for future use
+    TremoloParam4(u8),
+    /// Enable/Disable the Delay effect
+    DelayEnabled(u8),
+    /// Delay effect amount
+    DelayParam1(u8),
+    /// Delay effect time
+    DelayParam2(u8),
+    /// Delay effect feedback
+    DelayParam3(u8),
+    /// Delay effect phase delay enable/disable
+    DelayParam4(u8),
+    /// Enable/Disable the Reverb effect
+    ReverbEnabled(u8),
+    /// Reverb effect amount
+    ReverbParam1(u8),
+    /// Reverb effect size
+    ReverbParam2(u8),
+    /// Reverb effect length
+    ReverbParam3(u8),
+    /// Reverb effect saved for future use
+    ReverbParam4(u8),
+    /// Enable/Disable the Filter effect
+    FilterEnabled(u8),
+    /// Filter effect cutoff frequency
+    FilterParam1(u8),
+    /// Filter effect resonance
+    FilterParam2(u8),
+    /// Filter effect mode select
+    FilterParam3(u8),
+    /// Utility Filter effect saved for future use
+    FilterParam4(u8),
 }
 
 /// MIDI device update events sent between UI and MIDI module.
