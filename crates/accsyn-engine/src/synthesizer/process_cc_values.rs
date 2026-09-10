@@ -1619,3 +1619,187 @@ fn send_effects_ui_updates(
         ),
     );
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::synthesizer::constants::MIDI_VALUE_TO_BOOL_SWITCH_ON_VALUE;
+    use crate::synthesizer::patches::parse_patch_str;
+    use accsyn_core::math::f32s_are_equal;
+    use crossbeam_channel::unbounded;
+
+    // An empty patch parses to a full default `ModuleParameters`: every effect present, all
+    // disabled, each `index` set to its `EffectIndex`. `ModuleParameters::default()` can't be
+    // used here because it leaves `effects` empty (see AGENTS.md).
+    fn default_parameters() -> Arc<ModuleParameters> {
+        Arc::new(parse_patch_str("").expect("the empty patch must parse to defaults"))
+    }
+
+    #[test]
+    fn effects_cc_enable_flag_follows_the_midi_switch_threshold() {
+        let parameters = default_parameters();
+        let (sender, _receiver) = unbounded();
+        let compressor = &parameters.effects[EffectIndex::Compressor as usize];
+
+        let switch_on = MIDI_VALUE_TO_BOOL_SWITCH_ON_VALUE;
+
+        process_midi_effects_cc_values(FxCC::CompressorEnabled(127), &parameters, &sender);
+        assert!(
+            compressor.is_enabled.load(Relaxed),
+            "a full value must enable"
+        );
+
+        process_midi_effects_cc_values(FxCC::CompressorEnabled(0), &parameters, &sender);
+        assert!(!compressor.is_enabled.load(Relaxed), "zero must disable");
+
+        process_midi_effects_cc_values(FxCC::CompressorEnabled(switch_on), &parameters, &sender);
+        assert!(
+            compressor.is_enabled.load(Relaxed),
+            "the switch-on threshold value must enable"
+        );
+
+        process_midi_effects_cc_values(
+            FxCC::CompressorEnabled(switch_on - 1),
+            &parameters,
+            &sender,
+        );
+        assert!(
+            !compressor.is_enabled.load(Relaxed),
+            "one below the switch-on threshold must disable"
+        );
+    }
+
+    #[test]
+    fn effects_cc_param_variants_write_the_matching_parameter_slot() {
+        let parameters = default_parameters();
+        let (sender, _receiver) = unbounded();
+
+        // Filter's four param CCs must land in slots 0..=3 in order.
+        let cases = [
+            (FxCC::FilterParam1(10), 0usize, 10u8),
+            (FxCC::FilterParam2(64), 1, 64),
+            (FxCC::FilterParam3(120), 2, 120),
+            (FxCC::FilterParam4(33), 3, 33),
+        ];
+
+        for (event, slot, midi_value) in cases {
+            process_midi_effects_cc_values(event, &parameters, &sender);
+            let expected = normalize_midi_value(midi_value);
+            let stored = parameters.effects[EffectIndex::Filter as usize].parameters[slot].load();
+            assert!(
+                f32s_are_equal(stored, expected),
+                "slot {slot}: expected {expected}, got {stored:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn effects_cc_param_variants_write_only_their_own_effects_slot() {
+        // A param write for one effect must not leak into another effect's parameter array or
+        // another slot of the same effect.
+        let cases = [
+            (FxCC::SaturationParam1(100), EffectIndex::Saturation, 0usize),
+            (FxCC::GateParam3(100), EffectIndex::Gate, 2),
+            (FxCC::ChorusParam2(100), EffectIndex::Chorus, 1),
+            (FxCC::ReverbParam4(100), EffectIndex::Reverb, 3),
+        ];
+
+        for (event, target, slot) in cases {
+            let parameters = default_parameters();
+            let (sender, _receiver) = unbounded();
+            let before: Vec<Vec<f32>> = parameters
+                .effects
+                .iter()
+                .map(|effect| {
+                    effect
+                        .parameters
+                        .iter()
+                        .map(|parameter| parameter.load())
+                        .collect()
+                })
+                .collect();
+
+            process_midi_effects_cc_values(event, &parameters, &sender);
+
+            let expected = normalize_midi_value(100);
+            for (index, effect) in parameters.effects.iter().enumerate() {
+                for (parameter_slot, parameter) in effect.parameters.iter().enumerate() {
+                    let now = parameter.load();
+                    if index == target as usize && parameter_slot == slot {
+                        assert!(
+                            f32s_are_equal(now, expected),
+                            "{target:?} slot {slot}: expected {expected}, got {now:?}"
+                        );
+                    } else {
+                        assert!(
+                            f32s_are_equal(now, before[index][parameter_slot]),
+                            "effect {index} slot {parameter_slot} must be untouched"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn effects_cc_variants_target_the_correct_effect_across_the_chain() {
+        let cases = [
+            (FxCC::SaturationEnabled(127), EffectIndex::Saturation),
+            (FxCC::GateEnabled(127), EffectIndex::Gate),
+            (FxCC::AutoPanEnabled(127), EffectIndex::AutoPan),
+            (FxCC::DelayEnabled(127), EffectIndex::Delay),
+            (FxCC::FilterEnabled(127), EffectIndex::Filter),
+        ];
+
+        for (event, target) in cases {
+            let parameters = default_parameters();
+            let (sender, _receiver) = unbounded();
+            let before: Vec<bool> = parameters
+                .effects
+                .iter()
+                .map(|effect| effect.is_enabled.load(Relaxed))
+                .collect();
+
+            process_midi_effects_cc_values(event, &parameters, &sender);
+
+            for (index, effect) in parameters.effects.iter().enumerate() {
+                let now = effect.is_enabled.load(Relaxed);
+                if index == target as usize {
+                    assert!(now, "{target:?} should be enabled");
+                } else {
+                    assert_eq!(now, before[index], "effect {index} must be untouched");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn effects_cc_emits_exactly_one_ui_update_for_the_changed_effect() {
+        let parameters = default_parameters();
+        let (sender, receiver) = unbounded();
+
+        process_midi_effects_cc_values(FxCC::ChorusParam2(100), &parameters, &sender);
+
+        let update = receiver.try_recv().expect("one UI update must be sent");
+        match update {
+            UIUpdates::Effect(index, _enabled, _param0, param1, _param2, _param3) => {
+                assert_eq!(
+                    index,
+                    EffectIndex::Chorus as i32,
+                    "the update must carry the Chorus effect index"
+                );
+                let expected = normalize_midi_value(100);
+                assert!(
+                    f32s_are_equal(param1, expected),
+                    "ChorusParam2 maps to slot 1: expected {expected}, got {param1:?}"
+                );
+            }
+            other => panic!("expected UIUpdates::Effect, got {other:?}"),
+        }
+
+        assert!(
+            receiver.try_recv().is_err(),
+            "a single effects CC must not emit more than one UI update"
+        );
+    }
+}

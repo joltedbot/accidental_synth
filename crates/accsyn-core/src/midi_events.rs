@@ -7,8 +7,10 @@ pub enum MidiEvent {
     NoteOn(u8, u8),
     /// Note off event.
     NoteOff,
-    /// Control change message.
-    ControlChange(Option<CC>, Option<FxCC>),
+    /// Input control change message.
+    ControlChange(CC),
+    /// Effects control change message,
+    EffectsControlChange(FxCC),
     /// Pitch bend event (14-bit unsigned value, center at 8192).
     PitchBend(u16),
     /// Channel pressure (aftertouch) event (pressure value).

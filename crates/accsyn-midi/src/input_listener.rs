@@ -6,8 +6,8 @@ use crate::constants::{
     PITCH_BEND_MESSAGE_LSB_BYTE_INDEX, PITCH_BEND_MESSAGE_MSB_BYTE_INDEX,
     PROGRAM_CHANGE_VALUE_BYTE_INDEX, RAW_CHANNEL_TO_USER_READABLE_CHANNEL_OFFSET,
 };
-use crate::{Status, control_change};
-use accsyn_core::midi_events::{CC, FxCC, MidiEvent};
+use crate::{ChannelRole, Status, control_change};
+use accsyn_core::midi_events::MidiEvent;
 use anyhow::Result;
 use crossbeam_channel::Sender;
 use midir::{MidiInput, MidiInputConnection, MidiInputPort};
@@ -65,20 +65,21 @@ pub(crate) fn process_midi_message(
     let current_effects_channel = current_effects_channel_arc
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
-    let message_is_effects_channel =
-        valid_effects_message_channel(message_channel, *current_effects_channel);
+    let message_is_effects_channel = *current_effects_channel != *current_input_channel
+        && valid_effects_message_channel(message_channel, *current_effects_channel);
 
     if is_channel_message && !message_is_input_channel && !message_is_effects_channel {
         log::trace!(target: "midi::input", "Dropping message {message:?} for non-matching channel {message_channel}");
         return;
     }
 
-    let Some(event) = event_from_message_status(
-        message,
-        message_is_input_channel,
-        message_is_effects_channel,
-        current_note_arc,
-    ) else {
+    let channel_role = if is_channel_message && message_is_effects_channel {
+        ChannelRole::Effects
+    } else {
+        ChannelRole::Input
+    };
+
+    let Some(event) = event_from_message_status(message, channel_role, current_note_arc) else {
         return;
     };
 
@@ -99,7 +100,7 @@ fn valid_input_message_channel(message_channel: u8, current_channel: Option<u8>)
         && channel == message_channel
     {
         return true;
-    };
+    }
 
     false
 }
@@ -109,43 +110,42 @@ fn valid_effects_message_channel(message_channel: u8, current_channel: Option<u8
         && channel == message_channel
     {
         return true;
-    };
+    }
 
     false
 }
 
 fn event_from_message_status(
     message: &[u8],
-    is_input_channel: bool,
-    is_effects_channel: bool,
+    channel_role: ChannelRole,
     current_note_arc: &Arc<Mutex<Option<u8>>>,
 ) -> Option<MidiEvent> {
-    match message_status_from_status_byte(message[MESSAGE_STATUS_BYTE_INDEX]) {
-        Status::NoteOn => process_note_on_message(message, current_note_arc),
-        Status::NoteOff => process_note_off_message(message, current_note_arc),
-        Status::ControlChange => {
-            let input_cc = if is_input_channel {
-                process_input_cc_message(message)
-            } else {
-                None
-            };
-            let effect_cc = if is_effects_channel {
+    let message_status = message_status_from_status_byte(message[MESSAGE_STATUS_BYTE_INDEX]);
+
+    match channel_role {
+        ChannelRole::Effects => {
+            if message_status == Status::ControlChange {
                 process_effects_cc_message(message)
             } else {
+                log::debug!(target: "midi::input", "Unhandled MIDI status type: 0x{:02X}", message[MESSAGE_STATUS_BYTE_INDEX]);
                 None
-            };
-            Some(MidiEvent::ControlChange(input_cc, effect_cc))
+            }
         }
-        Status::PitchBend => process_pitch_bend_message(message),
-        Status::ProgramChange => process_program_change_message(message),
-        Status::ChannelPressure => process_channel_pressure_message(message),
-        Status::Stop => Some(MidiEvent::Stop),
-        Status::Clock => Some(MidiEvent::Clock),
-        Status::Reset => Some(MidiEvent::Reset),
-        _ => {
-            log::debug!(target: "midi::input", "Unhandled MIDI status type: 0x{:02X}", message[MESSAGE_STATUS_BYTE_INDEX]);
-            None
-        }
+        ChannelRole::Input => match message_status {
+            Status::NoteOn => process_note_on_message(message, current_note_arc),
+            Status::NoteOff => process_note_off_message(message, current_note_arc),
+            Status::ControlChange => process_input_cc_message(message),
+            Status::PitchBend => process_pitch_bend_message(message),
+            Status::ProgramChange => process_program_change_message(message),
+            Status::ChannelPressure => process_channel_pressure_message(message),
+            Status::Stop => Some(MidiEvent::Stop),
+            Status::Clock => Some(MidiEvent::Clock),
+            Status::Reset => Some(MidiEvent::Reset),
+            _ => {
+                log::debug!(target: "midi::input", "Unhandled MIDI status type: 0x{:02X}", message[MESSAGE_STATUS_BYTE_INDEX]);
+                None
+            }
+        },
     }
 }
 
@@ -167,18 +167,20 @@ fn process_pitch_bend_message(message: &[u8]) -> Option<MidiEvent> {
     Some(MidiEvent::PitchBend(pitch_bend_amount))
 }
 
-fn process_input_cc_message(message: &[u8]) -> Option<CC> {
+fn process_input_cc_message(message: &[u8]) -> Option<MidiEvent> {
     let cc_number = *message.get(CC_MESSAGE_NUMBER_BYTE_INDEX)?;
     let cc_value = *message.get(CC_MESSAGE_VALUE_BYTE_INDEX)?;
     log::trace!(target: "midi::input", "CC Message number {cc_number} value {cc_value} received");
     control_change::get_supported_input_cc_from_cc_number(cc_number, cc_value)
+        .map(MidiEvent::ControlChange)
 }
 
-fn process_effects_cc_message(message: &[u8]) -> Option<FxCC> {
+fn process_effects_cc_message(message: &[u8]) -> Option<MidiEvent> {
     let cc_number = *message.get(CC_MESSAGE_NUMBER_BYTE_INDEX)?;
     let cc_value = *message.get(CC_MESSAGE_VALUE_BYTE_INDEX)?;
     log::trace!(target: "midi::input", "Effects CC Message number {cc_number} value {cc_value} received");
     control_change::get_supported_effects_cc_from_cc_number(cc_number, cc_value)
+        .map(MidiEvent::EffectsControlChange)
 }
 
 fn process_note_off_message(
@@ -256,20 +258,33 @@ fn message_status_from_status_byte(status: u8) -> Status {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use accsyn_core::midi_events::CC;
+    use accsyn_core::midi_events::{CC, FxCC};
     use crossbeam_channel::unbounded;
 
-    /// Feeds `message` through `process_midi_message` with the given starting channel filter
-    /// (`None` = omni) and current-note state, and returns the event it sent (if any) alongside
-    /// the resulting current-note state, so a test can assert on both in one call.
+    /// Feeds `message` through `process_midi_message` with the given starting input-channel filter
+    /// (`None` = omni), no effects channel, and current-note state, and returns the event it sent
+    /// (if any) alongside the resulting current-note state, so a test can assert on both in one
+    /// call.
     fn process(
         message: &[u8],
         current_channel: Option<u8>,
         current_note: Option<u8>,
     ) -> (Option<MidiEvent>, Option<u8>) {
+        process_with_channels(message, current_channel, None, current_note)
+    }
+
+    /// Like [`process`], but also sets the effects-channel filter — for exercising effects-CC
+    /// routing and the input/effects channel-collision rule. `current_input_channel` `None` is
+    /// omni; `current_effects_channel` `None` disables the effects channel.
+    fn process_with_channels(
+        message: &[u8],
+        current_input_channel: Option<u8>,
+        current_effects_channel: Option<u8>,
+        current_note: Option<u8>,
+    ) -> (Option<MidiEvent>, Option<u8>) {
         let (tx, rx) = unbounded::<MidiEvent>();
-        let input_channel_arc = Arc::new(Mutex::new(current_channel));
-        let effects_channel_arc = Arc::new(Mutex::new(None));
+        let input_channel_arc = Arc::new(Mutex::new(current_input_channel));
+        let effects_channel_arc = Arc::new(Mutex::new(current_effects_channel));
         let note_arc = Arc::new(Mutex::new(current_note));
 
         process_midi_message(
@@ -429,10 +444,7 @@ mod tests {
     #[test]
     fn control_change_maps_a_supported_cc_number() {
         let (event, _) = process(&[0xB0, 1, 100], None, None);
-        assert_eq!(
-            event,
-            Some(MidiEvent::ControlChange(Some(CC::ModWheel(100)), None))
-        );
+        assert_eq!(event, Some(MidiEvent::ControlChange(CC::ModWheel(100))));
     }
 
     #[test]
@@ -527,5 +539,108 @@ mod tests {
         let expected_result = Status::Reset;
         let result = message_status_from_status_byte(status_byte);
         assert_eq!(result, expected_result);
+    }
+
+    // --- effects-channel routing ---------------------------------------------------------------
+    // Status nibble 0xB0 | n selects CC channel n+1 (0xB0 -> ch 1, 0xB1 -> ch 2, ...); 0x90 | n
+    // likewise for Note On. Effects CC number 1 maps to FxCC::SaturationEnabled; input CC number
+    // 1 maps to CC::ModWheel.
+
+    #[test]
+    fn cc_on_the_effects_channel_becomes_an_effects_control_change() {
+        // input on channel 1, effects on channel 2, CC message on channel 2
+        let (event, _) = process_with_channels(&[0xB1, 1, 100], Some(1), Some(2), None);
+        assert_eq!(
+            event,
+            Some(MidiEvent::EffectsControlChange(FxCC::SaturationEnabled(
+                100
+            )))
+        );
+    }
+
+    #[test]
+    fn cc_on_the_input_channel_stays_an_input_control_change_when_an_effects_channel_is_set() {
+        let (event, _) = process_with_channels(&[0xB0, 1, 100], Some(1), Some(2), None);
+        assert_eq!(event, Some(MidiEvent::ControlChange(CC::ModWheel(100))));
+    }
+
+    #[test]
+    fn non_cc_messages_on_the_effects_channel_are_dropped() {
+        // Note On on the effects channel (2) must not play a note or mutate note state — the
+        // effects channel carries CC only.
+        let (event, note) = process_with_channels(&[0x91, 60, 100], Some(1), Some(2), Some(40));
+        assert_eq!(event, None, "the effects channel carries CC only");
+        assert_eq!(
+            note,
+            Some(40),
+            "an effects-channel note message must not touch note state"
+        );
+    }
+
+    #[test]
+    fn an_unset_effects_channel_routes_every_cc_to_the_input_path() {
+        // Omni input, no effects channel: a CC on any channel is an input CC.
+        let (event, _) = process_with_channels(&[0xB4, 1, 100], None, None, None);
+        assert_eq!(event, Some(MidiEvent::ControlChange(CC::ModWheel(100))));
+    }
+
+    #[test]
+    fn omni_input_carves_the_effects_channel_out_for_cc() {
+        // Omni input + effects channel 3: CC on 3 -> effects, CC on any other channel -> input.
+        let (on_effects, _) = process_with_channels(&[0xB2, 1, 100], None, Some(3), None);
+        assert_eq!(
+            on_effects,
+            Some(MidiEvent::EffectsControlChange(FxCC::SaturationEnabled(
+                100
+            )))
+        );
+
+        let (elsewhere, _) = process_with_channels(&[0xB4, 1, 100], None, Some(3), None);
+        assert_eq!(elsewhere, Some(MidiEvent::ControlChange(CC::ModWheel(100))));
+    }
+
+    #[test]
+    fn effects_channel_equal_to_the_input_channel_falls_back_to_input_cc() {
+        // A collision means the input filter wins, so normal parameter control keeps working.
+        let (event, _) = process_with_channels(&[0xB2, 1, 100], Some(3), Some(3), None);
+        assert_eq!(event, Some(MidiEvent::ControlChange(CC::ModWheel(100))));
+    }
+
+    #[test]
+    fn effects_channel_equal_to_the_input_channel_still_plays_notes() {
+        let (event, note) = process_with_channels(&[0x92, 60, 100], Some(3), Some(3), None);
+        assert_eq!(event, Some(MidiEvent::NoteOn(60, 100)));
+        assert_eq!(note, Some(60));
+    }
+
+    #[test]
+    fn an_unmapped_cc_number_on_the_effects_channel_produces_no_event() {
+        // CC 6 is a block separator in the effects CC table (get_supported_effects_cc_from_cc_number
+        // returns None) — the symmetric case to a non-CC message on the effects channel.
+        let (event, _) = process_with_channels(&[0xB1, 6, 100], Some(1), Some(2), None);
+        assert_eq!(event, None);
+
+        let (out_of_range, _) = process_with_channels(&[0xB1, 120, 100], Some(1), Some(2), None);
+        assert_eq!(out_of_range, None);
+    }
+
+    // 0xF8/0xFC/0xFF derive to pseudo-channels 9/13/16 via channel_from_status_byte. These
+    // system-realtime messages must still reach the synth even when the effects channel is set to
+    // the matching number — regression: they were classified onto the CC-only effects path and
+    // dropped.
+    #[test]
+    fn clock_stop_and_reset_survive_an_effects_channel_set_to_their_derived_pseudo_channels() {
+        let (clock, _) = process_with_channels(&[0xF8], None, Some(9), None);
+        assert_eq!(clock, Some(MidiEvent::Clock));
+
+        let (stop, _) = process_with_channels(&[0xFC], None, Some(13), None);
+        assert_eq!(stop, Some(MidiEvent::Stop));
+
+        let (reset, _) = process_with_channels(&[0xFF], None, Some(16), None);
+        assert_eq!(reset, Some(MidiEvent::Reset));
+
+        // ...and also with an explicit, non-matching input channel.
+        let (clock_explicit, _) = process_with_channels(&[0xF8], Some(1), Some(9), None);
+        assert_eq!(clock_explicit, Some(MidiEvent::Clock));
     }
 }

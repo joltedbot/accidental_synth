@@ -209,4 +209,200 @@ mod tests {
     fn get_supported_cc_returns_none_for_out_of_range_cc_number() {
         assert_eq!(get_supported_input_cc_from_cc_number(200, 127), None);
     }
+
+    // Every effect owns a 6-CC block: `enabled`, four params, one unused separator. The blocks run
+    // in `EffectIndex` order from CC 1 (Saturation `enabled`) to CC 89 (Filter param 4). Deriving
+    // the expected variant for every number in that range pins all 75 mapped arms against a
+    // transposition or wrong-variant copy-paste between two mapped arms (the failure mode AGENTS.md
+    // documents for effect-derivation code), not just that they map to *something*.
+    #[test]
+    fn get_supported_effects_cc_maps_every_number_in_every_block_to_the_right_variant() {
+        type Ctor = fn(u8) -> FxCC;
+        // (enabled, [param1, param2, param3, param4]) per effect, in EffectIndex order.
+        let blocks: [(Ctor, [Ctor; 4]); 15] = [
+            (
+                FxCC::SaturationEnabled,
+                [
+                    FxCC::SaturationParam1,
+                    FxCC::SaturationParam2,
+                    FxCC::SaturationParam3,
+                    FxCC::SaturationParam4,
+                ],
+            ),
+            (
+                FxCC::CompressorEnabled,
+                [
+                    FxCC::CompressorParam1,
+                    FxCC::CompressorParam2,
+                    FxCC::CompressorParam3,
+                    FxCC::CompressorParam4,
+                ],
+            ),
+            (
+                FxCC::WaveFolderEnabled,
+                [
+                    FxCC::WaveFolderParam1,
+                    FxCC::WaveFolderParam2,
+                    FxCC::WaveFolderParam3,
+                    FxCC::WaveFolderParam4,
+                ],
+            ),
+            (
+                FxCC::BitCrusherEnabled,
+                [
+                    FxCC::BitCrusherParam1,
+                    FxCC::BitCrusherParam2,
+                    FxCC::BitCrusherParam3,
+                    FxCC::BitCrusherParam4,
+                ],
+            ),
+            (
+                FxCC::ClipperEnabled,
+                [
+                    FxCC::ClipperParam1,
+                    FxCC::ClipperParam2,
+                    FxCC::ClipperParam3,
+                    FxCC::ClipperParam4,
+                ],
+            ),
+            (
+                FxCC::GateEnabled,
+                [
+                    FxCC::GateParam1,
+                    FxCC::GateParam2,
+                    FxCC::GateParam3,
+                    FxCC::GateParam4,
+                ],
+            ),
+            (
+                FxCC::WaveRectifierEnabled,
+                [
+                    FxCC::WaveRectifierParam1,
+                    FxCC::WaveRectifierParam2,
+                    FxCC::WaveRectifierParam3,
+                    FxCC::WaveRectifierParam4,
+                ],
+            ),
+            (
+                FxCC::ChorusEnabled,
+                [
+                    FxCC::ChorusParam1,
+                    FxCC::ChorusParam2,
+                    FxCC::ChorusParam3,
+                    FxCC::ChorusParam4,
+                ],
+            ),
+            (
+                FxCC::FlangerEnabled,
+                [
+                    FxCC::FlangerParam1,
+                    FxCC::FlangerParam2,
+                    FxCC::FlangerParam3,
+                    FxCC::FlangerParam4,
+                ],
+            ),
+            (
+                FxCC::PhaserEnabled,
+                [
+                    FxCC::PhaserParam1,
+                    FxCC::PhaserParam2,
+                    FxCC::PhaserParam3,
+                    FxCC::PhaserParam4,
+                ],
+            ),
+            (
+                FxCC::AutoPanEnabled,
+                [
+                    FxCC::AutoPanParam1,
+                    FxCC::AutoPanParam2,
+                    FxCC::AutoPanParam3,
+                    FxCC::AutoPanParam4,
+                ],
+            ),
+            (
+                FxCC::TremoloEnabled,
+                [
+                    FxCC::TremoloParam1,
+                    FxCC::TremoloParam2,
+                    FxCC::TremoloParam3,
+                    FxCC::TremoloParam4,
+                ],
+            ),
+            (
+                FxCC::DelayEnabled,
+                [
+                    FxCC::DelayParam1,
+                    FxCC::DelayParam2,
+                    FxCC::DelayParam3,
+                    FxCC::DelayParam4,
+                ],
+            ),
+            (
+                FxCC::ReverbEnabled,
+                [
+                    FxCC::ReverbParam1,
+                    FxCC::ReverbParam2,
+                    FxCC::ReverbParam3,
+                    FxCC::ReverbParam4,
+                ],
+            ),
+            (
+                FxCC::FilterEnabled,
+                [
+                    FxCC::FilterParam1,
+                    FxCC::FilterParam2,
+                    FxCC::FilterParam3,
+                    FxCC::FilterParam4,
+                ],
+            ),
+        ];
+
+        for (effect_position, (enabled_ctor, param_ctors)) in blocks.iter().enumerate() {
+            let base = u8::try_from(effect_position).unwrap() * 6 + 1;
+
+            assert_eq!(
+                get_supported_effects_cc_from_cc_number(base, 7),
+                Some(enabled_ctor(7)),
+                "CC {base} (effect {effect_position} enable)"
+            );
+            for (slot, param_ctor) in param_ctors.iter().enumerate() {
+                let cc_number = base + 1 + u8::try_from(slot).unwrap();
+                assert_eq!(
+                    get_supported_effects_cc_from_cc_number(cc_number, 7),
+                    Some(param_ctor(7)),
+                    "CC {cc_number} (effect {effect_position} param {slot})"
+                );
+            }
+            assert_eq!(
+                get_supported_effects_cc_from_cc_number(base + 5, 7),
+                None,
+                "CC {} (effect {effect_position} block separator)",
+                base + 5
+            );
+        }
+    }
+
+    #[test]
+    fn get_supported_effects_cc_returns_none_outside_the_mapped_blocks() {
+        assert_eq!(get_supported_effects_cc_from_cc_number(0, 0), None);
+        for cc_number in 90u8..=200 {
+            assert_eq!(
+                get_supported_effects_cc_from_cc_number(cc_number, 0),
+                None,
+                "CC {cc_number} is past the last effect block"
+            );
+        }
+    }
+
+    #[test]
+    fn get_supported_effects_cc_preserves_the_raw_value() {
+        assert_eq!(
+            get_supported_effects_cc_from_cc_number(44, 3),
+            Some(FxCC::ChorusParam1(3))
+        );
+        assert_eq!(
+            get_supported_effects_cc_from_cc_number(44, 126),
+            Some(FxCC::ChorusParam1(126))
+        );
+    }
 }

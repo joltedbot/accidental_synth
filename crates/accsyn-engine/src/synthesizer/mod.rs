@@ -398,18 +398,15 @@ impl Synthesizer {
                             }
                         }
                     }
-                    MidiEvent::ControlChange(cc_value, fxcc_value) => {
-                        if let Some(cc) = cc_value {
-                            process_midi_input_cc_values(cc, &module_parameters, &ui_update_sender);
-                        }
-
-                        if let Some(fxcc) = fxcc_value {
-                            process_midi_effects_cc_values(
-                                fxcc,
-                                &module_parameters,
-                                &ui_update_sender,
-                            );
-                        }
+                    MidiEvent::ControlChange(value) => {
+                        process_midi_input_cc_values(value, &module_parameters, &ui_update_sender);
+                    }
+                    MidiEvent::EffectsControlChange(value) => {
+                        process_midi_effects_cc_values(
+                            value,
+                            &module_parameters,
+                            &ui_update_sender,
+                        );
                     }
                     MidiEvent::Reset => {
                         process_midi_reset_message(&module_parameters);

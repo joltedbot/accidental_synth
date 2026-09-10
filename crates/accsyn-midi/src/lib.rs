@@ -74,6 +74,12 @@ enum Status {
     Unknown,
 }
 
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+enum ChannelRole {
+    Input,
+    Effects,
+}
+
 /// Main MIDI input manager handling device connections, message routing, and channel filtering.
 pub struct Midi {
     message_sender: Sender<MidiEvent>,
