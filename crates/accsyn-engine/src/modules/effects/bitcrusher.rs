@@ -7,7 +7,7 @@ const MAX_SAMPLE_RATE_REDUCTION: u8 = 10;
 
 pub struct BitCrusher {
     counter: u8,
-    hold: (f32, f32)
+    hold: (f32, f32),
 }
 
 impl BitCrusher {
@@ -16,7 +16,7 @@ impl BitCrusher {
 
         Self {
             counter: 0,
-            hold: (0.0, 0.0)
+            hold: (0.0, 0.0),
         }
     }
 }
@@ -30,7 +30,8 @@ impl AudioEffect for BitCrusher {
         // Reduction factor's max value is constrained by the fixed constant `MAX_SAMPLE_RATE_REDUCTION` and the
         // normalized value parameter and fits well within the u8 precision and will always be positive
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let reduction_factor = (f32::from(MAX_SAMPLE_RATE_REDUCTION) * effect.parameters[0]).round()  as u8;
+        let reduction_factor =
+            (f32::from(MAX_SAMPLE_RATE_REDUCTION) * effect.parameters[0]).round() as u8;
         let reduced_samples = if reduction_factor == 0 {
             samples
         } else if self.counter >= reduction_factor {
