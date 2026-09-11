@@ -170,8 +170,8 @@ parameters = [
 [effect.bitcrusher]
 is_enabled = true
 parameters = [
-    0.870805,
-    0.57890624,
+    0.52681726,
+    0.8610394,
     0.63320315,
     0.0,
 ]

@@ -62,7 +62,7 @@ polarity_flipped = false
 pitch_bend_range = 7
 
 [mixer.output]
-level = 0.50
+level = 0.5
 balance = 0.0
 is_muted = false
 soft_clip_is_enabled = true
@@ -170,8 +170,8 @@ parameters = [
 [effect.bitcrusher]
 is_enabled = true
 parameters = [
-    0.5,
-    1.0,
+    0.0,
+    0.49161005,
     0.5,
     0.0,
 ]
