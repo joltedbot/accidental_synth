@@ -7,6 +7,8 @@
 
 ---
 
+The effects midi CC values are controlled by their own midi channel configuable in the settings menu. That channel has its own [Midi Implementation Chart](midi-implementation-effects.md)
+
 ### Basic Information, MIDI Timing & Synchronization, and Extensions Compatibility
 
 | Function                                            | Transmitted/Export | Recognized/Import | Remarks                                                                                                                         |

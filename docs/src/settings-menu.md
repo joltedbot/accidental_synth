@@ -17,7 +17,8 @@ To record AccSyn in your DAW either send it through audio loopback software or d
 | Setting | Description |
 |---------|-------------|
 | **Input Port** | The MIDI input device AccSyn listens to. AccSyn also creates a virtual port named **AccSyn MIDI Input** that is always available. MIDI devices can be changed at any time without restarting. |
-| **Channel** | The MIDI channel AccSyn responds to. Defaults to Omni (all channels). Set to a specific channel (1–16) to ignore messages on other channels. The Input port and the Virtual Port share the same channel setting. |
+| **Synth Channel** | The primary MIDI channel AccSyn responds to. Defaults to Omni (all channels). Set to a specific channel (1–16) to ignore messages on other channels. The Input port and the Virtual Port share the same channel setting. |
+| **Effects Channel** | The MIDI channel AccSyn responds to. Defaults to None which makes the effects controlable only from the UI. Set to a specific channel (1–16) to ignore messages on other channels. When conflicts arise between the Synth Channel the effects Channel, the Synth Channel wins and effects midi control is not accessable. The Input port and the Virtual Port share the same channel setting. |
 
 To prevent needing to use MIDI loop back software to connect to AccSyn from you DAW you can simply point it at the AccSyn virtual port. This port is available no matter what you have chosen for the Input port. The two can also be used simultaneously if you wanted to say send notes to one and CC or clock to the other. 
 
