@@ -267,13 +267,13 @@ export component BitCrusher inherits EffectBox {
 
     changed is-enabled => {
         bits.enabled = self.is-enabled;
-        cut.enabled = self.is-enabled;
         blend.enabled = self.is-enabled;
+        decimator.enabled = self.is-enabled;
     }
 
     HorizontalSpacer { }
 
-    bits := HorizontalParameterSlider {
+    decimator := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
         value: effects-values.parameters[0];
@@ -283,11 +283,11 @@ export component BitCrusher inherits EffectBox {
         }
     }
 
-    cut := HorizontalParameterSlider {
+    bits := HorizontalParameterSlider {
         enabled: false;
         slider-width: 230px;
         value: effects-values.parameters[1];
-        label: Theme.rectifier-cut;
+        label: Theme.bitcrusher-parameter2;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
         }
@@ -297,7 +297,7 @@ export component BitCrusher inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         value: effects-values.parameters[2];
-        label: Theme.rectifier-blend;
+        label: Theme.bitcrusher-parameter3;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 2, amount);
         }
@@ -482,7 +482,7 @@ export component Rectifier inherits EffectBox {
         enabled: false;
         slider-width: 230px;
         value: effects-values.parameters[1];
-        label: Theme.rectifier-blend;
+        label: Theme.rectifier-parameter2;
         horizontal-parameter-slider-changed(amount) => {
             effect_parameter_changed(parent.effect-index, 1, amount);
         }

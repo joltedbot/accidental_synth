@@ -529,7 +529,7 @@ mod tests {
             EffectIndex::Saturation => [0.5, 0.7, 0.0, 0.0],
             EffectIndex::Compressor => [0.3, 0.5, 0.8, 1.0],
             EffectIndex::WaveFolder => [0.9, 0.0, 0.0, 0.0],
-            EffectIndex::BitCrusher => [0.8, 1.0, 1.0, 0.0],
+            EffectIndex::BitCrusher => [0.0, 0.0, 1.0, 0.0],
             EffectIndex::Clipper => [0.3, 0.0, 0.0, 0.0],
             EffectIndex::Gate => [0.3, 1.0, 1.0, 0.0],
             EffectIndex::Rectifier => [1.0, 1.0, 0.0, 0.0],

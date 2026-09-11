@@ -3,13 +3,21 @@ use crate::modules::effects::constants::{MAX_BITSHIFT_BITS, MIN_BITSHIFT_BITS};
 use crate::modules::effects::{AudioEffect, Parameters};
 use crate::synthesizer::midi_value_converters::normal_value_to_unsigned_integer_range;
 
-pub struct BitCrusher {}
+const MAX_SAMPLE_RATE_REDUCTION: u8 = 10;
+
+pub struct BitCrusher {
+    counter: u8,
+    hold: (f32, f32)
+}
 
 impl BitCrusher {
     pub fn new() -> Self {
         log::debug!(target: "synthesizer::effects::bitcrusher", "Constructing BitCrusher Effect Module");
 
-        Self {}
+        Self {
+            counter: 0,
+            hold: (0.0, 0.0)
+        }
     }
 }
 
@@ -19,17 +27,32 @@ impl AudioEffect for BitCrusher {
             return samples;
         }
 
+        // Reduction factor's max value is constrained by the fixed constant `MAX_SAMPLE_RATE_REDUCTION` and the
+        // normalized value parameter and fits well within the u8 precision and will always be positive
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let reduction_factor = (f32::from(MAX_SAMPLE_RATE_REDUCTION) * effect.parameters[0]).round()  as u8;
+        let reduced_samples = if reduction_factor == 0 {
+            samples
+        } else if self.counter >= reduction_factor {
+            self.hold = samples;
+            self.counter = 0;
+            samples
+        } else {
+            self.counter += 1;
+            self.hold
+        };
+
         let bits = normal_value_to_unsigned_integer_range(
-            1.0 - effect.parameters[0],
+            1.0 - effect.parameters[1],
             MIN_BITSHIFT_BITS,
             MAX_BITSHIFT_BITS,
         );
 
-        let gain_factor = effect.parameters[1];
         let bit_shifted_samples = (
-            shift_sample(samples.0, bits) * gain_factor,
-            shift_sample(samples.1, bits) * gain_factor,
+            shift_sample(reduced_samples.0, bits),
+            shift_sample(reduced_samples.1, bits),
         );
+
         let blend_amount = effect.parameters[2];
         effects::wet_dry_blend(samples, bit_shifted_samples, blend_amount)
     }
