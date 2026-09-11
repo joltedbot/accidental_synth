@@ -1,3 +1,4 @@
+use crate::defaults::Defaults;
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::Ordering::Relaxed;
 
@@ -313,6 +314,13 @@ pub fn normal_value_from_exponential_level_curve(level_value: f32) -> f32 {
         return 0.0;
     }
     (level_value * LEVEL_CURVE_LINEAR_RANGE).ln() / EXPONENTIAL_LEVEL_COEFFICIENT
+}
+
+/// Level adjust the sum of 2 samples using the RMS (root mean square) of the sum of 2 samples.
+#[inline]
+#[must_use]
+pub fn rms_of_sum(sample_1: f32, sample_2: f32) -> f32 {
+    (sample_1 + sample_2) * Defaults::APPROXIMATE_RMS_TWO_SAMPLES
 }
 
 #[cfg(test)]

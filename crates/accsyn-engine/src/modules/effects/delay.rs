@@ -2,16 +2,20 @@ use crate::modules::effects;
 use crate::modules::effects::constants::{
     DELAY_SMOOTHING_FACTOR, MAX_DELAY_SAMPLES, MIN_DELAY_SAMPLES,
 };
-use crate::modules::effects::{AudioEffect, Parameters};
+use crate::modules::effects::{AudioEffect, Parameters, wet_dry_blend};
 use crate::modules::lfo::Lfo;
 use crate::modules::oscillator::WaveShape;
 use crate::modules::phase_shift_all_pass::PhaseShiftAllPass;
-use crate::synthesizer::midi_value_converters::normal_value_to_unsigned_integer_range;
+use crate::synthesizer::midi_value_converters::{
+    normal_value_to_bool, normal_value_to_unsigned_integer_range,
+};
 use accsyn_core::casting::f32_to_usize_clamped;
-use accsyn_core::math::f32s_are_equal;
 
 // Ensure MAX_DELAY_SAMPLES is a power of 2 to guarantee the bitwise wrapping logic is safe
 const _: () = assert!(MAX_DELAY_SAMPLES.is_power_of_two());
+const MAX_PHASE_FREQUENCY: f32 = 2.5;
+const MIN_PHASE_FREQUENCY: f32 = 1.0;
+const PHASE_FREQUENCY_RANGE: f32 = MAX_PHASE_FREQUENCY - MIN_PHASE_FREQUENCY;
 
 pub struct Delay {
     buffer: Vec<(f32, f32)>,
@@ -34,7 +38,7 @@ impl Delay {
         let current_delay_samples = MIN_DELAY_SAMPLES as f32;
 
         let mut lfo = Lfo::new(sample_rate);
-        lfo.set_frequency(2.5);
+        lfo.set_frequency(MAX_PHASE_FREQUENCY);
         lfo.set_wave_shape(WaveShape::Triangle as u8);
 
         Self {
@@ -90,48 +94,49 @@ impl AudioEffect for Delay {
         }
 
         let amount = effect.parameters[0];
-        let feedback = effect.parameters[2];
+        let time = effect.parameters[1];
+        let decay = effect.parameters[2];
+        let phaser_is_enabled = normal_value_to_bool(effect.parameters[3]);
+
+        self.phase_lfo
+            .set_frequency(MIN_PHASE_FREQUENCY + (PHASE_FREQUENCY_RANGE * (1.0 - decay)));
+
         // Delay sample count is bounded by MAX_DELAY_SAMPLES, within f32 precision (2²³ = 8_388_608)
         #[allow(clippy::cast_precision_loss)]
-        let target_delay = normal_value_to_unsigned_integer_range(
-            effect.parameters[1],
-            MIN_DELAY_SAMPLES,
-            MAX_DELAY_SAMPLES,
-        ) as f32;
+        let target_delay =
+            normal_value_to_unsigned_integer_range(time, MIN_DELAY_SAMPLES, MAX_DELAY_SAMPLES)
+                as f32;
 
         let buffer_len = self.buffer.len();
         self.number_of_delay_samples = (target_delay - self.number_of_delay_samples)
             .mul_add(DELAY_SMOOTHING_FACTOR, self.number_of_delay_samples);
-        let delay_samples = f32_to_usize_clamped(self.number_of_delay_samples.floor());
-        let (interpolated_left, interpolated_right) = self.delayed_samples_from_buffer(
+        let number_of_delay_samples = f32_to_usize_clamped(self.number_of_delay_samples.floor());
+        let delay_buffer_samples = self.delayed_samples_from_buffer(
             buffer_len,
             self.number_of_delay_samples,
-            delay_samples,
+            number_of_delay_samples,
         );
 
-        let delayed_samples = (interpolated_left * feedback, interpolated_right * feedback);
-
-        let feedback_samples = if f32s_are_equal(effect.parameters[3], 0.0) {
-            (samples.0 + delayed_samples.0, samples.1 + delayed_samples.1)
-        } else {
+        let phased_samples = if phaser_is_enabled {
             let lfo_value = self.phase_lfo.generate(None);
             self.second_all_pass.process(
-                self.first_all_pass.process(
-                    (samples.0 + delayed_samples.0, samples.1 + delayed_samples.1),
-                    lfo_value,
-                ),
+                self.first_all_pass.process(delay_buffer_samples, lfo_value),
                 lfo_value,
             )
+        } else {
+            delay_buffer_samples
         };
+
+        let feedback_samples = (
+            samples.0 + (phased_samples.0 * decay),
+            samples.1 + (phased_samples.1 * decay),
+        );
 
         self.buffer[self.write_index] = feedback_samples;
 
         self.write_index = (self.write_index + 1) & (buffer_len - 1);
 
-        (
-            delayed_samples.0.mul_add(amount, samples.0),
-            delayed_samples.1.mul_add(amount, samples.1),
-        )
+        wet_dry_blend(samples, feedback_samples, amount)
     }
 }
 

@@ -8,6 +8,7 @@ use crate::modules::effects::{AudioEffect, Parameters, wet_dry_blend};
 use crate::modules::lfo::Lfo;
 use accsyn_core::casting::f32_to_usize_clamped;
 use accsyn_core::defaults::Defaults;
+use accsyn_core::math;
 use accsyn_core::math::{exponential_curve_from_normal_value_and_coefficient, f32s_are_equal};
 
 // Ensure MAX_DELAY_SAMPLES is a power of 2 to guarantee the bitwise wrapping logic is safe
@@ -110,8 +111,8 @@ impl Chorus {
                 fractional_index,
             ),
             Voice::Center => effects::interpolate_single_sample(
-                rms_of_sum(buffer_samples.0, buffer_samples.1),
-                rms_of_sum(buffer_samples_next.0, buffer_samples_next.1),
+                math::rms_of_sum(buffer_samples.0, buffer_samples.1),
+                math::rms_of_sum(buffer_samples_next.0, buffer_samples_next.1),
                 fractional_index,
             ),
             Voice::Right => effects::interpolate_single_sample(
@@ -212,8 +213,8 @@ impl AudioEffect for Chorus {
         let right_wet_samples = chorused_samples_right + attenuated_center;
 
         self.buffer[self.write_index] = (
-            rms_of_sum(samples.0, left_wet_samples * feedback),
-            rms_of_sum(samples.1, right_wet_samples * feedback),
+            math::rms_of_sum(samples.0, left_wet_samples * feedback),
+            math::rms_of_sum(samples.1, right_wet_samples * feedback),
         );
 
         self.write_index = (self.write_index + 1) & (buffer_len - 1);
@@ -226,10 +227,6 @@ impl AudioEffect for Chorus {
 
 fn delay_center_value(sample_rate: f32) -> f32 {
     ((CHORUS_DEFAULT_DELAY_MILLISECONDS / 1000.0) * sample_rate).round()
-}
-
-fn rms_of_sum(sample_1: f32, sample_2: f32) -> f32 {
-    (sample_1 + sample_2) * Defaults::APPROXIMATE_RMS_TWO_SAMPLES
 }
 
 #[cfg(test)]
