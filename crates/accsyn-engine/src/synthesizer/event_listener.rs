@@ -630,6 +630,18 @@ pub fn start_update_event_listener(
                 SynthesizerUpdateEvents::EffectEnabled(effect_index, is_enabled) => {
                     if let Some(effect) = EffectIndex::from_i32(effect_index) {
                         set_effect_is_enabled(&module_parameters.effects, effect, is_enabled);
+
+                        if let Err(e) = ui_update_sender.send(UIUpdates::Effect(
+                            effect_index,
+                            is_enabled,
+                            module_parameters.effects[effect as usize].parameters[0].load(),
+                            module_parameters.effects[effect as usize].parameters[1].load(),
+                            module_parameters.effects[effect as usize].parameters[2].load(),
+                            module_parameters.effects[effect as usize].parameters[3].load(),
+                        )) {
+                            log::error!(target: "synthesizer::event_listener", "Failed to send effect enabled state \
+                             display value to the UI: {e}");
+                        }
                     } else {
                         log::warn!(
                             target: "synthesizer::events",

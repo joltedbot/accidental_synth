@@ -22,8 +22,10 @@ export component EffectBox inherits VerticalLayout {
     in property <int> effect-index;
     in property <length> box-width: Theme.effect-box-width;
     in property <length> box-height: Theme.effect-box-height;
-    callback effect_enabled(int, bool);
     in-out property <bool> is-enabled: false;
+
+    callback effect_enabled(int, bool);
+
     property <int> patch_gen: PatchState.generation;
 
     padding: Theme.effect-box-padding;
@@ -51,9 +53,8 @@ export component EffectBox inherits VerticalLayout {
             }
 
             effect-enable := Switch {
-                checked: root.is-enabled;
+                checked: is-enabled;
                 toggled() => {
-                    is-enabled = effect-enable.checked;
                     effect_enabled(effect-index, self.checked);
                 }
             }
