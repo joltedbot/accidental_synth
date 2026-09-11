@@ -239,9 +239,9 @@ pub enum FxCC {
     WaveFolderParam4(u8),
     /// Enable/Disable the Bit Crush effect
     BitCrusherEnabled(u8),
-    /// Bit Crusher effect number of bits to reduce the bit rate to
+    /// Bit Crusher effect factor to reduce the sample rate by
     BitCrusherParam1(u8),
-    /// Bit Crusher effect post bit-reduction gain cut
+    /// Bit Crusher effect number of bits to reduce the bit rate to
     BitCrusherParam2(u8),
     /// Bit Crusher effect dry/wet blend
     BitCrusherParam3(u8),
