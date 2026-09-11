@@ -273,12 +273,14 @@ samples by different amounts.
 
 ### 4 — Bit Crusher
 
-Reduces the bit depth of the signal for lo-fi aliasing and quantization noise.
+A sample rate and/or bit depth reduction effect for lo-fi aliasing and quantization noise. 
+Sample rate reduction is relative to the current sample rate so at 48KHz 10x reduction is equivalent to 4.8KHz but at 96KHz 10x reduction is equivalent to 9.6Khz.
 
-| Control           | Description                                          |
-|-------------------|------------------------------------------------------|
-| **Bit Reduction** | Amount of bit depth reduction. Higher = less bit.    |
-| **Blend**         | Wet/Dry signal blend (Left: 0% Wet, Right: 100% Wet) | 
+| Control                   | Description                                                                      |
+|---------------------------|----------------------------------------------------------------------------------|
+| **Sample Rate Reduction** | Amount of reduction of the current sample rate. (Left: 0x, Right: 10x reduction) |
+| **Bit Depth Reduction**   | Amount of bit depth reduction. (Left: 12bit, Right: 1bit)                        |
+| **Blend**                 | Wet/Dry signal blend (Left: 0% Wet, Right: 100% Wet)                             | 
 
 ### 5 — Clipper
 

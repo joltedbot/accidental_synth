@@ -235,23 +235,23 @@ One table per effect, keyed by name: `[effect.<name>]`. There are 14 effects in 
 
 The table key identifies the effect (there is no separate `name` field). Effects are processed in this fixed order, regardless of where each `[effect.*]` table appears in the file:
 
-| Key          | Name              | Param 0                               | Param 1                | Param 2                                              | Param 3      |
-|--------------|-------------------|----------------------------------------|------------------------|------------------------------------------------------|--------------|
-| `saturation` | Saturation        | type                                  | drive amount           | post-saturation gain cut                             | unused       |
-| `compressor` | Colour Compressor | threshold                             | ratio                  | makeup gain                                          | blend        |
-| `wavefolder` | Wave Folder       | fold amount (positive samples)        | asymmetric mode toggle | fold amount (negative samples, asymmetric mode only) | unused       |
-| `bitcrusher` | Bit Crusher       | bit reduction (normalized 1–16)       | blend                  | unused                                               | unused       |
-| `clipper`    | Clipper           | threshold                             | pre-clip boost         | post-clip makeup gain                                | notch toggle |
-| `gate`       | Gate Clipping     | threshold                             | pre-gate level cut     | post-gate makeup gain                                | notch toggle |
-| `rectifier`  | Wave Rectifier    | full wave mode toggle (0 = half wave) | blend                  | unused                                               | unused       |
-| `chorus`     | Chorus            | Depth                                 | Rate                   | Feedback                                             | Blend        |
-| `flanger`    | Flanger           | Depth                                 | Rate                   | Feedback                                             | Blend        |
-| `phaser`     | Phaser            | Rate                                  | Blend                  | unused                                               | unused       |
-| `autopan`    | Auto-Pan          | rate                                  | width                  | wave shape                                           | unused       |
-| `tremolo`    | Tremolo           | rate                                  | depth                  | wave shape                                           | unused       |
-| `delay`      | Delay             | amount                                | time                   | feedback                                             | unused       |
-| `reverb`     | Reverb            | amount                                | size                   | length                                               | unused       |
-| `filter`     | Utility Filter    | Cutoff Frequency                      | Resonance Level        | Mode                                                 | unused       |
+| Key          | Name              | Param 0                               | Param 1                | Param 2                                              | Param 3       |
+|--------------|-------------------|---------------------------------------|------------------------|------------------------------------------------------|---------------|
+| `saturation` | Saturation        | type                                  | drive amount           | post-saturation gain cut                             | unused        |
+| `compressor` | Colour Compressor | threshold                             | ratio                  | makeup gain                                          | wet/dry blend |
+| `wavefolder` | Wave Folder       | fold amount (positive samples)        | asymmetric mode toggle | fold amount (negative samples, asymmetric mode only) | unused        |
+| `bitcrusher` | Bit Crusher       | sample rate reduction                 | bot depth reduction    | wet/dry blend                                        | unused        |
+| `clipper`    | Clipper           | threshold                             | pre-clip boost         | post-clip makeup gain                                | notch toggle  |
+| `gate`       | Gate Clipping     | threshold                             | pre-gate level cut     | post-gate makeup gain                                | notch toggle  |
+| `rectifier`  | Wave Rectifier    | full wave mode toggle (0 = half wave) | wet/dry blend          | unused                                               | unused        |
+| `chorus`     | Chorus            | Depth                                 | Rate                   | Feedback                                             | wet/dry blend |
+| `flanger`    | Flanger           | Depth                                 | Rate                   | Feedback                                             | wet/dry blend |
+| `phaser`     | Phaser            | Rate                                  | wet/dry blend          | unused                                               | unused        |
+| `autopan`    | Auto-Pan          | rate                                  | width                  | wave shape                                           | unused        |
+| `tremolo`    | Tremolo           | rate                                  | depth                  | wave shape                                           | unused        |
+| `delay`      | Delay             | amount                                | time                   | feedback                                             | unused        |
+| `reverb`     | Reverb            | amount                                | size                   | length                                               | unused        |
+| `filter`     | Utility Filter    | Cutoff Frequency                      | Resonance Level        | Mode                                                 | unused        |
 
 All parameters use the range 0.0 to 1.0, including "unused" fields which should be set to 0.
 Toggle parameters are 0.0 for Off and > 0.0 values for on but 1.0 is the preferred On value.
