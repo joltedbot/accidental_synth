@@ -487,13 +487,13 @@ impl Oscillator {
                 math::frequency_from_cents(note_frequency, i16::from(self.tuning.fine));
         }
 
-        if self.portamento.is_enabled {
-            note_frequency = self.run_portamento(note_frequency);
+        if self.tuning.pitch_bend != 0 {
+            note_frequency = math::frequency_from_cents(note_frequency, self.tuning.pitch_bend);
+            self.portamento.recalculate_increment = true;
         }
 
-        if self.tuning.pitch_bend != 0 {
-            note_frequency = math::frequency_from_cents(note_frequency, self.tuning.pitch_bend)
-                .clamp(MIN_NOTE_FREQUENCY, MAX_NOTE_FREQUENCY);
+        if self.portamento.is_enabled {
+            note_frequency = self.run_portamento(note_frequency);
         }
 
         self.tuning.frequency = note_frequency;
