@@ -2,6 +2,31 @@
 
 This project has switched from Semantic Versioning to Calendar Versioning.
 
+## 2026.09.12.675
+
+### Added
+- New **Reverb** effect
+- **Phased Delay** mode for the Delay effect
+- An **Effects MIDI Channel** for controlling all the effects parameters, independent of the main input channel. Configurable in the settings menu.
+- Sample rate reduction added to the BitCrusher effect alongside its existing bit-depth reduction
+- Oxi One instrument definition files for both the main and effects MIDI CCs
+- Initial D2-based architecture diagram of the application
+- Expanded MIDI channel-handling test coverage, including tests for the new effects MIDI channel
+- New tests for the Reverb effect
+
+### Fixed
+- BitCrusher no longer chirps on the final step of a decaying note; it now fuzzes out into silence as intended
+- Resolved a conflict between pitch bend and portamento that could sometimes cause the pitch to run away to the maximum or minimum frequency
+- Retuned the main filter's makeup gain coefficients back to unity gain; the previous fix left an overly hot signal that was causing downstream issues for the level-based effects
+
+### Changed
+- Upgraded the Phaser effect from 4 stages to 6, as it was sounding very weak in several scenarios
+- Retuned the Phaser's frequency values and how the Delay effect blends its echoes with the dry signal
+- Removed BitCrusher's post-effect gain cut; no longer needed now that bit reduction uses floor instead of ceiling and no longer exceeds unity gain
+- Updated factory presets for the BitCrusher and Reverb changes
+- Updated documentation for the effects MIDI channel, BitCrusher, Reverb, and Phaser/Delay changes
+- Updated dependencies
+
 ## 2026.09.03.649
 
 ### Added
