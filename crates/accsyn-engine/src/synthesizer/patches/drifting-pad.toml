@@ -62,7 +62,7 @@ polarity_flipped = false
 pitch_bend_range = 5
 
 [mixer.output]
-level = 0.65
+level = 0.3
 balance = 0.0
 is_muted = false
 soft_clip_is_enabled = true
