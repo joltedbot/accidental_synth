@@ -2,7 +2,7 @@
 
 This project has switched from Semantic Versioning to Calendar Versioning.
 
-## 2026.09.18.680
+## 2026.09.18.682
 
 ### Fixed
 - The title bar now renders correctly on MacOS Golden Gate 27.0
