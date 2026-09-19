@@ -2,6 +2,14 @@
 
 This project has switched from Semantic Versioning to Calendar Versioning.
 
+## 2026.09.18.680
+
+### Fixed
+- The title bar now renders correctly on MacOS Golden Gate 27.0
+
+### Changed
+- Updated dependencies including upgrading to Slint 0.18.0 that contained the fix for the title bar in macOS 27.0
+
 ## 2026.09.12.675
 
 ### Added
