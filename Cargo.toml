@@ -24,7 +24,7 @@ accsyn-midi = { path = "crates/accsyn-midi" }
 
 # External dependencies
 anyhow = "1.0.104"
-clap = { version = "4.6.6", features = ["derive"] }
+clap = { version = "4.6.7", features = ["derive"] }
 core-foundation = "0.10.1"
 coreaudio-sys = "0.2.18"
 coreaudio-rs = "0.14.2"
@@ -34,8 +34,8 @@ log = { version = "0.4.34", features = ["kv"] }
 midir = "0.11.0"
 rand = "0.10.2"
 rtrb = "0.4.0"
-slint = "1.17.1"
-slint-build = "1.17.1"
+slint = "1.18.0"
+slint-build = "1.18.0"
 thiserror = "2.0.20"
 strum = "0.28.0"
 strum_macros = "0.28.0"
