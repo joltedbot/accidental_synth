@@ -1,0 +1,267 @@
+[oscillator.sub]
+fine_tune = 0
+course_tune = 0
+pitch_bend = 0
+shape_parameter1 = 0.0
+shape_parameter2 = 0.0
+wave_shape_index = 0
+key_sync_enabled = true
+hard_sync_enabled = true
+portamento_enabled = false
+portamento_time = 3
+clipper_boost = 0
+pitch_envelope_amount = 0.0
+
+[oscillator.one]
+fine_tune = 0
+course_tune = 7
+pitch_bend = 0
+shape_parameter1 = 0.0
+shape_parameter2 = 0.0
+wave_shape_index = 5
+key_sync_enabled = true
+hard_sync_enabled = true
+portamento_enabled = false
+portamento_time = 3
+clipper_boost = 0
+pitch_envelope_amount = 0.0
+
+[oscillator.two]
+fine_tune = 0
+course_tune = 0
+pitch_bend = 0
+shape_parameter1 = 0.0
+shape_parameter2 = 0.0
+wave_shape_index = 5
+key_sync_enabled = true
+hard_sync_enabled = true
+portamento_enabled = false
+portamento_time = 3
+clipper_boost = 4
+pitch_envelope_amount = 0.0
+
+[oscillator.three]
+fine_tune = 0
+course_tune = 0
+pitch_bend = 0
+shape_parameter1 = 0.0
+shape_parameter2 = 0.0
+wave_shape_index = 5
+key_sync_enabled = true
+hard_sync_enabled = true
+portamento_enabled = false
+portamento_time = 3
+clipper_boost = 4
+pitch_envelope_amount = 0.0
+
+[keyboard]
+mod_wheel_amount = 0.031496063
+aftertouch_amount = 0.0
+velocity_curve = 0.0
+polarity_flipped = false
+pitch_bend_range = 12
+
+[mixer.output]
+level = 0.6
+balance = 0.0
+is_muted = false
+soft_clip_is_enabled = true
+
+[mixer.oscillator.sub]
+level = 0.14776415
+balance = 0.0
+is_muted = false
+
+[mixer.oscillator.one]
+level = 0.27352706
+balance = 0.0
+is_muted = false
+
+[mixer.oscillator.two]
+level = 1.0
+balance = 0.0
+is_muted = false
+
+[mixer.oscillator.three]
+level = 1.0
+balance = 0.0
+is_muted = false
+
+[filter]
+cutoff_frequency = 156.03268
+resonance = 0.12820844
+filter_poles = 2
+key_tracking_amount = 0.83834136
+
+[envelope.amp]
+attack_ms = 0
+decay_ms = 10
+release_ms = 617
+sustain_level = 1.0
+amount = 1.0
+sustain_pedal = false
+is_inverted = false
+
+[envelope.filter]
+attack_ms = 0
+decay_ms = 0
+release_ms = 0
+sustain_level = 0.0
+amount = 0.0
+sustain_pedal = false
+is_inverted = false
+
+[envelope.pitch]
+attack_ms = 0
+decay_ms = 0
+release_ms = 360
+sustain_level = 0.0
+amount = 1.0
+sustain_pedal = false
+is_inverted = false
+
+[lfo.modwheel]
+frequency = 0.30077663
+thirty_second_notes = 320
+clock_synced = false
+key_synced = true
+center_value = 1.0
+range = 2.0
+phase = 0.0
+wave_shape = 0
+
+[lfo.filter]
+frequency = 0.3042053
+thirty_second_notes = 320
+clock_synced = false
+key_synced = true
+center_value = 0.0
+range = 0.23061898
+phase = 0.0
+wave_shape = 0
+
+[effect.saturation]
+is_enabled = true
+parameters = [
+    0.33333334,
+    0.5034307,
+    0.4472826,
+    0.0,
+]
+
+[effect.compressor]
+is_enabled = false
+parameters = [
+    0.5045007,
+    0.27049932,
+    0.07943275,
+    1.0,
+]
+
+[effect.wavefolder]
+is_enabled = false
+parameters = [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+]
+
+[effect.bitcrusher]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+]
+
+[effect.clipper]
+is_enabled = false
+parameters = [
+    0.565625,
+    0.0,
+    0.0,
+    0.0,
+]
+
+[effect.gate]
+is_enabled = false
+parameters = [
+    0.15309103,
+    1.0,
+    1.0,
+    0.0,
+]
+
+[effect.rectifier]
+is_enabled = false
+parameters = [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+]
+
+[effect.chorus]
+is_enabled = true
+parameters = [
+    0.7165761,
+    0.16088656,
+    0.05473845,
+    0.42250338,
+]
+
+[effect.flanger]
+is_enabled = false
+parameters = [
+    0.71151495,
+    0.11667799,
+    0.86460596,
+    0.66535324,
+]
+
+[effect.phaser]
+is_enabled = true
+parameters = [
+    0.21705163,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.autopan]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.tremolo]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.delay]
+is_enabled = false
+parameters = [
+    0.17939878,
+    0.25006795,
+    0.5579993,
+    0.0,
+]
+
+[effect.filter]
+is_enabled = true
+parameters = [
+    0.0,
+    0.0,
+    0.33333334,
+    0.0,
+]

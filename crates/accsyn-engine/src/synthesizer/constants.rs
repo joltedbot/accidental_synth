@@ -42,6 +42,10 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
     ("Acid Squelch*", include_str!("patches/acid-squelch.toml")),
     ("Acid Time*", include_str!("patches/acid-time.toml")),
     (
+        "Ancient Tape Keys*",
+        include_str!("patches/ancient-tape-keys.toml"),
+    ),
+    (
         "Alien Invasion*",
         include_str!("patches/alien-invasion.toml"),
     ),
@@ -49,11 +53,11 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
         "Analog Nostalgia*",
         include_str!("patches/analog-nostalgia.toml"),
     ),
-    (
-        "Arpable Dirty FM*",
-        include_str!("patches/arpable-dirty-fm.toml"),
-    ),
     ("Bass Erosion*", include_str!("patches/bass-erosion.toml")),
+    (
+        "Big Unison Bass*",
+        include_str!("patches/big-unison-bass.toml"),
+    ),
     ("Bright Lead*", include_str!("patches/bright-lead.toml")),
     ("Buzz Brass*", include_str!("patches/buzz-brass.toml")),
     ("Celestial Pad*", include_str!("patches/celestial-pad.toml")),
@@ -67,7 +71,12 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
         "Dirty Bass Echo*",
         include_str!("patches/dirty-bass-echo.toml"),
     ),
+    ("Dirty FM*", include_str!("patches/dirty-fm.toml")),
     ("Drifting Pad*", include_str!("patches/drifting-pad.toml")),
+    (
+        "Dusty Mod Lead*",
+        include_str!("patches/dusty-mod-lead.toml"),
+    ),
     (
         "Electric Metallic Lead*",
         include_str!("patches/electric-metallic-lead.toml"),
@@ -78,6 +87,14 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
     ),
     ("FM Bells*", include_str!("patches/fm-bells.toml")),
     ("FM Organ Lead*", include_str!("patches/fm-organ-lead.toml")),
+    (
+        "Funk Horn Lead*",
+        include_str!("patches/funk-horn-lead.toml"),
+    ),
+    (
+        "Fuzz Drift Bass*",
+        include_str!("patches/fuzz-drift-bass.toml"),
+    ),
     (
         "Guys I Thing I Broke It*",
         include_str!("patches/guys-I-think-I-Broke-It.toml"),
@@ -102,6 +119,7 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
         "Noisecore Drone*",
         include_str!("patches/noisecore-drone.toml"),
     ),
+    ("On*", include_str!("patches/on.toml")),
     ("Phase Bass*", include_str!("patches/phase-bass.toml")),
     (
         "Phase Distortion Bass*",
@@ -116,6 +134,10 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
     ("Power Chords*", include_str!("patches/power-chords.toml")),
     ("Rave Chord*", include_str!("patches/rave-chord.toml")),
     ("Reese Bass*", include_str!("patches/reese-bass.toml")),
+    (
+        "Resonant RingMod Lead*",
+        include_str!("patches/resonant-ringmod-lead.toml"),
+    ),
     (
         "Reverse Bass Swells*",
         include_str!("patches/reverse-bass-swells.toml"),
