@@ -112,9 +112,9 @@ sustain_pedal = false
 is_inverted = false
 
 [envelope.pitch]
-attack_ms = 0
+attack_ms = 1
 decay_ms = 229
-release_ms = 0
+release_ms = 10
 sustain_level = 0.0
 amount = 1.0
 sustain_pedal = false
@@ -251,9 +251,9 @@ parameters = [
 [effect.delay]
 is_enabled = true
 parameters = [
-    0.2664402,
-    0.46421537,
-    0.54161006,
+    0.40769362,
+    0.57753056,
+    0.6995924,
     1.0,
 ]
 
@@ -269,8 +269,8 @@ parameters = [
 [effect.filter]
 is_enabled = true
 parameters = [
-    0.8587296,
-    0.0,
-    0.0,
+    0.47506794,
+    0.52017665,
+    0.6666667,
     0.0,
 ]
