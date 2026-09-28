@@ -1,5 +1,6 @@
 use crate::casting::f32_to_u16_clamped;
 use anyhow::{Result, anyhow};
+use serde::{Deserialize, Serialize};
 use strum::EnumCount as LfoEnumCount;
 use strum_macros::{Display, EnumCount, EnumIter, EnumString, FromRepr};
 
@@ -96,14 +97,19 @@ pub enum SynthesizerUpdateEvents {
     PatchDeleted(String),
     /// Clock ticks mark a 32nd note
     ThirtySecondNote,
+    /// Update a mod matrix route
+    ModMatrixUpdateRoute(i32, i32),
 }
 
 /// Index identifying each oscillator in the synthesizer.
-#[derive(Debug, Clone, Copy, EnumCount, EnumIter, FromRepr, Display)]
+#[derive(
+    Default, Debug, Clone, Copy, EnumCount, EnumIter, FromRepr, Display, Serialize, Deserialize,
+)]
 #[repr(i32)]
 pub enum OscillatorIndex {
     /// Sub-oscillator (index 0).
     #[strum(to_string = "sub")]
+    #[default]
     Sub = 0,
     /// Oscillator 1 (index 1).
     #[strum(to_string = "one")]
@@ -128,12 +134,15 @@ impl OscillatorIndex {
 #[derive(Debug, Clone, Copy, EnumCount, EnumIter, FromRepr, Display)]
 #[repr(i32)]
 pub enum LfoIndex {
-    /// Mod wheel LFO (index 0).
-    #[strum(to_string = "modwheel")]
-    ModWheel = 0,
-    /// Filter modulation LFO (index 1).
-    #[strum(to_string = "filter")]
-    Filter = 1,
+    /// Vibrato LFO.
+    #[strum(to_string = "vibrato")]
+    Vibrato = 0,
+    /// Freely assignable LFO 1.
+    #[strum(to_string = "lfo1")]
+    Lfo1 = 1,
+    /// Freely assignable LFO 2.
+    #[strum(to_string = "lfo2")]
+    Lfo2 = 2,    
 }
 
 impl LfoIndex {
@@ -148,16 +157,19 @@ impl LfoIndex {
 #[derive(Debug, Clone, Copy, Default, EnumCount, EnumIter, FromRepr, Display, EnumString)]
 #[repr(i32)]
 pub enum EnvelopeIndex {
-    /// Amplitude envelope (index 0).
+    /// Amplitude envelope
     #[strum(to_string = "amp")]
     #[default]
     Amp = 0,
-    /// Filter modulation envelope (index 1).
+    /// Filter modulation envelope
     #[strum(to_string = "filter")]
     Filter = 1,
-    /// Pitch envelope (index 2)
-    #[strum(to_string = "pitch")]
-    Pitch = 2,
+    /// Freely Assignable Envelope 1
+    #[strum(to_string = "envelope1")]
+    Envelope1 = 2,
+    /// Freely Assignable Envelope 2
+    #[strum(to_string = "envelope2")]
+    Envelope2 = 3,    
 }
 
 impl EnvelopeIndex {

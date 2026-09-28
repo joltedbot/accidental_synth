@@ -183,8 +183,9 @@ pub fn start_ui_update_listener(
                 UIUpdates::LFOFrequency(lfo_index, value) => {
                     if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
-                            LfoIndex::ModWheel => &mut values.mod_wheel_lfo,
-                            LfoIndex::Filter => &mut values.filter_lfo,
+                            LfoIndex::Vibrato => &mut values.vibrato_lfo,
+                            LfoIndex::Lfo1 => &mut values.lfo1,
+                            LfoIndex::Lfo2 => &mut values.lfo2,
                         };
                         lfo_values.frequency = value;
                         set_lfo_values(&ui_weak_thread, lfo_index, lfo_values);
@@ -201,8 +202,9 @@ pub fn start_ui_update_listener(
                 UIUpdates::LFOClockSyncIntervalDisplay(lfo_index, value) => {
                     if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
-                            LfoIndex::ModWheel => &mut values.mod_wheel_lfo,
-                            LfoIndex::Filter => &mut values.filter_lfo,
+                            LfoIndex::Vibrato => &mut values.vibrato_lfo,
+                            LfoIndex::Lfo1 => &mut values.lfo1,
+                            LfoIndex::Lfo2 => &mut values.lfo2,
                         };
                         lfo_values.thirty_second_notes = value;
                         set_lfo_values(&ui_weak_thread, lfo_index, lfo_values);
@@ -212,8 +214,9 @@ pub fn start_ui_update_listener(
                 UIUpdates::LFOWaveShape(lfo_index, value) => {
                     if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
-                            LfoIndex::ModWheel => &mut values.mod_wheel_lfo,
-                            LfoIndex::Filter => &mut values.filter_lfo,
+                            LfoIndex::Vibrato => &mut values.vibrato_lfo,
+                            LfoIndex::Lfo1 => &mut values.lfo1,
+                            LfoIndex::Lfo2 => &mut values.lfo2,
                         };
                         lfo_values.wave_shape_index =
                             i32::from(normal_value_to_wave_shape_index(value));
@@ -223,8 +226,9 @@ pub fn start_ui_update_listener(
                 UIUpdates::LFOPhase(lfo_index, value) => {
                     if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
-                            LfoIndex::ModWheel => &mut values.mod_wheel_lfo,
-                            LfoIndex::Filter => &mut values.filter_lfo,
+                            LfoIndex::Vibrato => &mut values.vibrato_lfo,
+                            LfoIndex::Lfo1 => &mut values.lfo1,
+                            LfoIndex::Lfo2 => &mut values.lfo2,
                         };
                         lfo_values.phase = value;
                         set_lfo_values(&ui_weak_thread, lfo_index, lfo_values);
@@ -238,8 +242,9 @@ pub fn start_ui_update_listener(
                 UIUpdates::LFOClockSync(lfo_index, value) => {
                     if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
-                            LfoIndex::ModWheel => &mut values.mod_wheel_lfo,
-                            LfoIndex::Filter => &mut values.filter_lfo,
+                            LfoIndex::Vibrato => &mut values.vibrato_lfo,
+                            LfoIndex::Lfo1 => &mut values.lfo1,
+                            LfoIndex::Lfo2 => &mut values.lfo2,
                         };
                         lfo_values.clock_synced = value;
                         set_lfo_values(&ui_weak_thread, lfo_index, lfo_values);
@@ -248,8 +253,9 @@ pub fn start_ui_update_listener(
                 UIUpdates::LFOKeySync(lfo_index, value) => {
                     if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
-                            LfoIndex::ModWheel => &mut values.mod_wheel_lfo,
-                            LfoIndex::Filter => &mut values.filter_lfo,
+                            LfoIndex::Vibrato => &mut values.vibrato_lfo,
+                            LfoIndex::Lfo1 => &mut values.lfo1,
+                            LfoIndex::Lfo2 => &mut values.lfo2
                         };
                         lfo_values.key_synced = value;
                         set_lfo_values(&ui_weak_thread, lfo_index, lfo_values);
@@ -260,7 +266,8 @@ pub fn start_ui_update_listener(
                         let envelope_values = match envelope_index {
                             EnvelopeIndex::Amp => &mut values.amp_envelope,
                             EnvelopeIndex::Filter => &mut values.filter_envelope,
-                            EnvelopeIndex::Pitch => &mut values.pitch_envelope,
+                            EnvelopeIndex::Envelope1 => &mut values.envelope1,
+                            EnvelopeIndex::Envelope2 => &mut values.envelope2,
                         };
                         set_envelope_stage_value(
                             &ui_weak_thread,
@@ -276,7 +283,8 @@ pub fn start_ui_update_listener(
                         let envelope_values = match envelope_index {
                             EnvelopeIndex::Amp => &mut values.amp_envelope,
                             EnvelopeIndex::Filter => &mut values.filter_envelope,
-                            EnvelopeIndex::Pitch => &mut values.pitch_envelope,
+                            EnvelopeIndex::Envelope1 => &mut values.envelope1,
+                            EnvelopeIndex::Envelope2 => &mut values.envelope2,
                         };
                         set_envelope_stage_value(
                             &ui_weak_thread,
@@ -292,7 +300,8 @@ pub fn start_ui_update_listener(
                         let envelope_values = match envelope_index {
                             EnvelopeIndex::Amp => &mut values.amp_envelope,
                             EnvelopeIndex::Filter => &mut values.filter_envelope,
-                            EnvelopeIndex::Pitch => &mut values.pitch_envelope,
+                            EnvelopeIndex::Envelope1 => &mut values.envelope1,
+                            EnvelopeIndex::Envelope2 => &mut values.envelope2,
                         };
                         set_envelope_stage_value(
                             &ui_weak_thread,
@@ -308,7 +317,8 @@ pub fn start_ui_update_listener(
                         let envelope_values = match envelope_index {
                             EnvelopeIndex::Amp => &mut values.amp_envelope,
                             EnvelopeIndex::Filter => &mut values.filter_envelope,
-                            EnvelopeIndex::Pitch => &mut values.pitch_envelope,
+                            EnvelopeIndex::Envelope1 => &mut values.envelope1,
+                            EnvelopeIndex::Envelope2 => &mut values.envelope2,
                         };
                         set_envelope_stage_value(
                             &ui_weak_thread,
@@ -324,7 +334,8 @@ pub fn start_ui_update_listener(
                         let envelope_values = match envelope_index {
                             EnvelopeIndex::Amp => &mut values.amp_envelope,
                             EnvelopeIndex::Filter => &mut values.filter_envelope,
-                            EnvelopeIndex::Pitch => &mut values.pitch_envelope,
+                            EnvelopeIndex::Envelope1 => &mut values.envelope1,
+                            EnvelopeIndex::Envelope2 => &mut values.envelope2,
                         };
                         set_envelope_inverted(
                             &ui_weak_thread,

@@ -111,7 +111,7 @@ amount = 0.0
 sustain_pedal = false
 is_inverted = false
 
-[envelope.pitch]
+[envelope.envelope1]
 attack_ms = 1
 decay_ms = 121
 release_ms = 10
@@ -120,7 +120,16 @@ amount = 1.0
 sustain_pedal = false
 is_inverted = false
 
-[lfo.modwheel]
+[envelope.envelope2]
+attack_ms = 1
+decay_ms = 121
+release_ms = 10
+sustain_level = 0.0
+amount = 1.0
+sustain_pedal = false
+is_inverted = false
+
+[lfo.vibrato]
 frequency = 2.0
 thirty_second_notes = 32
 clock_synced = false
@@ -130,7 +139,17 @@ range = 2.0
 phase = 0.0
 wave_shape = 0
 
-[lfo.filter]
+[lfo.lfo1]
+frequency = 0.1
+thirty_second_notes = 32
+clock_synced = false
+key_synced = false
+center_value = 0.0
+range = 0.0
+phase = 0.0
+wave_shape = 0
+
+[lfo.lfo2]
 frequency = 0.1
 thirty_second_notes = 32
 clock_synced = false
@@ -274,3 +293,12 @@ parameters = [
     0.0,
     0.0,
 ]
+
+[mod_matrix.routes]
+AmplifierEG = "AmpEnvelope"
+VibratoAmount = "ModWheel"
+Vibrato = "VibratoLfo"
+OscClipperBoost = "Aftertouch"
+OscPitchEG = "Envelope1"
+FilterCutoffEG = "FilterEnvelope"
+FilterCutoff = "Lfo1"

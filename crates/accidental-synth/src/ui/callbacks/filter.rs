@@ -93,7 +93,7 @@ pub fn callback_filter_lfo_amount_changed(
     synthesizer_update_sender: Sender<SynthesizerUpdateEvents>,
 ) {
     if let Some(ui) = ui_weak.upgrade() {
-        ui.on_filter_lfo_amount_changed(move |value| {
+        ui.on_filter_mod_amount_changed(move |value| {
             log::trace!(target: "ui::filter", "callback_filter_lfo_amount_changed(): Sending SynthesizerUpdateEvents::FilterLfoAmount : {value}");
             synthesizer_update_sender
                 .send(SynthesizerUpdateEvents::FilterLfoAmount(value))

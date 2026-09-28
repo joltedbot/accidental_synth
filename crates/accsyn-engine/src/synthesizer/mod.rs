@@ -19,7 +19,7 @@ use self::constants::MAX_MIDI_KEY_VELOCITY;
 use accsyn_core::audio_events::OutputStreamParameters;
 use accsyn_core::defaults::Defaults;
 use accsyn_core::midi_events::MidiEvent;
-use accsyn_core::synth_events::{OscillatorIndex, SynthesizerUpdateEvents};
+use accsyn_core::synth_events::{EnvelopeIndex, LfoIndex, OscillatorIndex, SynthesizerUpdateEvents};
 use accsyn_core::ui_events::UIUpdates;
 
 use crate::modules::effects::EffectParameters;
@@ -42,6 +42,7 @@ use crate::synthesizer::process_cc_values::{
 };
 use crate::synthesizer::sample_generator::sample_generator;
 
+use crate::modules::mod_matrix::{Destination, Route, Source};
 use crate::synthesizer::clock::{Clock, ClockParameters};
 use crate::synthesizer::patches::Patches;
 use accsyn_core::parameter_types::{Balance, NormalizedValue, VelocityCurve};
@@ -164,6 +165,44 @@ impl Default for QuadMixerInput {
     }
 }
 
+/// Parameters for the modulation matrix
+#[derive(Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ModMatrixParameters {
+    routes: Vec<Route>,
+    #[serde(skip_serializing)]
+    gate_flag: AtomicU8,
+}
+
+impl ModMatrixParameters {
+    /// Connect a modulation source to modulation destination.
+    /// Destinations can only have one source but sources can be applied to multiple destinations
+    pub fn update_route(&self, destination: i32, source: i32) {
+        if let Some(route) = self
+            .routes
+            .iter()
+            .find(|route| route.destination.load(Relaxed) == destination)
+        {
+            route.source.store(source, Relaxed);
+        }
+    }
+
+    /// Return the source mapped to this destination if any
+    pub fn source_from_destination(&self, destination: Destination) -> AtomicI32 {
+        let route = self
+            .routes
+            .iter()
+            .find(|route| route.destination.load(Relaxed) == destination as i32);
+
+        if let Some(route) = route {
+            AtomicI32::from(route.source.load(Relaxed))
+        } else {
+            AtomicI32::from(Source::default() as i32)
+        }
+
+    }
+}
+
 /// Parameters for the output mixer including per-oscillator sub-mixer inputs.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(default)]
@@ -226,16 +265,19 @@ pub struct ModuleParameters {
     pub keyboard: KeyboardParameters,
     /// Parameters for the two LFOs (mod wheel and filter).
     #[serde(default)]
-    pub lfos: [LfoParameters; 2],
+    pub lfos: [LfoParameters; LfoIndex::COUNT],
     /// Parameters for the three envelopes (amplitude, pitch, and filter).
     #[serde(default)]
-    pub envelopes: [EnvelopeParameters; 3],
+    pub envelopes: [EnvelopeParameters; EnvelopeIndex::COUNT],
     /// Parameters for each of the four oscillators.
     #[serde(default)]
     pub oscillators: [OscillatorParameters; OscillatorIndex::COUNT],
     /// Parameters for the audio effects chain.
     #[serde(default)]
     pub effects: Vec<EffectParameters>,
+    /// Parameters for the modulation matrix.
+    #[serde(default)]
+    pub mod_matrix: ModMatrixParameters,
     /// Parameters for clock and clock synchronization
     #[serde(default, skip_serializing)]
     pub clock: ClockParameters,

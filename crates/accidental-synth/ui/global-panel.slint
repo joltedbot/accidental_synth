@@ -359,7 +359,7 @@ export component AmpEnvelopeSection inherits VerticalLayout {
 }
 
 export component PitchEnvelopeSection inherits VerticalLayout {
-    in property <EnvelopeValues> pitch-envelope-values;
+    in property <EnvelopeValues> envelope1-values;
     callback envelope-attack-changed(float);
     callback envelope-decay-changed(float);
     callback envelope-sustain-changed(float);
@@ -370,11 +370,11 @@ export component PitchEnvelopeSection inherits VerticalLayout {
     padding-top: Theme.global-panel-padding;
 
     SectionLabel {
-        label: Theme.pitch-envelope-section-label;
+        label: Theme.envelope1-section-label;
     }
 
     EnvelopeSection {
-        envelope-values: pitch-envelope-values;
+        envelope-values: envelope1-values;
         envelope-attack-changed(milliseconds) => {
             envelope-attack-changed(milliseconds);
         }
@@ -394,9 +394,9 @@ export component PitchEnvelopeSection inherits VerticalLayout {
 }
 
 export component ModWheelSection inherits VerticalLayout {
-    in property <LFOValues> mod-wheel-lfo-values;
-    in property <float> mod-wheel-lfo-frequency-display;
-    in property <int> mod-wheel-lfo-phase-display;
+    in property <LFOValues> vibrato-lfo-values;
+    in property <float> vibrato-frequency-display;
+    in property <int> vibrato-phase-display;
     callback lfo-frequency-changed(int, float);
     callback lfo-shape-changed(int, int);
     callback lfo-phase-changed(int, float);
@@ -418,9 +418,9 @@ export component ModWheelSection inherits VerticalLayout {
         alignment: start;
 
         FixedCenterLFOSection {
-            lfo-values: mod-wheel-lfo-values;
-            lfo-frequency-display: mod-wheel-lfo-frequency-display;
-            lfo-phase-display: mod-wheel-lfo-phase-display;
+            lfo-values: vibrato-lfo-values;
+            lfo-frequency-display: vibrato-frequency-display;
+            lfo-phase-display: vibrato-phase-display;
 
             lfo-frequency-changed(frequency) => {
                 lfo-frequency-changed(Constant.LFO_MOD_WHEEL_INDEX, frequency);
@@ -446,10 +446,10 @@ export component ModWheelSection inherits VerticalLayout {
 
 export component GlobalPanel inherits Panel {
     in property <EnvelopeValues> amp-envelope-values;
-    in property <EnvelopeValues> pitch-envelope-values;
-    in property <LFOValues> mod-wheel-lfo-values;
-    in property <float> mod-wheel-lfo-frequency-display;
-    in property <int> mod-wheel-lfo-phase-display;
+    in property <EnvelopeValues> envelope1-values;
+    in property <LFOValues> vibrato-lfo-values;
+    in property <float> vibrato-frequency-display;
+    in property <int> vibrato-phase-display;
     in property <GlobalOptions> global-options-values;
 
     in property <Mixer> output-mixer-values;
@@ -538,7 +538,7 @@ export component GlobalPanel inherits Panel {
                 VerticalSpacer { }
 
                 pitch-section := PitchEnvelopeSection {
-                    pitch-envelope-values: pitch-envelope-values;
+                    envelope1-values: envelope1-values;
                     envelope-attack-changed(milliseconds) => {
                         envelope-attack-changed(Constant.ENVELOPE_PITCH_INDEX, milliseconds);
                     }
@@ -624,9 +624,9 @@ export component GlobalPanel inherits Panel {
                 VerticalSpacer { }
 
                 mod-wheel-section := ModWheelSection {
-                    mod-wheel-lfo-values: mod-wheel-lfo-values;
-                    mod-wheel-lfo-frequency-display: mod-wheel-lfo-frequency-display;
-                    mod-wheel-lfo-phase-display: mod-wheel-lfo-phase-display;
+                    vibrato-lfo-values: vibrato-lfo-values;
+                    vibrato-frequency-display: vibrato-frequency-display;
+                    vibrato-phase-display: vibrato-phase-display;
 
                     lfo-frequency-changed(lfo_index, frequency) => {
                         lfo-frequency-changed(lfo_index, frequency);

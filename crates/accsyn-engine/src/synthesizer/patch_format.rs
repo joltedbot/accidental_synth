@@ -8,7 +8,8 @@ use crate::modules::oscillator::OscillatorParameters;
 use crate::synthesizer::ModuleParameters;
 use crate::synthesizer::clock::ClockParameters;
 use crate::synthesizer::patch_format_structs::{
-    PatchEffect, PatchEnvelope, PatchFilter, PatchKeyboard, PatchLfo, PatchMixer, PatchOscillator,
+    PatchEffect, PatchEnvelope, PatchFilter, PatchKeyboard, PatchLfo, PatchMixer, PatchModMatrix,
+    PatchOscillator,
 };
 use accsyn_core::defaults::Defaults;
 use accsyn_core::effects::EffectIndex;
@@ -21,7 +22,7 @@ use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8, AtomicU16};
-use strum::IntoEnumIterator;
+use strum::{EnumCount, IntoEnumIterator};
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -32,6 +33,7 @@ pub struct PatchSnapShot {
     filter: PatchFilter,
     envelope: IndexMap<String, PatchEnvelope>,
     lfo: IndexMap<String, PatchLfo>,
+    mod_matrix: PatchModMatrix,
     effect: IndexMap<String, PatchEffect>,
 }
 
@@ -42,18 +44,20 @@ impl PatchSnapShot {
         let mixer = PatchMixer::assign_from(&module_parameters.mixer);
         let filter = PatchFilter::assign_from(&module_parameters.filter);
         let oscillators = patch_oscillators_from_module_oscillators(&module_parameters.oscillators);
-        let envelopes = patch_envelopes_from_module_envelopes(&module_parameters.envelopes);
-        let lfos = patch_lfos_from_module_lfos(&module_parameters.lfos);
-        let effects = patch_effects_from_module_effects(&module_parameters.effects);
-
+        let envelope = patch_envelopes_from_module_envelopes(&module_parameters.envelopes);
+        let lfo = patch_lfos_from_module_lfos(&module_parameters.lfos);
+        let mod_matrix = PatchModMatrix::assign_from(&module_parameters.mod_matrix);
+        let effect = patch_effects_from_module_effects(&module_parameters.effects);
+        
         Self {
             oscillator: oscillators,
             keyboard,
             mixer,
             filter,
-            envelope: envelopes,
-            lfo: lfos,
-            effect: effects,
+            envelope,
+            lfo,
+            effect,
+            mod_matrix,
         }
     }
 }
@@ -66,7 +70,9 @@ pub fn create_module_parameters(patch: &PatchSnapShot) -> ModuleParameters {
     let oscillators = patch_oscillators_to_module_oscillators(&patch.oscillator);
     let envelopes = patch_envelopes_to_module_envelopes(&patch.envelope);
     let lfos = patch_lfos_to_module_lfos(&patch.lfo);
+    let mod_matrix = PatchModMatrix::assign_to(&patch.mod_matrix);
     let effects = patch_effects_to_module_effects(&patch.effect);
+    
 
     ModuleParameters {
         oscillators,
@@ -75,6 +81,7 @@ pub fn create_module_parameters(patch: &PatchSnapShot) -> ModuleParameters {
         filter,
         envelopes,
         lfos,
+        mod_matrix,
         effects,
         clock: ClockParameters::default(),
     }
@@ -200,7 +207,7 @@ fn create_oscillator_parameters(
 }
 
 fn patch_envelopes_from_module_envelopes(
-    module_envelopes: &[EnvelopeParameters; 3],
+    module_envelopes: &[EnvelopeParameters; EnvelopeIndex::COUNT],
 ) -> IndexMap<String, PatchEnvelope> {
     let mut envelopes = IndexMap::new();
 
@@ -217,7 +224,7 @@ fn patch_envelopes_from_module_envelopes(
 
 fn patch_envelopes_to_module_envelopes(
     patch_envelopes: &IndexMap<String, PatchEnvelope>,
-) -> [EnvelopeParameters; 3] {
+) -> [EnvelopeParameters; EnvelopeIndex::COUNT] {
     let amp_parameters = patch_envelopes
         .get(&EnvelopeIndex::Amp.to_string())
         .copied()
@@ -226,16 +233,22 @@ fn patch_envelopes_to_module_envelopes(
         .get(&EnvelopeIndex::Filter.to_string())
         .copied()
         .unwrap_or_default();
-    let pitch_parameters = patch_envelopes
-        .get(&EnvelopeIndex::Pitch.to_string())
+    let envelope1_parameters = patch_envelopes
+        .get(&EnvelopeIndex::Envelope1.to_string())
         .copied()
         .unwrap_or_default();
+    let envelope2_parameters = patch_envelopes
+        .get(&EnvelopeIndex::Envelope2.to_string())
+        .copied()
+        .unwrap_or_default();    
 
     let amp_envelope = create_envelope_parameters(EnvelopeIndex::Amp, amp_parameters);
     let filter_envelope = create_envelope_parameters(EnvelopeIndex::Filter, filter_parameters);
-    let pitch_envelope = create_envelope_parameters(EnvelopeIndex::Pitch, pitch_parameters);
+    let envelope1 = create_envelope_parameters(EnvelopeIndex::Envelope1, envelope1_parameters);
+    let envelope2 = create_envelope_parameters(EnvelopeIndex::Envelope2, envelope2_parameters);
+    
 
-    [amp_envelope, filter_envelope, pitch_envelope]
+    [amp_envelope, filter_envelope, envelope1, envelope2]
 }
 
 fn create_envelope_parameters(
@@ -267,7 +280,7 @@ fn create_envelope_parameters(
     }
 }
 
-fn patch_lfos_from_module_lfos(module_lfos: &[LfoParameters; 2]) -> IndexMap<String, PatchLfo> {
+fn patch_lfos_from_module_lfos(module_lfos: &[LfoParameters; LfoIndex::COUNT]) -> IndexMap<String, PatchLfo> {
     let mut lfos = IndexMap::new();
 
     for lfo in module_lfos {
@@ -281,20 +294,25 @@ fn patch_lfos_from_module_lfos(module_lfos: &[LfoParameters; 2]) -> IndexMap<Str
     lfos
 }
 
-fn patch_lfos_to_module_lfos(patch_lfos: &IndexMap<String, PatchLfo>) -> [LfoParameters; 2] {
-    let modwheel_parameters = patch_lfos
-        .get(&LfoIndex::ModWheel.to_string())
+fn patch_lfos_to_module_lfos(patch_lfos: &IndexMap<String, PatchLfo>) -> [LfoParameters; LfoIndex::COUNT] {
+    let vibrato_parameters = patch_lfos
+        .get(&LfoIndex::Vibrato.to_string())
         .copied()
         .unwrap_or_default();
-    let filter_parameters = patch_lfos
-        .get(&LfoIndex::Filter.to_string())
+    let envelope1_parameters = patch_lfos
+        .get(&LfoIndex::Lfo1.to_string())
         .copied()
         .unwrap_or_default();
+    let envelope2_parameters = patch_lfos
+        .get(&LfoIndex::Lfo2.to_string())
+        .copied()
+        .unwrap_or_default();    
 
-    let modwheel_lfo = create_lfo_parameters(LfoIndex::ModWheel, modwheel_parameters);
-    let filter_lfo = create_lfo_parameters(LfoIndex::Filter, filter_parameters);
+    let vibrato_lfo = create_lfo_parameters(LfoIndex::Vibrato, vibrato_parameters);
+    let envelope1 = create_lfo_parameters(LfoIndex::Lfo1, envelope1_parameters);
+    let envelope2 = create_lfo_parameters(LfoIndex::Lfo2, envelope2_parameters);
 
-    [modwheel_lfo, filter_lfo]
+    [vibrato_lfo, envelope1, envelope2]
 }
 
 fn create_lfo_parameters(lfo: LfoIndex, parameters: PatchLfo) -> LfoParameters {
@@ -623,7 +641,7 @@ mod tests {
             MIN_RELEASE_MILLISECONDS
         );
 
-        // `create_module_parameters` sanitizes through the field newtype only: `Hertz::new`
+        // `create_module_parameters` sanitizes through the field new type only: `Hertz::new`
         // clamps to `MAX_HERTZ_VALUE` (20 kHz), NOT the filter's own `MAX_FILTER_CUTOFF`
         // (16.8 kHz) — that tighter clamp is applied later by `FilterParameters::assign_from`
         // on the preset-apply path. Either way the raw 999999.0 never survives.

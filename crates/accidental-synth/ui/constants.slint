@@ -31,7 +31,20 @@ export global Constant {
     out property <float> DEFAULT_BALANCE_NORMAL: 0.5;        // components.slint (BalanceSlider default)
     out property <float> DEFAULT_LFO_FREQUENCY_NORMAL: 0.1;  // components.slint (LfoControls default)
 
-    // Enum lists for dropdown menus
+    // Modulation Matrix source list for drop down menus
+    out property <[string]> MOD_MATRIX_SOURCES: [
+        "None",
+        "Mod Wheel",
+        "Aftertouch",
+        "Pitch Mod LFO Amount",
+        "Lfo 1",
+        "Lfo 2",
+        "Amp Envelope",
+        "Envelope 1",
+        "Envelope 2",
+    ];
+
+    // Enum lists for drop down menus
     out property <[string]> OSC_WAVE_SHAPES: [       // components.slint, oscillator-panel.slint, effects.slint
         "Sine",
         "Triangle",

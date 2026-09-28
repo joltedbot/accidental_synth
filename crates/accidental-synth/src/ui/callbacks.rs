@@ -5,6 +5,7 @@ mod menubar;
 mod modulation;
 mod oscillators;
 mod settings;
+mod mod_matrix;
 
 use crate::AccidentalSynth;
 use accsyn_core::audio_events::AudioDeviceUpdateEvents;
@@ -94,4 +95,6 @@ pub fn register_callbacks(
 
     effects::callback_effect_enable(ui_weak, synthesizer_update_sender.clone());
     effects::callback_effect_parameter_changed(ui_weak, synthesizer_update_sender.clone());
+
+    mod_matrix::callback_mod_matrix_route_updated(ui_weak, synthesizer_update_sender.clone());
 }

@@ -1,0 +1,54 @@
+import { Theme } from "theme.slint";
+import {
+    Panel,
+    PanelLabel,
+    SectionLabel,
+    DropDownMenu,
+} from "components.slint";
+import { PatchState, Constant } from "constants.slint";
+import { HorizontalBox, ScrollView, RadioGroup } from "std-widgets.slint";
+
+export component ModMatrixPanel inherits Panel {
+
+    callback mod_matrix_route_updated(int, int);
+
+    property <int> patch_gen: PatchState.generation;
+
+    VerticalLayout {
+        padding: Theme.modmatrix-panel-padding;
+        spacing: Theme.modmatrix-panel-spacing;
+        alignment: start;
+
+        ScrollView {
+            width: Theme.window-width;
+            height: 600px;
+            content-height: 600px;
+            VerticalLayout {
+                    padding: Theme.modmatrix-panel-padding;
+                    spacing: Theme.modmatrix-panel-spacing;
+                alignment: start;
+                PanelLabel {
+                    alignment: start;
+                    label: Theme.mod-matrix-title;
+                }
+                matrix := HorizontalLayout {
+                    alignment: space-evenly;
+                    GridLayout {
+                        Row {
+                            pitch-mod-range := DropDownMenu {
+                                label: Theme.mod-matrix-dest-pitch-mod;
+                                value-list: Constant.MOD_MATRIX_SOURCES;
+                                value-index: 3;
+                                dropdown-width: Theme.mod-matrox-panel-widget-width;
+                                drop-down-changed(source-index, name) => {
+                                    mod-matrix-route-updated(3, source-index)
+                                }
+                            }
+                        }
+                    }
+                }
+
+            }
+        }
+    }
+}

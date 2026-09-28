@@ -39,7 +39,7 @@ export component OscControlsPanel inherits Panel {
     property <float> param1-live;
     property <float> param2-live;
     property <float> clip-boost-live;
-    property <float> pitch-envelope-live;
+    property <float> envelope1-live;
 
     callback wave-shape-changed(int);
     callback course-tune-changed(float);
@@ -93,7 +93,7 @@ export component OscControlsPanel inherits Panel {
         param1-live = oscillator.parameter1;
         param2-live = oscillator.parameter2;
         clip-boost-live = oscillator.clipper-boost;
-        pitch-envelope-live = oscillator.pitch-envelope-amount;
+        envelope1-live = oscillator.pitch-envelope-amount;
     }
 
     changed oscillator => {
@@ -107,7 +107,7 @@ export component OscControlsPanel inherits Panel {
         param1-live = oscillator.parameter1;
         param2-live = oscillator.parameter2;
         clip-boost-live = oscillator.clipper-boost;
-        pitch-envelope-live = oscillator.pitch-envelope-amount;
+        envelope1-live = oscillator.pitch-envelope-amount;
     }
 
     HorizontalLayout {
@@ -177,12 +177,12 @@ export component OscControlsPanel inherits Panel {
                 label: Theme.osc-controls-pitch-eg;
                 show-value: true;
                 show-units: true;
-                display-value: round((pitch-envelope-live - 0.5) * 200);
+                display-value: round((envelope1-live - 0.5) * 200);
                 value-units: Theme.controls-unit-percent;
                 slider-width: Theme.oscillator-panel-widget-width;
                 value: oscillator.pitch-envelope-amount;
                 centered-parameter-slider-changed(amount) => {
-                    pitch-envelope-live = amount;
+                    envelope1-live = amount;
                     pitch-envelope-amount-changed(amount);
                 }
             }

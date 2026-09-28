@@ -50,9 +50,11 @@ pub(super) struct ParameterValues {
     oscillator_fine_tune: Vec<i32>,
     amp_envelope: UIEnvelope,
     filter_envelope: UIEnvelope,
-    pitch_envelope: UIEnvelope,
-    mod_wheel_lfo: UILfo,
-    filter_lfo: UILfo,
+    envelope1: UIEnvelope,
+    envelope2: UIEnvelope,
+    vibrato_lfo: UILfo,
+    lfo1: UILfo,
+    lfo2: UILfo,
     filter_cutoff: UIFilterCutoff,
     filter_options: UIFilterOptions,
     output_mixer: UIMixer,
@@ -177,19 +179,19 @@ pub(super) fn push_values_to_ui(
         ui.set_filter_envelope_values(slint_envelope_from_ui_envelope(
             &ui_default_values.filter_envelope,
         ));
-        ui.set_pitch_envelope_values(slint_envelope_from_ui_envelope(
-            &ui_default_values.pitch_envelope,
+        ui.set_envelope1_values(slint_envelope_from_ui_envelope(
+            &ui_default_values.envelope1,
         ));
         ui.set_effects_values(slint_effect_values_from_ui_effect_parameters(
             &ui_default_values.effects,
         ));
-        ui.set_mod_wheel_lfo_values(slint_lfo_from_ui_lfo(&ui_default_values.mod_wheel_lfo));
-        ui.set_filter_lfo_values(slint_lfo_from_ui_lfo(&ui_default_values.filter_lfo));
-        ui.set_mod_wheel_lfo_frequency_display(exponential_curve_lfo_frequency_from_normal_value(
-            ui_default_values.mod_wheel_lfo.frequency,
+        ui.set_vibrato_lfo_values(slint_lfo_from_ui_lfo(&ui_default_values.vibrato_lfo));
+        ui.set_lfo1_values(slint_lfo_from_ui_lfo(&ui_default_values.lfo1));
+        ui.set_vibrato_frequency_display(exponential_curve_lfo_frequency_from_normal_value(
+            ui_default_values.vibrato_lfo.frequency,
         ));
-        ui.set_filter_lfo_frequency_display(exponential_curve_lfo_frequency_from_normal_value(
-            ui_default_values.filter_lfo.frequency,
+        ui.set_vibrato_frequency_display(exponential_curve_lfo_frequency_from_normal_value(
+            ui_default_values.lfo1.frequency,
         ));
         ui.set_oscillator_values(slint_oscillators_from_oscillators(
             &ui_default_values.oscillators,
@@ -239,16 +241,20 @@ pub(super) fn update_ui_values_from_module_parameters(
         filter_envelope: UIEnvelope::from_synth_parameters(
             &parameters.envelopes[EnvelopeIndex::Filter as usize],
         ),
-        pitch_envelope: UIEnvelope::from_synth_parameters(
-            &parameters.envelopes[EnvelopeIndex::Pitch as usize],
+        envelope1: UIEnvelope::from_synth_parameters(
+            &parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
         ),
-        mod_wheel_lfo: UILfo::from_synth_parameters(&parameters.lfos[LfoIndex::ModWheel as usize]),
-        filter_lfo: UILfo::from_synth_parameters(&parameters.lfos[LfoIndex::Filter as usize]),
+        envelope2: UIEnvelope::from_synth_parameters(
+            &parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
+        ),        
+        vibrato_lfo: UILfo::from_synth_parameters(&parameters.lfos[LfoIndex::Vibrato as usize]),
+        lfo1: UILfo::from_synth_parameters(&parameters.lfos[LfoIndex::Lfo1 as usize]),
+        lfo2: UILfo::from_synth_parameters(&parameters.lfos[LfoIndex::Lfo2 as usize]),
         filter_cutoff: UIFilterCutoff::from_synth_parameters(&parameters.filter),
         filter_options: UIFilterOptions::from_synth_parameters(
             &parameters.filter,
             &parameters.envelopes[EnvelopeIndex::Filter as usize],
-            &parameters.lfos[LfoIndex::Filter as usize],
+            &parameters.lfos[LfoIndex::Lfo1 as usize],
         ),
         output_mixer: UIMixer::from_synth_parameters(&parameters.mixer),
         oscillator_mixer: oscillator_mixer_to_ui_oscillator_mixer(

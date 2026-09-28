@@ -92,7 +92,7 @@ export component FilterOptionsSection inherits VerticalLayout {
     callback filter-poles-changed(float);
     callback filter-key-tracking-changed(float);
     callback filter-envelope-amount-changed(float);
-    callback filter-lfo-amount-changed(float);
+    callback filter-mod-amount-changed(float);
 
     padding: Theme.osc-controls-panel-padding;
     spacing: Theme.osc-controls-panel-spacing;
@@ -176,7 +176,7 @@ export component FilterOptionsSection inherits VerticalLayout {
         slider-width: Theme.filter-panel-widget-width;
         horizontal-parameter-slider-changed(amount) => {
             lfo-amount-live = amount;
-            filter-lfo-amount-changed(amount);
+            filter-mod-amount-changed(amount);
         }
     }
 }
@@ -225,16 +225,16 @@ export component FilterPanel inherits Panel {
     in property <FilterCutoff> filter-cutoff-values;
     in property <FilterOptions> filter-options-values;
     in property <EnvelopeValues> filter-envelope-values;
-    in property <LFOValues> filter-lfo-values;
-    in property <int> filter-lfo-phase-display;
-    in property <float> filter-lfo-frequency-display;
+    in property <LFOValues> lfo1-values;
+    in property <int> lfo1-phase-display;
+    in property <float> lfo1-frequency-display;
 
     callback filter-cutoff-changed(float);
     callback filter-resonance-changed(float);
     callback filter-poles-changed(float);
     callback filter-key-tracking-changed(float);
     callback filter-envelope-amount-changed(float);
-    callback filter-lfo-amount-changed(float);
+    callback filter-mod-amount-changed(float);
     callback envelope-attack-changed(int, float);
     callback envelope-decay-changed(int, float);
     callback envelope-sustain-changed(int, float);
@@ -280,8 +280,8 @@ export component FilterPanel inherits Panel {
                 filter-envelope-amount-changed(amount) => {
                     filter-envelope-amount-changed(amount);
                 }
-                filter-lfo-amount-changed(amount) => {
-                    filter-lfo-amount-changed(amount);
+                filter-mod-amount-changed(amount) => {
+                    filter-mod-amount-changed(amount);
                 }
             }
         }
@@ -316,9 +316,9 @@ export component FilterPanel inherits Panel {
         }
 
         FixedCenterLFOSection {
-            lfo-values: filter-lfo-values;
-            lfo-phase-display: filter-lfo-phase-display;
-            lfo-frequency-display: filter-lfo-frequency-display;
+            lfo-values: lfo1-values;
+            lfo-phase-display: lfo1-phase-display;
+            lfo-frequency-display: lfo1-frequency-display;
 
             lfo-frequency-changed(frequency) => {
                 lfo-frequency-changed(Constant.LFO_FILTER_INDEX, frequency);

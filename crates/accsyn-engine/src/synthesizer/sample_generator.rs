@@ -1,9 +1,8 @@
 use crate::modules::amplifier::amplify_stereo;
 use crate::modules::effects::Effects;
-use crate::modules::envelope::Envelope;
 use crate::modules::filter::Filter;
-use crate::modules::lfo::Lfo;
 use crate::modules::mixer::{MixerInput, output_mix, quad_mix};
+use crate::modules::mod_matrix::{Destination, ModMatrix};
 use crate::modules::oscillator::{HardSyncRole, Oscillator, WaveShape};
 use crate::synthesizer;
 use crate::synthesizer::constants::SAMPLE_PRODUCER_LOOP_SLEEP_DURATION_MICROSECONDS;
@@ -21,13 +20,9 @@ use std::thread;
 use std::time::Duration;
 
 struct Modules {
-    amp_envelope: Envelope,
-    filter_envelope: Envelope,
-    pitch_envelope: Envelope,
-    filter_lfo: Lfo,
     filter: Filter,
-    mod_wheel_lfo: Lfo,
     effects: Effects,
+    mod_matrix: ModMatrix,
     oscillators: [Oscillator; 4],
     #[cfg(debug_assertions)]
     profile_counter: u64,
@@ -122,26 +117,36 @@ fn generate_audio_samples(
 
         // Process the module parameters per buffer
         modules
+            .mod_matrix
             .amp_envelope
             .set_parameters(&module_parameters.envelopes[EnvelopeIndex::Amp as usize]);
         modules
+            .mod_matrix
+            .vibrato_lfo
+            .set_parameters(&module_parameters.lfos[LfoIndex::Vibrato as usize]);
+        modules
+            .mod_matrix
             .filter_envelope
             .set_parameters(&module_parameters.envelopes[EnvelopeIndex::Filter as usize]);
         modules
-            .pitch_envelope
-            .set_parameters(&module_parameters.envelopes[EnvelopeIndex::Pitch as usize]);
+            .mod_matrix
+            .envelope1
+            .set_parameters(&module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize]);
         modules
-            .filter_lfo
-            .set_parameters(&module_parameters.lfos[LfoIndex::Filter as usize]);
+            .mod_matrix
+            .lfo1
+            .set_parameters(&module_parameters.lfos[LfoIndex::Lfo1 as usize]);
         modules.filter.set_parameters(&module_parameters.filter);
-        modules
-            .mod_wheel_lfo
-            .set_parameters(&module_parameters.lfos[LfoIndex::ModWheel as usize]);
-
         modules.effects.set_parameters(&module_parameters.effects);
 
+        modules
+            .mod_matrix
+            .set_mod_wheel(module_parameters.keyboard.mod_wheel_amount.load());
+        modules
+            .mod_matrix
+            .set_aftertouch(module_parameters.keyboard.aftertouch_amount.load());
+
         for (index, oscillator) in modules.oscillators.iter_mut().enumerate() {
-            oscillator.set_aftertouch(module_parameters.keyboard.aftertouch_amount.load());
             oscillator.set_parameters(&module_parameters.oscillators[index]);
             oscillator.tune(current_note.midi_note.load(Relaxed));
         }
@@ -150,33 +155,71 @@ fn generate_audio_samples(
         let mut quad_mixer_inputs: [MixerInput; 4] =
             synthesizer::create_quad_mixer_inputs(module_parameters);
 
-        let vibrato_amount = module_parameters.keyboard.mod_wheel_amount.load();
-        modules.mod_wheel_lfo.set_range(vibrato_amount / 4.0);
+        let amp_envelope_mod_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::AmplifierEG).load(Relaxed);
+        let clipper_boost_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::OscClipperBoost)
+            .load(Relaxed);
+        let pitch_envelope_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::OscPitchEG)
+            .load(Relaxed);
+        let vibrato_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::Vibrato).load(Relaxed);
+        let vibrato_amount_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::VibratoAmount).load(Relaxed);
+        let filter_envelope_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::FilterCutoffEG).load(Relaxed);
+        let filter_cutoff_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::FilterCutoff).load(Relaxed);
 
         let output_level = module_parameters.mixer.level.load();
         let output_balance = module_parameters.mixer.balance.load();
         let output_is_muted = module_parameters.mixer.is_muted.load(Relaxed);
         let velocity = load_f32_from_atomic_u32(&current_note.velocity);
+        modules.mod_matrix.set_velocity(velocity);
+
         let output_soft_clip_is_enabled =
             module_parameters.mixer.soft_clip_is_enabled.load(Relaxed);
 
-        // Loop Here
-
+        // Begin processing sample by sample rather than buffer by buffer
         while local_buffer.len() < stereo_buffer_size {
-            // Begin generating and processing the samples for the frame
-            modules
+            modules.mod_matrix
                 .filter_envelope
                 .check_gate(&module_parameters.envelopes[EnvelopeIndex::Filter as usize].gate_flag);
             modules
+                .mod_matrix
                 .amp_envelope
                 .check_gate(&module_parameters.envelopes[EnvelopeIndex::Amp as usize].gate_flag);
+            modules.mod_matrix.envelope1.check_gate(
+                &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize].gate_flag,
+            );
             modules
-                .pitch_envelope
-                .check_gate(&module_parameters.envelopes[EnvelopeIndex::Pitch as usize].gate_flag);
+                .mod_matrix
+                .check_gate(&module_parameters.mod_matrix.gate_flag);
 
-            let pitch_envelope_value = modules.pitch_envelope.generate();
+            modules.mod_matrix.generate();
 
-            let vibrato_value = modules.mod_wheel_lfo.generate(None);
+            let pitch_envelope_value = modules.mod_matrix.modulate(pitch_envelope_source);
+
+            let clipper_boost_modulation = modules.mod_matrix.modulate(clipper_boost_source);
+            for oscillator in &mut modules.oscillators {
+                oscillator.set_clipper_boost_modulation(clipper_boost_modulation);
+            }
+
+            let vibrato_amount = modules
+                .mod_matrix
+                .modulate(vibrato_amount_source);
+
+            modules.mod_matrix.set_vibrato_range(vibrato_amount);
+
+            let vibrato_value = modules.mod_matrix.modulate(vibrato_source);
 
             for (index, input) in quad_mixer_inputs.iter_mut().enumerate() {
                 let pitch_envelope_amount = module_parameters.oscillators[index]
@@ -191,19 +234,22 @@ fn generate_audio_samples(
             // Any per-oscillator processing should happen before this stereo mix down
             let (oscillator_mix_left, oscillator_mix_right) = quad_mix(quad_mixer_inputs);
 
-            let amp_envelope_value = Some(modules.amp_envelope.generate());
+            let amp_envelope_value = modules
+                .mod_matrix
+                .modulate(amp_envelope_mod_source);
 
             let (left_envelope_sample, right_envelope_sample) = amplify_stereo(
                 oscillator_mix_left,
                 oscillator_mix_right,
                 Some(velocity),
-                amp_envelope_value,
+                Some(amp_envelope_value),
             );
 
-            let mut filter_envelope_value = modules.filter_envelope.generate();
-            let filter_lfo_value = modules.filter_lfo.generate(None);
+            let mut filter_envelope_value = modules
+                .mod_matrix.modulate(filter_envelope_source);
+            let filter_cutoff_value = modules.mod_matrix.modulate(filter_cutoff_source);
 
-            if modules.filter_envelope.get_is_inverted() {
+            if modules.mod_matrix.filter_envelope.get_is_inverted() {
                 filter_envelope_value -= 1.0;
             }
 
@@ -211,7 +257,7 @@ fn generate_audio_samples(
                 left_envelope_sample,
                 right_envelope_sample,
                 filter_envelope_value,
-                filter_lfo_value,
+                filter_cutoff_value,
             );
 
             let (mut effected_left, mut effected_right) =
@@ -296,13 +342,9 @@ fn output_soft_clip(sample: f32) -> f32 {
 
 fn initialize_synth_modules(sample_rate: u32) -> Modules {
     let mut modules = Modules {
-        amp_envelope: Envelope::new(sample_rate),
-        filter_envelope: Envelope::new(sample_rate),
-        pitch_envelope: Envelope::new(sample_rate),
-        filter_lfo: Lfo::new(sample_rate),
         filter: Filter::new(sample_rate),
-        mod_wheel_lfo: Lfo::new(sample_rate),
         effects: Effects::new(sample_rate),
+        mod_matrix: ModMatrix::new(sample_rate),
         oscillators: [
             Oscillator::new(sample_rate, WaveShape::default()),
             Oscillator::new(sample_rate, WaveShape::default()),
@@ -349,19 +391,9 @@ mod tests {
             }
 
             for _ in 0..64 {
-                let filter_lfo_value = modules.filter_lfo.generate(None);
-                let mod_wheel_value = modules.mod_wheel_lfo.generate(None);
-                let amp_envelope_value = modules.amp_envelope.generate();
-                let filter_envelope_value = modules.filter_envelope.generate();
-                let pitch_envelope_value = modules.pitch_envelope.generate();
-                assert!(
-                    filter_lfo_value.is_finite(),
-                    "sample_rate {sample_rate}: filter LFO"
-                );
-                assert!(
-                    mod_wheel_value.is_finite(),
-                    "sample_rate {sample_rate}: mod wheel LFO"
-                );
+                let amp_envelope_value = modules.mod_matrix.amp_envelope.generate();
+                let filter_envelope_value = modules.mod_matrix.filter_envelope.generate();
+
                 assert!(
                     amp_envelope_value.is_finite(),
                     "sample_rate {sample_rate}: amp envelope"
@@ -369,10 +401,6 @@ mod tests {
                 assert!(
                     filter_envelope_value.is_finite(),
                     "sample_rate {sample_rate}: filter envelope"
-                );
-                assert!(
-                    pitch_envelope_value.is_finite(),
-                    "sample_rate {sample_rate}: pitch envelope"
                 );
 
                 for (index, oscillator) in modules.oscillators.iter_mut().enumerate() {
@@ -386,7 +414,7 @@ mod tests {
                 let (filtered_left, filtered_right) =
                     modules
                         .filter
-                        .process(0.3, -0.3, filter_envelope_value, filter_lfo_value);
+                        .process(0.3, -0.3, filter_envelope_value, 0.0);
                 assert!(filtered_left.is_finite() && filtered_right.is_finite());
 
                 let (effected_left, effected_right) =
@@ -405,7 +433,7 @@ mod tests {
     /// the very next stage (decay) strictly decreases.
     fn samples_to_attack_peak(sample_rate: u32, attack_ms: u32) -> usize {
         let modules = initialize_synth_modules(sample_rate);
-        let mut amp_envelope = modules.amp_envelope;
+        let mut amp_envelope = modules.mod_matrix.amp_envelope;
 
         let parameters = EnvelopeParameters::default();
         parameters.attack_ms.store(attack_ms);

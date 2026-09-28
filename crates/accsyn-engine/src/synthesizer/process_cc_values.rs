@@ -200,45 +200,45 @@ pub fn process_midi_input_cc_values(
         CC::PitchEnvelopeAttackTime(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_attack_time(
-                &module_parameters.envelopes[EnvelopeIndex::Pitch as usize],
+                &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
                 normal_value,
             );
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::EnvelopeAttackTime(EnvelopeIndex::Pitch as i32, normal_value),
+                UIUpdates::EnvelopeAttackTime(EnvelopeIndex::Envelope1 as i32, normal_value),
             );
         }
         CC::PitchEnvelopeDecayTime(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_decay_time(
-                &module_parameters.envelopes[EnvelopeIndex::Pitch as usize],
+                &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
                 normal_value,
             );
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::EnvelopeDecayTime(EnvelopeIndex::Pitch as i32, normal_value),
+                UIUpdates::EnvelopeDecayTime(EnvelopeIndex::Envelope1 as i32, normal_value),
             );
         }
         CC::PitchEnvelopeSustainLevel(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_sustain_level(
-                &module_parameters.envelopes[EnvelopeIndex::Pitch as usize],
+                &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
                 normal_value,
             );
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::EnvelopeSustainLevel(EnvelopeIndex::Pitch as i32, normal_value),
+                UIUpdates::EnvelopeSustainLevel(EnvelopeIndex::Envelope1 as i32, normal_value),
             );
         }
         CC::PitchEnvelopeReleaseTime(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_release_time(
-                &module_parameters.envelopes[EnvelopeIndex::Pitch as usize],
+                &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
                 normal_value,
             );
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::EnvelopeReleaseTime(EnvelopeIndex::Pitch as i32, normal_value),
+                UIUpdates::EnvelopeReleaseTime(EnvelopeIndex::Envelope1 as i32, normal_value),
             );
         }
         CC::PitchEnvelopeInverted(value) => {
@@ -246,7 +246,7 @@ pub fn process_midi_input_cc_values(
             midi_messages::update_envelope_inverted(
                 module_parameters,
                 ui_update_sender,
-                EnvelopeIndex::Pitch,
+                EnvelopeIndex::Envelope1,
                 normal_value,
             );
         }
@@ -696,88 +696,88 @@ pub fn process_midi_input_cc_values(
             let is_enabled = midi_value_to_bool(value);
 
             set_lfo_clock_sync(
-                &module_parameters.lfos[LfoIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::Vibrato as usize],
                 is_enabled,
             );
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOClockSync(LfoIndex::ModWheel as i32, is_enabled),
+                UIUpdates::LFOClockSync(LfoIndex::Vibrato as i32, is_enabled),
             );
         }
         CC::ModWheelLFOFrequency(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_frequency(
-                &module_parameters.lfos[LfoIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::Vibrato as usize],
                 normal_value,
             );
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOFrequency(LfoIndex::ModWheel as i32, normal_value),
+                UIUpdates::LFOFrequency(LfoIndex::Vibrato as i32, normal_value),
             );
         }
         CC::ModWheelLFOCenterValue(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_center_value(
-                &module_parameters.lfos[LfoIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::Vibrato as usize],
                 normal_value,
             );
         }
         CC::ModWheelLFORange(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_range(
-                &module_parameters.lfos[LfoIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::Vibrato as usize],
                 normal_value,
             );
         }
         CC::ModWheelLFOWaveShape(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_wave_shape(
-                &module_parameters.lfos[LfoIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::Vibrato as usize],
                 normal_value,
             );
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOWaveShape(LfoIndex::ModWheel as i32, normal_value),
+                UIUpdates::LFOWaveShape(LfoIndex::Vibrato as i32, normal_value),
             );
         }
         CC::ModWheelLFOPhase(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_phase(
-                &module_parameters.lfos[LfoIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::Vibrato as usize],
                 normal_value,
             );
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOPhase(LfoIndex::ModWheel as i32, normal_value),
+                UIUpdates::LFOPhase(LfoIndex::Vibrato as i32, normal_value),
             );
         }
         CC::ModWheelLFOReset => {
-            set_lfo_phase_reset(&module_parameters.lfos[LfoIndex::ModWheel as usize]);
+            set_lfo_phase_reset(&module_parameters.lfos[LfoIndex::Vibrato as usize]);
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOPhase(LfoIndex::ModWheel as i32, Defaults::LFO_PHASE),
+                UIUpdates::LFOPhase(LfoIndex::Vibrato as i32, Defaults::LFO_PHASE),
             );
         }
         CC::FilterModLFOFrequency(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_frequency(
-                &module_parameters.lfos[LfoIndex::Filter as usize],
+                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
                 normal_value,
             );
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOFrequency(LfoIndex::Filter as i32, normal_value),
+                UIUpdates::LFOFrequency(LfoIndex::Lfo1 as i32, normal_value),
             );
         }
         CC::FilterModLFOAmount(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_range(
-                &module_parameters.lfos[LfoIndex::Filter as usize],
+                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
                 normal_value,
             );
             midi_messages::send_ui_update(
@@ -788,72 +788,72 @@ pub fn process_midi_input_cc_values(
         CC::FilterModLFOWaveShape(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_wave_shape(
-                &module_parameters.lfos[LfoIndex::Filter as usize],
+                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
                 normal_value,
             );
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOWaveShape(LfoIndex::Filter as i32, normal_value),
+                UIUpdates::LFOWaveShape(LfoIndex::Lfo1 as i32, normal_value),
             );
         }
         CC::FilterModLFOPhase(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_phase(
-                &module_parameters.lfos[LfoIndex::Filter as usize],
+                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
                 normal_value,
             );
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOPhase(LfoIndex::Filter as i32, normal_value),
+                UIUpdates::LFOPhase(LfoIndex::Lfo1 as i32, normal_value),
             );
         }
         CC::FilterModLFOReset => {
-            set_lfo_phase_reset(&module_parameters.lfos[LfoIndex::Filter as usize]);
+            set_lfo_phase_reset(&module_parameters.lfos[LfoIndex::Lfo1 as usize]);
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOPhase(LfoIndex::Filter as i32, Defaults::LFO_PHASE),
+                UIUpdates::LFOPhase(LfoIndex::Lfo1 as i32, Defaults::LFO_PHASE),
             );
         }
         CC::FilterModLFOClockSync(value) => {
             let is_enabled = midi_value_to_bool(value);
 
             set_lfo_clock_sync(
-                &module_parameters.lfos[LfoIndex::Filter as usize],
+                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
                 is_enabled,
             );
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOClockSync(LfoIndex::Filter as i32, is_enabled),
+                UIUpdates::LFOClockSync(LfoIndex::Lfo1 as i32, is_enabled),
             );
         }
         CC::FilterModLFOKeySync(value) => {
             let is_enabled = midi_value_to_bool(value);
 
             set_lfo_key_sync(
-                &module_parameters.lfos[LfoIndex::Filter as usize],
+                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
                 is_enabled,
             );
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOKeySync(LfoIndex::Filter as i32, is_enabled),
+                UIUpdates::LFOKeySync(LfoIndex::Lfo1 as i32, is_enabled),
             );
         }
         CC::ModWheelLFOKeySync(value) => {
             let is_enabled = midi_value_to_bool(value);
 
             set_lfo_key_sync(
-                &module_parameters.lfos[LfoIndex::ModWheel as usize],
+                &module_parameters.lfos[LfoIndex::Vibrato as usize],
                 is_enabled,
             );
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOKeySync(LfoIndex::ModWheel as i32, is_enabled),
+                UIUpdates::LFOKeySync(LfoIndex::Vibrato as i32, is_enabled),
             );
         }
         CC::AllNotesOff => {

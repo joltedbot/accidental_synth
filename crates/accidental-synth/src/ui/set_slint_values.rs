@@ -178,10 +178,11 @@ pub fn set_lfo_values(
     log_ui_upgrade_failure(
         "set_lfo_values",
         ui_weak_thread.upgrade_in_event_loop(move |ui| match lfo_index {
-            LfoIndex::ModWheel => {
-                ui.set_mod_wheel_lfo_values(ui::slint_lfo_from_ui_lfo(&ui_lfo_values));
+            LfoIndex::Vibrato => {
+                ui.set_vibrato_lfo_values(ui::slint_lfo_from_ui_lfo(&ui_lfo_values));
             }
-            LfoIndex::Filter => ui.set_filter_lfo_values(ui::slint_lfo_from_ui_lfo(&ui_lfo_values)),
+            LfoIndex::Lfo1 => ui.set_lfo1_values(ui::slint_lfo_from_ui_lfo(&ui_lfo_values)),
+            LfoIndex::Lfo2 => ui.set_lfo2_values(ui::slint_lfo_from_ui_lfo(&ui_lfo_values)),
         }),
     );
 }
@@ -194,8 +195,9 @@ pub fn set_lfo_frequency_display(
     log_ui_upgrade_failure(
         "set_lfo_frequency_display",
         ui_weak_thread.upgrade_in_event_loop(move |ui| match lfo_index {
-            LfoIndex::ModWheel => ui.set_mod_wheel_lfo_frequency_display(frequency),
-            LfoIndex::Filter => ui.set_filter_lfo_frequency_display(frequency),
+            LfoIndex::Vibrato => ui.set_vibrato_frequency_display(frequency),
+            LfoIndex::Lfo1 => ui.set_lfo1_frequency_display(frequency),
+            LfoIndex::Lfo2 => ui.set_lfo2_frequency_display(frequency),
         }),
     );
 }
@@ -208,8 +210,9 @@ pub fn set_lfo_phase_display(
     log_ui_upgrade_failure(
         "set_lfo_phase_display",
         ui_weak_thread.upgrade_in_event_loop(move |ui| match lfo_index {
-            LfoIndex::ModWheel => ui.set_mod_wheel_lfo_phase_display(degrees),
-            LfoIndex::Filter => ui.set_filter_lfo_phase_display(degrees),
+            LfoIndex::Vibrato => ui.set_vibrato_phase_display(degrees),
+            LfoIndex::Lfo1 => ui.set_lfo1_phase_display(degrees),
+            LfoIndex::Lfo2 => ui.set_lfo2_phase_display(degrees),
         }),
     );
 }
@@ -268,8 +271,13 @@ fn set_ui_envelope_values(
                     &ui_envelope_values,
                 ));
             }
-            EnvelopeIndex::Pitch => {
-                ui.set_pitch_envelope_values(ui::slint_envelope_from_ui_envelope(
+            EnvelopeIndex::Envelope1 => {
+                ui.set_envelope1_values(ui::slint_envelope_from_ui_envelope(
+                    &ui_envelope_values,
+                ));
+            }
+            EnvelopeIndex::Envelope2 => {
+                ui.set_envelope2_values(ui::slint_envelope_from_ui_envelope(
                     &ui_envelope_values,
                 ));
             }

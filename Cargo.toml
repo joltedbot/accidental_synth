@@ -1,10 +1,10 @@
 [workspace]
 members = [
+    "crates/accidental-synth",
+    "crates/accsyn-audio",
     "crates/accsyn-core",
     "crates/accsyn-engine",
-    "crates/accsyn-audio",
     "crates/accsyn-midi",
-    "crates/accidental-synth",
 ]
 resolver = "3"
 

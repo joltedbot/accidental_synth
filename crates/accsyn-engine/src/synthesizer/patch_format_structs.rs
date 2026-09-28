@@ -5,12 +5,15 @@ use crate::modules::envelope::{
 };
 use crate::modules::filter::FilterParameters;
 use crate::modules::lfo::LfoParameters;
+use crate::modules::mod_matrix::{Destination, Route, Source};
 use crate::modules::oscillator::constants::{
     DEFAULT_HARD_SYNC_ENABLED, DEFAULT_KEY_SYNC_ENABLED, DEFAULT_PORTAMENTO_ENABLED,
     DEFAULT_PORTAMENTO_TIME_IN_BUFFERS,
 };
 use crate::modules::oscillator::{OscillatorParameters, WaveShape};
-use crate::synthesizer::{KeyboardParameters, MixerParameters, QuadMixerInput};
+use crate::synthesizer::{
+    KeyboardParameters, MixerParameters, ModMatrixParameters, QuadMixerInput,
+};
 use accsyn_core::defaults::Defaults;
 use accsyn_core::parameter_types::{Balance, FilterPoles, Hertz, NormalizedValue, VelocityCurve};
 use accsyn_core::synth_events::OscillatorIndex;
@@ -71,6 +74,47 @@ impl Default for PatchOscillator {
             portamento_time: DEFAULT_PORTAMENTO_TIME_IN_BUFFERS,
             clipper_boost: 0,
             pitch_envelope_amount: 0.0,
+        }
+    }
+}
+
+
+#[derive(Default, Debug, Serialize, Deserialize)]
+#[serde(default)]
+pub(crate) struct PatchModMatrix {
+    routes: IndexMap<Destination, Source>,
+}
+
+impl PatchModMatrix {
+    pub(crate) fn assign_from(mod_matrix: &ModMatrixParameters) -> Self {
+        log::debug!(target: "patch::format", "PatchModMatrix assign_from(ModuleParameters)");
+
+        let mut routes = IndexMap::new();
+        for route in &mod_matrix.routes {
+            let Some(destination) = Destination::from_repr(route.destination.load(Relaxed)) else {
+                continue;
+            };
+
+            let source = Source::from_repr(route.source.load(Relaxed)).unwrap_or_default();
+
+            routes.insert(destination, source);
+        }
+
+        Self { routes }
+    }
+
+    pub(crate) fn assign_to(&self) -> ModMatrixParameters {
+        log::debug!(target: "patch::format", "PatchModMatrix assign_to(ModMatrixParameters)");
+
+        ModMatrixParameters {
+            routes: self
+                .routes.as_slice().iter()
+                .map(|(destination, source)| Route {
+                    destination: AtomicI32::new(*destination as i32),
+                    source: AtomicI32::new(*source as i32),
+                })
+                .collect(),
+            gate_flag: AtomicU8::new(0),
         }
     }
 }

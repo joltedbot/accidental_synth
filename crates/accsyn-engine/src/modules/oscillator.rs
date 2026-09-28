@@ -304,11 +304,11 @@ pub struct Oscillator {
     wave_shape_index: u8,
     key_sync_enabled: bool,
     clipper_boost: u8,
+    clipper_boost_modulation: f32,
     pitch_envelope_amount: f32,
     tuning: Tuning,
     hard_sync: HardSync,
     portamento: Portamento,
-    aftertouch: f32,
 }
 
 impl Oscillator {
@@ -328,7 +328,7 @@ impl Oscillator {
             portamento: Portamento::default(),
             pitch_envelope_amount: 0.0,
             clipper_boost: 0,
-            aftertouch: 0.0,
+            clipper_boost_modulation: 0.0,
         }
     }
 
@@ -444,19 +444,19 @@ impl Oscillator {
         self.wave_generator.reset();
     }
 
-    /// Sets the MIDI aftertouch pressure value for clipper modulation.
-    pub fn set_aftertouch(&mut self, aftertouch: f32) {
-        self.aftertouch = aftertouch;
+    /// Sets the clipper boost modulation amount
+    pub fn set_clipper_boost_modulation(&mut self, modulation: f32) {
+        self.clipper_boost_modulation = modulation;
     }
 
-    /// Applies clipper boost and aftertouch saturation to the signal, clamping to [-1, 1].
+    /// Applies clipper boost manual level and boost modulation to the signal, clamping to [-1, 1].
     pub fn clip_signal(&mut self, signal: f32) -> f32 {
-        if self.clipper_boost == 0 && self.aftertouch == 0.0 {
+        if self.clipper_boost == 0 && self.clipper_boost_modulation == 0.0 {
             return signal;
         }
 
         let boost = dbfs_to_f32_sample(f32::from(self.clipper_boost));
-        let boosted_signal = signal * f32::from(MAX_CLIP_BOOST).mul_add(self.aftertouch, boost);
+        let boosted_signal = signal * f32::from(MAX_CLIP_BOOST).mul_add(self.clipper_boost_modulation, boost);
         boosted_signal.clamp(-1.0, 1.0)
     }
 

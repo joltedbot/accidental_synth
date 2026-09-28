@@ -10,6 +10,8 @@ pub mod filter;
 pub mod lfo;
 /// Level and stereo balance mixing for oscillator and output stages.
 pub mod mixer;
+/// Modulation Matrix
+pub mod mod_matrix;
 /// Waveform generation oscillators supporting multiple wave shapes.
 pub mod oscillator;
 /// All pass filter for use in various other effects

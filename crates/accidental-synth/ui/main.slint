@@ -12,6 +12,7 @@ import { HeaderPanel } from "header-panel.slint";
 import { AudioDevice, MidiPort, PatchStatus } from "settings-panel.slint";
 import { FilterPanel, FilterCutoff, FilterOptions } from "filter-panel.slint";
 import { OscillatorsPanel, Oscillator } from "oscillator-panel.slint";
+import { ModMatrixPanel } from "mod-matrix-panel.slint";
 import { Mixer } from "global-panel.slint";
 import { EffectsPanel } from "effects-panel.slint";
 import { EffectsValues } from "effects.slint";
@@ -72,16 +73,20 @@ export component AccidentalSynth inherits Window {
     in property <FilterCutoff> filter-cutoff-values;
     in property <FilterOptions> filter-options-values;
     in property <EnvelopeValues> filter-envelope-values;
-    in property <LFOValues> filter-lfo-values;
-    in property <float> filter-lfo-frequency-display;
-    in property <int> filter-lfo-phase-display;
+    in property <LFOValues> lfo1-values;
+    in property <float> lfo1-frequency-display;
+    in property <int> lfo1-phase-display;
+    in property <LFOValues> lfo2-values;
+    in property <float> lfo2-frequency-display;
+    in property <int> lfo2-phase-display;
+    
 
     callback filter-cutoff-changed(float);
     callback filter-resonance-changed(float);
     callback filter-poles-changed(float);
     callback filter-key-tracking-changed(float);
     callback filter-envelope-amount-changed(float);
-    callback filter-lfo-amount-changed(float);
+    callback filter-mod-amount-changed(float);
     callback envelope-attack-changed(int, float);
     callback envelope-decay-changed(int, float);
     callback envelope-sustain-changed(int, float);
@@ -99,10 +104,11 @@ export component AccidentalSynth inherits Window {
     in property <[Mixer]> oscillator-mixer-values;
 
     in property <EnvelopeValues> amp-envelope-values;
-    in property <EnvelopeValues> pitch-envelope-values;
-    in property <LFOValues> mod-wheel-lfo-values;
-    in property <float> mod-wheel-lfo-frequency-display;
-    in property <int> mod-wheel-lfo-phase-display;
+    in property <EnvelopeValues> envelope1-values;
+    in property <EnvelopeValues> envelope2-values;
+    in property <LFOValues> vibrato-lfo-values;
+    in property <float> vibrato-frequency-display;
+    in property <int> vibrato-phase-display;
 
     in property <[string]> midi-display-values;
 
@@ -124,10 +130,16 @@ export component AccidentalSynth inherits Window {
     callback osc-mixer-level-update(int, float);
     callback osc-mixer-mute-update(int, bool);
 
+    // Mod Matrix Properties & Callbacks
+    
+
     // Effects Panel Properties & Callbacks
     callback effect_enabled(int, bool);
     callback effect_parameter_changed(int, int, float);
     in property <[EffectsValues]> effects-values;
+
+    // Mod Matrix Panel Properties & Callbacks
+    callback mod_matrix_route_updated(int, int);
 
     // Menubar
     callback open_manual();
@@ -277,10 +289,10 @@ export component AccidentalSynth inherits Window {
                                 output-mixer-values: output-mixer-values;
                                 oscillator-mixer-values: oscillator-mixer-values;
                                 amp-envelope-values: amp-envelope-values;
-                                pitch-envelope-values: pitch-envelope-values;
-                                mod-wheel-lfo-values: mod-wheel-lfo-values;
-                                mod-wheel-lfo-frequency-display: mod-wheel-lfo-frequency-display;
-                                mod-wheel-lfo-phase-display: mod-wheel-lfo-phase-display;
+                                envelope1-values: envelope1-values;
+                                vibrato-lfo-values: vibrato-lfo-values;
+                                vibrato-frequency-display: vibrato-frequency-display;
+                                vibrato-phase-display: vibrato-phase-display;
                                 global-options-values: global-options-values;
 
                                 envelope-attack-changed(envelope_index, milliseconds) => {
@@ -360,13 +372,13 @@ export component AccidentalSynth inherits Window {
 
                         filter-panel := FilterPanel {
                             width: Theme.filter-panel-width;
-                            filter-lfo-phase-display: filter-lfo-phase-display;
-                            filter-lfo-frequency-display: filter-lfo-frequency-display;
+                            lfo1-phase-display: lfo1-phase-display;
+                            lfo1-frequency-display: lfo1-frequency-display;
 
                             filter-cutoff-values: filter-cutoff-values;
                             filter-options-values: filter-options-values;
                             filter-envelope-values: filter-envelope-values;
-                            filter-lfo-values: filter-lfo-values;
+                            lfo1-values: lfo1-values;
 
                             filter-cutoff-changed(frequency) => {
                                 filter-cutoff-changed(frequency);
@@ -383,8 +395,8 @@ export component AccidentalSynth inherits Window {
                             filter-envelope-amount-changed(amount) => {
                                 filter-envelope-amount-changed(amount);
                             }
-                            filter-lfo-amount-changed(amount) => {
-                                filter-lfo-amount-changed(amount);
+                            filter-mod-amount-changed(amount) => {
+                                filter-mod-amount-changed(amount);
                             }
                             envelope-attack-changed(envelope_index, milliseconds) => {
                                 envelope-attack-changed(envelope_index, milliseconds);
@@ -421,6 +433,15 @@ export component AccidentalSynth inherits Window {
                             }
                         }
                     }
+                }
+
+                Tab {
+                    title: Theme.mod-matrix-title;
+                    ModMatrixPanel {
+                        mod_matrix_route_updated(destination_index, source_index) => {
+                            mod_matrix_route_updated(destination_index, source_index)
+                        }
+                     }
                 }
 
                 Tab {
