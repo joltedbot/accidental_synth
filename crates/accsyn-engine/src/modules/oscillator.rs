@@ -456,7 +456,8 @@ impl Oscillator {
         }
 
         let boost = dbfs_to_f32_sample(f32::from(self.clipper_boost));
-        let boosted_signal = signal * f32::from(MAX_CLIP_BOOST).mul_add(self.clipper_boost_modulation, boost);
+        let boosted_signal =
+            signal * f32::from(MAX_CLIP_BOOST).mul_add(self.clipper_boost_modulation, boost);
         boosted_signal.clamp(-1.0, 1.0)
     }
 

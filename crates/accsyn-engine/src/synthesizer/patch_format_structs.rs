@@ -21,6 +21,7 @@ use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8};
+use strum::IntoEnumIterator;
 
 #[derive(Debug, Copy, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -78,7 +79,6 @@ impl Default for PatchOscillator {
     }
 }
 
-
 #[derive(Default, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct PatchModMatrix {
@@ -106,14 +106,20 @@ impl PatchModMatrix {
     pub(crate) fn assign_to(&self) -> ModMatrixParameters {
         log::debug!(target: "patch::format", "PatchModMatrix assign_to(ModMatrixParameters)");
 
+        let mut routes = vec![];
+        for destination in Destination::iter() {
+            let source = self.routes.get(&destination).copied().unwrap_or_default();
+
+            let route = Route {
+                destination: AtomicI32::new(destination as i32),
+                source: AtomicI32::new(source as i32),
+            };
+
+            routes.push(route);
+        }
+
         ModMatrixParameters {
-            routes: self
-                .routes.as_slice().iter()
-                .map(|(destination, source)| Route {
-                    destination: AtomicI32::new(*destination as i32),
-                    source: AtomicI32::new(*source as i32),
-                })
-                .collect(),
+            routes,
             gate_flag: AtomicU8::new(0),
         }
     }

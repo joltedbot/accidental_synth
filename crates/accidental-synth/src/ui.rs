@@ -246,7 +246,7 @@ pub(super) fn update_ui_values_from_module_parameters(
         ),
         envelope2: UIEnvelope::from_synth_parameters(
             &parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
-        ),        
+        ),
         vibrato_lfo: UILfo::from_synth_parameters(&parameters.lfos[LfoIndex::Vibrato as usize]),
         lfo1: UILfo::from_synth_parameters(&parameters.lfos[LfoIndex::Lfo1 as usize]),
         lfo2: UILfo::from_synth_parameters(&parameters.lfos[LfoIndex::Lfo2 as usize]),

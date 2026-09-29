@@ -11,8 +11,6 @@ use std::sync::atomic::{AtomicI32, AtomicU8};
 use strum::IntoEnumIterator;
 use strum_macros::{EnumCount, EnumIter, FromRepr};
 
-const VIBRATO_RANGE_SCALE_FACTOR: f32 = 0.25;
-
 /// The available modulation sources for the mod mad matrix. A destination can have 0 or 1 sources
 #[derive(
     Debug, Default, Clone, Copy, PartialEq, Serialize, Deserialize, EnumCount, EnumIter, FromRepr,
@@ -45,14 +43,27 @@ pub enum Source {
 }
 
 /// The available modulation destination for the mod mad matrix. A destination can have 0 or 1 sources
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, EnumIter, FromRepr, Hash)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Hash,
+    Default,
+    Serialize,
+    Deserialize,
+    EnumCount,
+    EnumIter,
+    FromRepr,
+)]
 #[repr(i32)]
 pub enum Destination {
     #[default]
     /// Indicated User Selected or Default value of no destination
     None,
     /// Main output amplifiers envelope destination
-    AmplifierEG,
+    Amplifier,
     /// Main filter cutoff envelope modulation destination
     FilterCutoffEG,
     /// Main filter cutoff modulation. Layers on top of the filter cutoff envelope
@@ -90,7 +101,7 @@ struct SourceValues {
 }
 
 /// A modulation matrix for the accidental synthesizer
-pub(crate)  struct ModMatrix {
+pub(crate) struct ModMatrix {
     source_values: SourceValues,
     pub(crate) vibrato_lfo: Lfo,
     pub(crate) lfo1: Lfo,
@@ -149,7 +160,6 @@ impl ModMatrix {
 
     /// Get the current modulation source value (f32) for the specified destination
     pub fn modulate(&mut self, source: i32) -> f32 {
-
         let Some(source) = Source::from_repr(source) else {
             return 0.0;
         };

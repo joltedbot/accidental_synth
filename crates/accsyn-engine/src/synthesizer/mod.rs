@@ -19,7 +19,9 @@ use self::constants::MAX_MIDI_KEY_VELOCITY;
 use accsyn_core::audio_events::OutputStreamParameters;
 use accsyn_core::defaults::Defaults;
 use accsyn_core::midi_events::MidiEvent;
-use accsyn_core::synth_events::{EnvelopeIndex, LfoIndex, OscillatorIndex, SynthesizerUpdateEvents};
+use accsyn_core::synth_events::{
+    EnvelopeIndex, LfoIndex, OscillatorIndex, SynthesizerUpdateEvents,
+};
 use accsyn_core::ui_events::UIUpdates;
 
 use crate::modules::effects::EffectParameters;
@@ -199,7 +201,6 @@ impl ModMatrixParameters {
         } else {
             AtomicI32::from(Source::default() as i32)
         }
-
     }
 }
 

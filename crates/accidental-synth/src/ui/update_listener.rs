@@ -255,7 +255,7 @@ pub fn start_ui_update_listener(
                         let lfo_values = match lfo_index {
                             LfoIndex::Vibrato => &mut values.vibrato_lfo,
                             LfoIndex::Lfo1 => &mut values.lfo1,
-                            LfoIndex::Lfo2 => &mut values.lfo2
+                            LfoIndex::Lfo2 => &mut values.lfo2,
                         };
                         lfo_values.key_synced = value;
                         set_lfo_values(&ui_weak_thread, lfo_index, lfo_values);

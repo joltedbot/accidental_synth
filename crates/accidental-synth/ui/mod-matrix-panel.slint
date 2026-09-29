@@ -24,13 +24,14 @@ export component ModMatrixPanel inherits Panel {
             height: 600px;
             content-height: 600px;
             VerticalLayout {
-                    padding: Theme.modmatrix-panel-padding;
-                    spacing: Theme.modmatrix-panel-spacing;
+                padding: Theme.modmatrix-panel-padding;
+                spacing: Theme.modmatrix-panel-spacing;
                 alignment: start;
                 PanelLabel {
                     alignment: start;
                     label: Theme.mod-matrix-title;
                 }
+
                 matrix := HorizontalLayout {
                     alignment: space-evenly;
                     GridLayout {
@@ -47,7 +48,6 @@ export component ModMatrixPanel inherits Panel {
                         }
                     }
                 }
-
             }
         }
     }

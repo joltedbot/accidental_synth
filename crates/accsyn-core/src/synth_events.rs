@@ -142,7 +142,7 @@ pub enum LfoIndex {
     Lfo1 = 1,
     /// Freely assignable LFO 2.
     #[strum(to_string = "lfo2")]
-    Lfo2 = 2,    
+    Lfo2 = 2,
 }
 
 impl LfoIndex {
@@ -169,7 +169,7 @@ pub enum EnvelopeIndex {
     Envelope1 = 2,
     /// Freely Assignable Envelope 2
     #[strum(to_string = "envelope2")]
-    Envelope2 = 3,    
+    Envelope2 = 3,
 }
 
 impl EnvelopeIndex {

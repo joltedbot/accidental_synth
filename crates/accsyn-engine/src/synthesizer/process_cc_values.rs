@@ -820,10 +820,7 @@ pub fn process_midi_input_cc_values(
         CC::FilterModLFOClockSync(value) => {
             let is_enabled = midi_value_to_bool(value);
 
-            set_lfo_clock_sync(
-                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
-                is_enabled,
-            );
+            set_lfo_clock_sync(&module_parameters.lfos[LfoIndex::Lfo1 as usize], is_enabled);
 
             midi_messages::send_ui_update(
                 ui_update_sender,
@@ -833,10 +830,7 @@ pub fn process_midi_input_cc_values(
         CC::FilterModLFOKeySync(value) => {
             let is_enabled = midi_value_to_bool(value);
 
-            set_lfo_key_sync(
-                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
-                is_enabled,
-            );
+            set_lfo_key_sync(&module_parameters.lfos[LfoIndex::Lfo1 as usize], is_enabled);
 
             midi_messages::send_ui_update(
                 ui_update_sender,

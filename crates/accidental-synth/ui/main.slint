@@ -79,7 +79,6 @@ export component AccidentalSynth inherits Window {
     in property <LFOValues> lfo2-values;
     in property <float> lfo2-frequency-display;
     in property <int> lfo2-phase-display;
-    
 
     callback filter-cutoff-changed(float);
     callback filter-resonance-changed(float);
@@ -441,7 +440,7 @@ export component AccidentalSynth inherits Window {
                         mod_matrix_route_updated(destination_index, source_index) => {
                             mod_matrix_route_updated(destination_index, source_index)
                         }
-                     }
+                    }
                 }
 
                 Tab {

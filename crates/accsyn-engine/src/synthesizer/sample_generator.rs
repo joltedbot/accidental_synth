@@ -124,6 +124,7 @@ fn generate_audio_samples(
             .mod_matrix
             .vibrato_lfo
             .set_parameters(&module_parameters.lfos[LfoIndex::Vibrato as usize]);
+
         modules
             .mod_matrix
             .filter_envelope
@@ -157,7 +158,8 @@ fn generate_audio_samples(
 
         let amp_envelope_mod_source = module_parameters
             .mod_matrix
-            .source_from_destination(Destination::AmplifierEG).load(Relaxed);
+            .source_from_destination(Destination::Amplifier)
+            .load(Relaxed);
         let clipper_boost_source = module_parameters
             .mod_matrix
             .source_from_destination(Destination::OscClipperBoost)
@@ -168,16 +170,20 @@ fn generate_audio_samples(
             .load(Relaxed);
         let vibrato_source = module_parameters
             .mod_matrix
-            .source_from_destination(Destination::Vibrato).load(Relaxed);
+            .source_from_destination(Destination::Vibrato)
+            .load(Relaxed);
         let vibrato_amount_source = module_parameters
             .mod_matrix
-            .source_from_destination(Destination::VibratoAmount).load(Relaxed);
+            .source_from_destination(Destination::VibratoAmount)
+            .load(Relaxed);
         let filter_envelope_source = module_parameters
             .mod_matrix
-            .source_from_destination(Destination::FilterCutoffEG).load(Relaxed);
+            .source_from_destination(Destination::FilterCutoffEG)
+            .load(Relaxed);
         let filter_cutoff_source = module_parameters
             .mod_matrix
-            .source_from_destination(Destination::FilterCutoff).load(Relaxed);
+            .source_from_destination(Destination::FilterCutoff)
+            .load(Relaxed);
 
         let output_level = module_parameters.mixer.level.load();
         let output_balance = module_parameters.mixer.balance.load();
@@ -190,7 +196,8 @@ fn generate_audio_samples(
 
         // Begin processing sample by sample rather than buffer by buffer
         while local_buffer.len() < stereo_buffer_size {
-            modules.mod_matrix
+            modules
+                .mod_matrix
                 .filter_envelope
                 .check_gate(&module_parameters.envelopes[EnvelopeIndex::Filter as usize].gate_flag);
             modules
@@ -213,10 +220,7 @@ fn generate_audio_samples(
                 oscillator.set_clipper_boost_modulation(clipper_boost_modulation);
             }
 
-            let vibrato_amount = modules
-                .mod_matrix
-                .modulate(vibrato_amount_source);
-
+            let vibrato_amount = modules.mod_matrix.modulate(vibrato_amount_source);
             modules.mod_matrix.set_vibrato_range(vibrato_amount);
 
             let vibrato_value = modules.mod_matrix.modulate(vibrato_source);
@@ -234,9 +238,7 @@ fn generate_audio_samples(
             // Any per-oscillator processing should happen before this stereo mix down
             let (oscillator_mix_left, oscillator_mix_right) = quad_mix(quad_mixer_inputs);
 
-            let amp_envelope_value = modules
-                .mod_matrix
-                .modulate(amp_envelope_mod_source);
+            let amp_envelope_value = modules.mod_matrix.modulate(amp_envelope_mod_source);
 
             let (left_envelope_sample, right_envelope_sample) = amplify_stereo(
                 oscillator_mix_left,
@@ -245,8 +247,7 @@ fn generate_audio_samples(
                 Some(amp_envelope_value),
             );
 
-            let mut filter_envelope_value = modules
-                .mod_matrix.modulate(filter_envelope_source);
+            let mut filter_envelope_value = modules.mod_matrix.modulate(filter_envelope_source);
             let filter_cutoff_value = modules.mod_matrix.modulate(filter_cutoff_source);
 
             if modules.mod_matrix.filter_envelope.get_is_inverted() {

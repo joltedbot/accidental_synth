@@ -2,10 +2,10 @@ mod effects;
 mod filter;
 mod global;
 mod menubar;
+mod mod_matrix;
 mod modulation;
 mod oscillators;
 mod settings;
-mod mod_matrix;
 
 use crate::AccidentalSynth;
 use accsyn_core::audio_events::AudioDeviceUpdateEvents;

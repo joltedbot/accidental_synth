@@ -272,14 +272,10 @@ fn set_ui_envelope_values(
                 ));
             }
             EnvelopeIndex::Envelope1 => {
-                ui.set_envelope1_values(ui::slint_envelope_from_ui_envelope(
-                    &ui_envelope_values,
-                ));
+                ui.set_envelope1_values(ui::slint_envelope_from_ui_envelope(&ui_envelope_values));
             }
             EnvelopeIndex::Envelope2 => {
-                ui.set_envelope2_values(ui::slint_envelope_from_ui_envelope(
-                    &ui_envelope_values,
-                ));
+                ui.set_envelope2_values(ui::slint_envelope_from_ui_envelope(&ui_envelope_values));
             }
         }),
     );

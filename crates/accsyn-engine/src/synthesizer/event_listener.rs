@@ -468,10 +468,7 @@ pub fn start_update_event_listener(
                             );
                         }
                         LFO_INDEX_FILTER => {
-                            set_lfo_phase(
-                                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
-                                phase,
-                            );
+                            set_lfo_phase(&module_parameters.lfos[LfoIndex::Lfo1 as usize], phase);
                         }
                         _ => {
                             log::warn!(
@@ -819,9 +816,10 @@ pub fn start_update_event_listener(
                         });
                 }
                 SynthesizerUpdateEvents::ModMatrixUpdateRoute(destination_index, source_index) => {
-                    module_parameters.mod_matrix.update_route(destination_index, source_index);
+                    module_parameters
+                        .mod_matrix
+                        .update_route(destination_index, source_index);
                 }
-
             }
         }
     });

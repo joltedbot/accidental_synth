@@ -48,7 +48,7 @@ impl PatchSnapShot {
         let lfo = patch_lfos_from_module_lfos(&module_parameters.lfos);
         let mod_matrix = PatchModMatrix::assign_from(&module_parameters.mod_matrix);
         let effect = patch_effects_from_module_effects(&module_parameters.effects);
-        
+
         Self {
             oscillator: oscillators,
             keyboard,
@@ -72,7 +72,6 @@ pub fn create_module_parameters(patch: &PatchSnapShot) -> ModuleParameters {
     let lfos = patch_lfos_to_module_lfos(&patch.lfo);
     let mod_matrix = PatchModMatrix::assign_to(&patch.mod_matrix);
     let effects = patch_effects_to_module_effects(&patch.effect);
-    
 
     ModuleParameters {
         oscillators,
@@ -240,13 +239,12 @@ fn patch_envelopes_to_module_envelopes(
     let envelope2_parameters = patch_envelopes
         .get(&EnvelopeIndex::Envelope2.to_string())
         .copied()
-        .unwrap_or_default();    
+        .unwrap_or_default();
 
     let amp_envelope = create_envelope_parameters(EnvelopeIndex::Amp, amp_parameters);
     let filter_envelope = create_envelope_parameters(EnvelopeIndex::Filter, filter_parameters);
     let envelope1 = create_envelope_parameters(EnvelopeIndex::Envelope1, envelope1_parameters);
     let envelope2 = create_envelope_parameters(EnvelopeIndex::Envelope2, envelope2_parameters);
-    
 
     [amp_envelope, filter_envelope, envelope1, envelope2]
 }
@@ -280,7 +278,9 @@ fn create_envelope_parameters(
     }
 }
 
-fn patch_lfos_from_module_lfos(module_lfos: &[LfoParameters; LfoIndex::COUNT]) -> IndexMap<String, PatchLfo> {
+fn patch_lfos_from_module_lfos(
+    module_lfos: &[LfoParameters; LfoIndex::COUNT],
+) -> IndexMap<String, PatchLfo> {
     let mut lfos = IndexMap::new();
 
     for lfo in module_lfos {
@@ -294,7 +294,9 @@ fn patch_lfos_from_module_lfos(module_lfos: &[LfoParameters; LfoIndex::COUNT]) -
     lfos
 }
 
-fn patch_lfos_to_module_lfos(patch_lfos: &IndexMap<String, PatchLfo>) -> [LfoParameters; LfoIndex::COUNT] {
+fn patch_lfos_to_module_lfos(
+    patch_lfos: &IndexMap<String, PatchLfo>,
+) -> [LfoParameters; LfoIndex::COUNT] {
     let vibrato_parameters = patch_lfos
         .get(&LfoIndex::Vibrato.to_string())
         .copied()
@@ -306,7 +308,7 @@ fn patch_lfos_to_module_lfos(patch_lfos: &IndexMap<String, PatchLfo>) -> [LfoPar
     let envelope2_parameters = patch_lfos
         .get(&LfoIndex::Lfo2.to_string())
         .copied()
-        .unwrap_or_default();    
+        .unwrap_or_default();
 
     let vibrato_lfo = create_lfo_parameters(LfoIndex::Vibrato, vibrato_parameters);
     let envelope1 = create_lfo_parameters(LfoIndex::Lfo1, envelope1_parameters);

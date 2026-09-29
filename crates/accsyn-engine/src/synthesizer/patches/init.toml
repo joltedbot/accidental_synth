@@ -135,7 +135,7 @@ thirty_second_notes = 32
 clock_synced = false
 key_synced = false
 center_value = 1.0
-range = 2.0
+range = 0.0
 phase = 0.0
 wave_shape = 0
 
@@ -295,7 +295,7 @@ parameters = [
 ]
 
 [mod_matrix.routes]
-AmplifierEG = "AmpEnvelope"
+Amplifier = "AmpEnvelope"
 VibratoAmount = "ModWheel"
 Vibrato = "VibratoLfo"
 OscClipperBoost = "Aftertouch"
