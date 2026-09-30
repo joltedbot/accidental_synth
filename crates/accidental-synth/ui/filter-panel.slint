@@ -308,38 +308,5 @@ export component FilterPanel inherits Panel {
         }
 
         HorizontalSpacer { }
-
-        HorizontalLayout {
-            SectionLabel {
-                label: Theme.filter-section-label-lfo;
-            }
-        }
-
-        FixedCenterLFOSection {
-            lfo-values: lfo1-values;
-            lfo-phase-display: lfo1-phase-display;
-            lfo-frequency-display: lfo1-frequency-display;
-
-            lfo-frequency-changed(frequency) => {
-                lfo-frequency-changed(Constant.LFO_FILTER_INDEX, frequency);
-            }
-            lfo-shape-changed(shape) => {
-                lfo-shape-changed(Constant.LFO_FILTER_INDEX, shape);
-            }
-            lfo-phase-changed(phase) => {
-                lfo-phase-changed(Constant.LFO_FILTER_INDEX, phase);
-            }
-            lfo-phase-reset() => {
-                lfo-phase-reset(Constant.LFO_FILTER_INDEX);
-            }
-            lfo-clock-sync-enabled(is-enabled) => {
-                lfo-clock-sync-enabled(Constant.LFO_FILTER_INDEX, is-enabled);
-            }
-            lfo-key-sync-enabled(is-enabled) => {
-                lfo-key-sync-enabled(Constant.LFO_FILTER_INDEX, is-enabled);
-            }
-        }
-
-        HorizontalSpacer { }
     }
 }

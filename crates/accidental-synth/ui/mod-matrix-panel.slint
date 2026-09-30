@@ -4,13 +4,41 @@ import {
     PanelLabel,
     SectionLabel,
     DropDownMenu,
+    FixedCenterLFOSection,
+    LFOValues,
+    HorizontalSpacer,
+    VerticalSpacer,
+    EnvelopeSection,
+    EnvelopeValues,
 } from "components.slint";
 import { PatchState, Constant } from "constants.slint";
 import { HorizontalBox, ScrollView, RadioGroup } from "std-widgets.slint";
 
 export component ModMatrixPanel inherits Panel {
+    in property <LFOValues> lfo1-values;
+    in property <int> lfo1-phase-display;
+    in property <float> lfo1-frequency-display;
+    in property <LFOValues> lfo2-values;
+    in property <int> lfo2-phase-display;
+    in property <float> lfo2-frequency-display;
+    in property <EnvelopeValues> envelope1-values;
+    in property <EnvelopeValues> envelope2-values;
+    in property <int> vibrato-source-index;
+    in property <int> osc-pitch-mod-source-index;
+    in property <int> osc-clipper-boost-source-index;
 
     callback mod_matrix_route_updated(int, int);
+    callback lfo-frequency-changed(int, float);
+    callback lfo-shape-changed(int, int);
+    callback lfo-phase-changed(int, float);
+    callback lfo-phase-reset(int);
+    callback lfo-clock-sync-enabled(int, bool);
+    callback lfo-key-sync-enabled(int, bool);
+    callback envelope-attack-changed(int, float);
+    callback envelope-decay-changed(int, float);
+    callback envelope-sustain-changed(int, float);
+    callback envelope-release-changed(int, float);
+    callback envelope-invert-changed(int, bool);
 
     property <int> patch_gen: PatchState.generation;
 
@@ -27,27 +55,208 @@ export component ModMatrixPanel inherits Panel {
                 padding: Theme.modmatrix-panel-padding;
                 spacing: Theme.modmatrix-panel-spacing;
                 alignment: start;
+
                 PanelLabel {
                     alignment: start;
                     label: Theme.mod-matrix-title;
                 }
 
                 matrix := HorizontalLayout {
+                    padding: Theme.modmatrix-panel-padding;
+                    spacing: Theme.modmatrix-panel-spacing;
                     alignment: space-evenly;
-                    GridLayout {
-                        Row {
-                            pitch-mod-range := DropDownMenu {
-                                label: Theme.mod-matrix-dest-pitch-mod;
-                                value-list: Constant.MOD_MATRIX_SOURCES;
-                                value-index: 3;
-                                dropdown-width: Theme.mod-matrox-panel-widget-width;
-                                drop-down-changed(source-index, name) => {
-                                    mod-matrix-route-updated(3, source-index)
-                                }
+
+                    vibrato-range := DropDownMenu {
+                        label: Theme.mod-matrix-dest-vibrato;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: vibrato-source-index;
+                        dropdown-width: Theme.mod-matrox-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTINATION_VIBRATO_INDEX, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
+
+                    osc-pitch-mod := DropDownMenu {
+                        label: Theme.mod-matrix-dest-osc-pitch;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: osc-pitch-mod-source-index;
+                        dropdown-width: Theme.mod-matrox-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTINATION_OSC_PITCH_MOD_INDEX, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
+
+                    osc-clipper := DropDownMenu {
+                        label: Theme.mod-matrix-dest-osc-clipper;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: osc-clipper-boost-source-index;
+                        dropdown-width: Theme.mod-matrox-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTINATION_OSC_CLIPPER_BOOST_INDEX, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
+                }
+
+                HorizontalSpacer { }
+
+                PanelLabel {
+                    alignment: start;
+                    label: Theme.mod-matrix-modulation-title;
+                }
+
+                modulation := HorizontalLayout {
+                    alignment: space-evenly;
+
+                    lfo1 := VerticalLayout {
+                        padding: Theme.modmatrix-panel-padding;
+                        spacing: Theme.modmatrix-panel-spacing;
+                        alignment: start;
+
+                        HorizontalLayout {
+                            SectionLabel {
+                                label: Theme.lfo-lfo1-section-label;
+                            }
+                        }
+
+                        FixedCenterLFOSection {
+                            lfo-values: lfo1-values;
+                            lfo-phase-display: lfo1-phase-display;
+                            lfo-frequency-display: lfo1-frequency-display;
+
+                            lfo-frequency-changed(frequency) => {
+                                lfo-frequency-changed(Constant.LFO_LFO1_INDEX, frequency);
+                            }
+                            lfo-shape-changed(shape) => {
+                                lfo-shape-changed(Constant.LFO_LFO1_INDEX, shape);
+                            }
+                            lfo-phase-changed(phase) => {
+                                lfo-phase-changed(Constant.LFO_LFO1_INDEX, phase);
+                            }
+                            lfo-phase-reset() => {
+                                lfo-phase-reset(Constant.LFO_LFO1_INDEX);
+                            }
+                            lfo-clock-sync-enabled(is-enabled) => {
+                                lfo-clock-sync-enabled(Constant.LFO_LFO1_INDEX, is-enabled);
+                            }
+                            lfo-key-sync-enabled(is-enabled) => {
+                                lfo-key-sync-enabled(Constant.LFO_LFO1_INDEX, is-enabled);
+                            }
+                        }
+                    }
+
+                    VerticalSpacer { }
+
+                    lfo2 := VerticalLayout {
+                        padding: Theme.modmatrix-panel-padding;
+                        spacing: Theme.modmatrix-panel-spacing;
+                        alignment: start;
+
+                        HorizontalLayout {
+                            SectionLabel {
+                                label: Theme.lfo-lfo2-section-label;
+                            }
+                        }
+
+                        FixedCenterLFOSection {
+                            lfo-values: lfo2-values;
+                            lfo-phase-display: lfo2-phase-display;
+                            lfo-frequency-display: lfo2-frequency-display;
+
+                            lfo-frequency-changed(frequency) => {
+                                lfo-frequency-changed(Constant.LFO_LFO2_INDEX, frequency);
+                            }
+                            lfo-shape-changed(shape) => {
+                                lfo-shape-changed(Constant.LFO_LFO2_INDEX, shape);
+                            }
+                            lfo-phase-changed(phase) => {
+                                lfo-phase-changed(Constant.LFO_LFO2_INDEX, phase);
+                            }
+                            lfo-phase-reset() => {
+                                lfo-phase-reset(Constant.LFO_LFO2_INDEX);
+                            }
+                            lfo-clock-sync-enabled(is-enabled) => {
+                                lfo-clock-sync-enabled(Constant.LFO_LFO2_INDEX, is-enabled);
+                            }
+                            lfo-key-sync-enabled(is-enabled) => {
+                                lfo-key-sync-enabled(Constant.LFO_LFO2_INDEX, is-enabled);
+                            }
+                        }
+                    }
+
+                    VerticalSpacer { }
+
+                    envelope1 := VerticalLayout {
+                        padding: Theme.modmatrix-panel-padding;
+                        spacing: Theme.modmatrix-panel-spacing;
+                        alignment: start;
+
+                        HorizontalLayout {
+                            SectionLabel {
+                                label: Theme.envelope-envelope1-section-label;
+                            }
+                        }
+
+                        EnvelopeSection {
+                            envelope-values: envelope1-values;
+                            envelope-attack-changed(milliseconds) => {
+                                envelope-attack-changed(Constant.ENVELOPE_ENV1_INDEX, milliseconds);
+                            }
+                            envelope-decay-changed(milliseconds) => {
+                                envelope-decay-changed(Constant.ENVELOPE_ENV1_INDEX, milliseconds);
+                            }
+                            envelope-sustain-changed(level) => {
+                                envelope-sustain-changed(Constant.ENVELOPE_ENV1_INDEX, level);
+                            }
+                            envelope-release-changed(milliseconds) => {
+                                envelope-release-changed(Constant.ENVELOPE_ENV1_INDEX, milliseconds);
+                            }
+                            envelope-invert-changed(is_active) => {
+                                envelope-invert-changed(Constant.ENVELOPE_ENV1_INDEX, is_active);
+                            }
+                        }
+                    }
+
+                    VerticalSpacer { }
+
+                    envelope2 := VerticalLayout {
+                        padding: Theme.modmatrix-panel-padding;
+                        spacing: Theme.modmatrix-panel-spacing;
+                        alignment: start;
+
+                        HorizontalLayout {
+                            SectionLabel {
+                                label: Theme.envelope-envelope2-section-label;
+                            }
+                        }
+
+                        EnvelopeSection {
+                            envelope-values: envelope2-values;
+                            envelope-attack-changed(milliseconds) => {
+                                envelope-attack-changed(Constant.ENVELOPE_ENV2_INDEX, milliseconds);
+                            }
+                            envelope-decay-changed(milliseconds) => {
+                                envelope-decay-changed(Constant.ENVELOPE_ENV2_INDEX, milliseconds);
+                            }
+                            envelope-sustain-changed(level) => {
+                                envelope-sustain-changed(Constant.ENVELOPE_ENV2_INDEX, level);
+                            }
+                            envelope-release-changed(milliseconds) => {
+                                envelope-release-changed(Constant.ENVELOPE_ENV2_INDEX, milliseconds);
+                            }
+                            envelope-invert-changed(is_active) => {
+                                envelope-invert-changed(Constant.ENVELOPE_ENV2_INDEX, is_active);
                             }
                         }
                     }
                 }
+
+                HorizontalSpacer { }
             }
         }
     }

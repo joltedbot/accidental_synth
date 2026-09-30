@@ -10,9 +10,11 @@ export global Constant {
     // Module indices
     out property <int> ENVELOPE_AMP_INDEX: 0;        // global-panel.slint
     out property <int> ENVELOPE_FILTER_INDEX: 1;     // filter-panel.slint
-    out property <int> ENVELOPE_PITCH_INDEX: 2;      // pitch-panel.slint
-    out property <int> LFO_MOD_WHEEL_INDEX: 0;       // global-panel.slint
-    out property <int> LFO_FILTER_INDEX: 1;          // filter-panel.slint
+    out property <int> ENVELOPE_ENV1_INDEX: 2;      // mod-matrix-panel.slint
+    out property <int> ENVELOPE_ENV2_INDEX: 3;      // mod-matrix-panel.slint
+    out property <int> LFO_VIBRATO_INDEX: 0;       // global-panel.slint
+    out property <int> LFO_LFO1_INDEX: 1;          // mod-matrix-panel.slint
+    out property <int> LFO_LFO2_INDEX: 2;          // mod-matrix-panel.slint
 
     out property <int> OSCILLATOR_SUB_INDEX: 0;      // oscillator-panel.slint, global-panel.slint
     out property <int> OSCILLATOR_ONE_INDEX: 1;      // oscillator-panel.slint, global-panel.slint
@@ -31,15 +33,22 @@ export global Constant {
     out property <float> DEFAULT_BALANCE_NORMAL: 0.5;        // components.slint (BalanceSlider default)
     out property <float> DEFAULT_LFO_FREQUENCY_NORMAL: 0.1;  // components.slint (LfoControls default)
 
+
     // Modulation Matrix source list for drop down menus
+    out property <int> MOD_MATRIX_DESTINATION_VIBRATO_INDEX: 5;
+    out property <int> MOD_MATRIX_DESTINATION_OSC_PITCH_MOD_INDEX: 6;
+    out property <int> MOD_MATRIX_DESTINATION_OSC_CLIPPER_BOOST_INDEX: 7;
+
     out property <[string]> MOD_MATRIX_SOURCES: [
         "None",
+        "Velocoity",
         "Mod Wheel",
         "Aftertouch",
-        "Pitch Mod LFO Amount",
+        "Vibrato LFO",
         "Lfo 1",
         "Lfo 2",
         "Amp Envelope",
+        "Filter Envelope",
         "Envelope 1",
         "Envelope 2",
     ];

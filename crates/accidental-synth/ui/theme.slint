@@ -128,13 +128,6 @@ export global Theme {
     out property <string> envelope-label-sustain: "Sus";
     out property <string> envelope-label-release: "Rel";
     out property <string> envelope-label-inverted: "Inverted";
-    out property <string> filter-section-label-lfo: "Filter LFO";
-    out property <string> lfo-label-frequency: "Frequency";
-    out property <string> lfo-label-wave-shape: "Wave Shape";
-    out property <string> lfo-label-phase: "Phase";
-    out property <string> lfo-label-reset: "Reset";
-    out property <string> lfo-clock-sync-toggle-label: "Clock Sync";
-    out property <string> lfo-key-sync-toggle-label: "Key Sync";
     out property <string> display-units-hertz: "Hz";
     out property <string> display-units-degrees: "Deg";
 
@@ -194,9 +187,23 @@ export global Theme {
     // Modulation Matrix Panel
     out property <length> modmatrix-panel-padding: 10px;
     out property <length> modmatrix-panel-spacing: 10px;
-    out property <string> mod-matrix-title: "Matrix";
-    out property <string> mod-matrix-dest-pitch-mod: "Pitch Modulation";
     out property <length> mod-matrox-panel-widget-width: 200px;
+    out property <string> mod-matrix-title: "Matrix";
+    out property <string> mod-matrix-modulation-title: "Modulation Sources";
+    out property <string> mod-matrix-dest-vibrato: "Vibrato";
+    out property <string> mod-matrix-dest-osc-pitch: "Oscillator Pitch Mod";
+    out property <string> mod-matrix-dest-osc-clipper: "Oscillator Clipper Boost";
+    out property <string> envelope-envelope1-section-label: "Envelope 1";
+    out property <string> envelope-envelope2-section-label: "Envelope 2";
+    out property <string> lfo-lfo1-section-label: "LFO 1";
+    out property <string> lfo-lfo2-section-label: "LFO 2";
+
+    out property <string> lfo-label-frequency: "Frequency";
+    out property <string> lfo-label-wave-shape: "Wave Shape";
+    out property <string> lfo-label-phase: "Phase";
+    out property <string> lfo-label-reset: "Reset";
+    out property <string> lfo-clock-sync-toggle-label: "Clock Sync";
+    out property <string> lfo-key-sync-toggle-label: "Key Sync";
 
     // Effects Panel
     out property <length> effect-box-width: 275px;

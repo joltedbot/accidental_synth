@@ -393,7 +393,7 @@ export component PitchEnvelopeSection inherits VerticalLayout {
     }
 }
 
-export component ModWheelSection inherits VerticalLayout {
+export component VibratoSection inherits VerticalLayout {
     in property <LFOValues> vibrato-lfo-values;
     in property <float> vibrato-frequency-display;
     in property <int> vibrato-phase-display;
@@ -423,22 +423,22 @@ export component ModWheelSection inherits VerticalLayout {
             lfo-phase-display: vibrato-phase-display;
 
             lfo-frequency-changed(frequency) => {
-                lfo-frequency-changed(Constant.LFO_MOD_WHEEL_INDEX, frequency);
+                lfo-frequency-changed(Constant.LFO_VIBRATO_INDEX, frequency);
             }
             lfo-shape-changed(shape) => {
-                lfo-shape-changed(Constant.LFO_MOD_WHEEL_INDEX, shape);
+                lfo-shape-changed(Constant.LFO_VIBRATO_INDEX, shape);
             }
             lfo-phase-changed(phase) => {
-                lfo-phase-changed(Constant.LFO_MOD_WHEEL_INDEX, phase);
+                lfo-phase-changed(Constant.LFO_VIBRATO_INDEX, phase);
             }
             lfo-phase-reset() => {
-                lfo-phase-reset(Constant.LFO_MOD_WHEEL_INDEX);
+                lfo-phase-reset(Constant.LFO_VIBRATO_INDEX);
             }
             lfo-clock-sync-enabled(is-enabled) => {
-                lfo-clock-sync-enabled(Constant.LFO_MOD_WHEEL_INDEX, is-enabled);
+                lfo-clock-sync-enabled(Constant.LFO_VIBRATO_INDEX, is-enabled);
             }
             lfo-key-sync-enabled(is-enabled) => {
-                lfo-key-sync-enabled(Constant.LFO_MOD_WHEEL_INDEX, is-enabled);
+                lfo-key-sync-enabled(Constant.LFO_VIBRATO_INDEX, is-enabled);
             }
         }
     }
@@ -537,57 +537,30 @@ export component GlobalPanel inherits Panel {
 
                 VerticalSpacer { }
 
-                pitch-section := PitchEnvelopeSection {
-                    envelope1-values: envelope1-values;
-                    envelope-attack-changed(milliseconds) => {
-                        envelope-attack-changed(Constant.ENVELOPE_PITCH_INDEX, milliseconds);
+                vibrato-section := VibratoSection {
+                    vibrato-lfo-values: vibrato-lfo-values;
+                    vibrato-frequency-display: vibrato-frequency-display;
+                    vibrato-phase-display: vibrato-phase-display;
+
+                    lfo-frequency-changed(lfo_index, frequency) => {
+                        lfo-frequency-changed(lfo_index, frequency);
                     }
-                    envelope-decay-changed(milliseconds) => {
-                        envelope-decay-changed(Constant.ENVELOPE_PITCH_INDEX, milliseconds);
+                    lfo-shape-changed(lfo_index, shape) => {
+                        lfo-shape-changed(lfo_index, shape);
                     }
-                    envelope-sustain-changed(level) => {
-                        envelope-sustain-changed(Constant.ENVELOPE_PITCH_INDEX, level);
+                    lfo-phase-changed(lfo_index, phase) => {
+                        lfo-phase-changed(lfo_index, phase);
                     }
-                    envelope-release-changed(milliseconds) => {
-                        envelope-release-changed(Constant.ENVELOPE_PITCH_INDEX, milliseconds);
+                    lfo-phase-reset(lfo_index) => {
+                        lfo-phase-reset(lfo_index);
                     }
-                    envelope-invert-changed(is_active) => {
-                        envelope-invert-changed(Constant.ENVELOPE_PITCH_INDEX, is_active);
+                    lfo-clock-sync-enabled(lfo_index, is-enabled) => {
+                        lfo-clock-sync-enabled(lfo_index, is-enabled)
+                    }
+                    lfo-key-sync-enabled(lfo_index, is-enabled) => {
+                        lfo-key-sync-enabled(lfo_index, is-enabled)
                     }
                 }
-
-                VerticalSpacer { }
-
-                VerticalLayout {
-                    padding: Theme.global-panel-padding;
-                    spacing: Theme.global-panel-spacing;
-
-                    key_sync := ToggleSwitch {
-                        label: Theme.osc-options-key-sync;
-                        checked: global-options-values.key-sync-is-enabled;
-                        toggle_switch_updated(is-enabled) => {
-                            key-(is-enabled);
-                        }
-                    }
-
-                    hard_sync := ToggleSwitch {
-                        label: Theme.osc-options-hard-sync;
-                        checked: global-options-values.hard-sync-is-enabled;
-                        toggle_switch_updated(is-enabled) => {
-                            hard-(is-enabled);
-                        }
-                    }
-
-                    Sustain := ToggleSwitch {
-                        label: Theme.osc-options-sustain;
-                        checked: global-options-values.sustain-is-enabled;
-                        toggle_switch_updated(is-enabled) => {
-                            sustain-enabled(is-enabled);
-                        }
-                    }
-                }
-
-                // VerticalSpacer { }
             }
 
             HorizontalSpacer { }
@@ -623,32 +596,34 @@ export component GlobalPanel inherits Panel {
 
                 VerticalSpacer { }
 
-                mod-wheel-section := ModWheelSection {
-                    vibrato-lfo-values: vibrato-lfo-values;
-                    vibrato-frequency-display: vibrato-frequency-display;
-                    vibrato-phase-display: vibrato-phase-display;
+                toggles := VerticalLayout {
+                    padding: Theme.global-panel-padding;
+                    spacing: Theme.global-panel-spacing;
 
-                    lfo-frequency-changed(lfo_index, frequency) => {
-                        lfo-frequency-changed(lfo_index, frequency);
+                    key_sync := ToggleSwitch {
+                        label: Theme.osc-options-key-sync;
+                        checked: global-options-values.key-sync-is-enabled;
+                        toggle_switch_updated(is-enabled) => {
+                            key-(is-enabled);
+                        }
                     }
-                    lfo-shape-changed(lfo_index, shape) => {
-                        lfo-shape-changed(lfo_index, shape);
+
+                    hard_sync := ToggleSwitch {
+                        label: Theme.osc-options-hard-sync;
+                        checked: global-options-values.hard-sync-is-enabled;
+                        toggle_switch_updated(is-enabled) => {
+                            hard-(is-enabled);
+                        }
                     }
-                    lfo-phase-changed(lfo_index, phase) => {
-                        lfo-phase-changed(lfo_index, phase);
-                    }
-                    lfo-phase-reset(lfo_index) => {
-                        lfo-phase-reset(lfo_index);
-                    }
-                    lfo-clock-sync-enabled(lfo_index, is-enabled) => {
-                        lfo-clock-sync-enabled(lfo_index, is-enabled)
-                    }
-                    lfo-key-sync-enabled(lfo_index, is-enabled) => {
-                        lfo-key-sync-enabled(lfo_index, is-enabled)
+
+                    Sustain := ToggleSwitch {
+                        label: Theme.osc-options-sustain;
+                        checked: global-options-values.sustain-is-enabled;
+                        toggle_switch_updated(is-enabled) => {
+                            sustain-enabled(is-enabled);
+                        }
                     }
                 }
-
-                //  VerticalSpacer { }
             }
         }
     }
