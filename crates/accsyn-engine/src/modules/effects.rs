@@ -475,11 +475,11 @@ mod tests {
         let mut params: Vec<EffectParameters> =
             (0..5).map(|_| EffectParameters::default()).collect();
 
-        // BitCrusher: 1.0 - 0.8 = 0.2 normalized -> bit depth = 1 + round(0.2 * 11) = 3 (4
-        // quantization levels), gain_factor 1.0, 100% wet.
+        // BitCrusher: sample rate reduction off, bit depth reduction 0.8 -> 1.0 - 0.8 = 0.2
+        // normalized -> bit depth = 1 + round(0.2 * 11) = 3 (4 quantization levels), 100% wet.
         params[EffectIndex::BitCrusher as usize].is_enabled = AtomicBool::new(true);
-        params[EffectIndex::BitCrusher as usize].parameters[0] = NormalizedValue::new(0.8_f32);
-        params[EffectIndex::BitCrusher as usize].parameters[1] = NormalizedValue::new(1.0_f32); // gain_factor
+        params[EffectIndex::BitCrusher as usize].parameters[0] = NormalizedValue::new(0.0_f32); // sample rate reduction
+        params[EffectIndex::BitCrusher as usize].parameters[1] = NormalizedValue::new(0.8_f32); // bit depth reduction
         params[EffectIndex::BitCrusher as usize].parameters[2] = NormalizedValue::new(1.0_f32); // blend
 
         // Clipper: threshold param 0.55 (squared to a 0.3025 effective threshold), no pre/post gain, no notch.

@@ -389,9 +389,11 @@ mod tests {
         let parameters = parse_patch_str(
             "[envelope.amp]\nattack_ms = 101\n\
              [envelope.filter]\nattack_ms = 202\n\
-             [envelope.pitch]\nattack_ms = 303\n\
-             [lfo.modwheel]\nfrequency = 3.0\n\
-             [lfo.filter]\nfrequency = 7.0\n",
+             [envelope.envelope1]\nattack_ms = 303\n\
+             [envelope.envelope2]\nattack_ms = 404\n\
+             [lfo.vibrato]\nfrequency = 3.0\n\
+             [lfo.lfo1]\nfrequency = 7.0\n\
+             [lfo.lfo2]\nfrequency = 9.0\n",
         )
         .unwrap();
 
@@ -402,19 +404,24 @@ mod tests {
             .collect();
         assert_eq!(
             attacks,
-            [101, 202, 303],
-            "amp/filter/pitch -> positions 0..3"
+            [101, 202, 303, 404],
+            "amp/filter/envelope1/envelope2 -> positions 0..4"
         );
 
         assert_f32_eq(
             parameters.lfos[0].frequency.load(),
             3.0,
-            "lfo.modwheel -> lfos[0]",
+            "lfo.vibrato -> lfos[0]",
         );
         assert_f32_eq(
             parameters.lfos[1].frequency.load(),
             7.0,
-            "lfo.filter -> lfos[1]",
+            "lfo.lfo1 -> lfos[1]",
+        );
+        assert_f32_eq(
+            parameters.lfos[2].frequency.load(),
+            9.0,
+            "lfo.lfo2 -> lfos[2]",
         );
 
         // Envelope Index is a statically set enum it can't wrap i32
@@ -473,11 +480,11 @@ mod tests {
 
         let mut envelopes: Vec<&str> = snapshot.envelope.keys().map(String::as_str).collect();
         envelopes.sort_unstable();
-        assert_eq!(envelopes, ["amp", "filter", "pitch"]);
+        assert_eq!(envelopes, ["amp", "envelope1", "envelope2", "filter"]);
 
         let mut lfos: Vec<&str> = snapshot.lfo.keys().map(String::as_str).collect();
         lfos.sort_unstable();
-        assert_eq!(lfos, ["filter", "modwheel"]);
+        assert_eq!(lfos, ["lfo1", "lfo2", "vibrato"]);
 
         assert_eq!(
             snapshot.effect.len(),
@@ -491,13 +498,14 @@ mod tests {
     #[test]
     fn module_parameters_round_trip_through_snapshot_preserves_persisted_fields() {
         let source = parse_patch_str(
-            "[filter]\ncutoff_frequency = 1234.5\nresonance = 0.42\nfilter_poles = 2\nkey_tracking_amount = 0.63\n\
+            "[filter]\ncutoff_frequency = 1234.5\nresonance = 0.42\nfilter_poles = 2\nkey_tracking_amount = 0.63\ncutoff_modulation_amount = 0.3\n\
              [keyboard]\nvelocity_curve = 0.7\npitch_bend_range = 5\npolarity_flipped = true\n\
              [mixer.output]\nlevel = 0.55\nbalance = -0.2\nsoft_clip_is_enabled = false\n\
              [mixer.oscillator.two]\nlevel = 0.33\nbalance = 0.1\nis_muted = true\n\
-             [oscillator.two]\nfine_tune = 17\ncourse_tune = -4\nwave_shape_index = 5\nhard_sync_enabled = true\nclipper_boost = 6\n\
+             [oscillator.two]\nfine_tune = 17\ncourse_tune = -4\nwave_shape_index = 5\nhard_sync_enabled = true\nclipper_boost = 6\nvibrato_amount = 0.4\n\
              [envelope.filter]\nattack_ms = 111\ndecay_ms = 222\nrelease_ms = 333\nsustain_level = 0.4\namount = 0.6\nis_inverted = true\n\
-             [lfo.modwheel]\nfrequency = 6.5\nrange = 1.25\nphase = 0.3\nclock_synced = true\nthirty_second_notes = 16\n\
+             [lfo.vibrato]\nfrequency = 6.5\nrange = 1.25\nphase = 0.3\nclock_synced = true\nthirty_second_notes = 16\n\
+             [mod_matrix.routes]\nVibrato = \"VibratoLfo\"\nVibratoAmount = \"ModWheel\"\n\
              [effect.chorus]\nis_enabled = true\nparameters = [0.9, 0.1, 0.2, 0.3]\n",
         )
         .unwrap();

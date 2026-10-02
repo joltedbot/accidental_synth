@@ -666,11 +666,14 @@ mod tests {
         parameters.cutoff_frequency.store(1000.0);
         parameters.key_tracking_amount.store(0.75); // above center: tracks upward with pitch
         parameters.current_note_number.store(76, Relaxed); // above MIDI_CENTER_NOTE_NUMBER (64)
+        parameters.cutoff_modulation_amount.store(0.5);
         filter.set_parameters(&parameters);
 
+        // The modulation source value is attenuated by the filter's cutoff modulation amount
         let envelope_amount = 0.5;
-        let modulation_amount = 0.2;
-        let _ = filter.process(0.0, 0.0, envelope_amount, modulation_amount);
+        let modulation_source_value = 0.4;
+        let modulation_amount = modulation_source_value * 0.5;
+        let _ = filter.process(0.0, 0.0, envelope_amount, modulation_source_value);
 
         let expected_offset = get_tracking_offset_from_midi_note_number(76, 0.75);
         assert!(

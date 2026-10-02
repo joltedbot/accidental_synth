@@ -233,7 +233,7 @@ mod tests {
     }
 
     #[test]
-    fn delay_process_samples_returns_original_when_buffer_filling() {
+    fn delay_process_samples_blends_only_the_input_when_buffer_filling() {
         let mut delay = Delay::new(48000);
         let effect = Parameters {
             is_enabled: true,
@@ -241,11 +241,24 @@ mod tests {
         };
         let input = (0.8, -0.6);
 
-        // First sample should return original since buffer isn't full
+        // The buffer is still silent, so the wet signal is just the input fed back with no echo.
+        // The dry/wet blend is equal-power: dry * cos(angle) + wet * sin(angle), angle = pi/4.
+        let blend_gain = std::f32::consts::FRAC_PI_4.cos() + std::f32::consts::FRAC_PI_4.sin();
+        let expected_left = 0.8 * blend_gain;
+        let expected_right = -0.6 * blend_gain;
+
         let result = delay.process_samples(input, &effect);
 
-        assert!(f32s_are_equal(result.0, 0.8));
-        assert!(f32s_are_equal(result.1, -0.6));
+        assert!(
+            f32s_are_equal(result.0, expected_left),
+            "Expected: {expected_left}, got: {:?}",
+            result.0
+        );
+        assert!(
+            f32s_are_equal(result.1, expected_right),
+            "Expected: {expected_right}, got: {:?}",
+            result.1
+        );
     }
 
     #[test]
