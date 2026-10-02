@@ -215,6 +215,7 @@ impl OscillatorParameters {
             .store(parameters.clipper_boost.load(Relaxed), Relaxed);
         self.pitch_envelope_amount
             .store(parameters.pitch_envelope_amount.load());
+        self.vibrato_amount.store(parameters.vibrato_amount.load());
     }
 }
 
@@ -355,6 +356,7 @@ impl Oscillator {
         self.set_gate(&parameters.gate_flag);
         self.set_clipper_boost(parameters.clipper_boost.load(Relaxed));
         self.set_pitch_envelope_amount(parameters.pitch_envelope_amount.load());
+        self.set_vibrato_amount(parameters.vibrato_amount.load());
     }
 
     /// Generates the next audio sample with optional modulation input.
@@ -869,7 +871,7 @@ mod tests {
     }
 
     #[test]
-    fn pitch_bend_applies_on_top_of_the_current_portamento_position_not_the_glide_target() {
+    fn pitch_bend_retargets_the_portamento_glide_to_the_bent_note_from_the_current_position() {
         let mut oscillator = Oscillator::new(48_000, WaveShape::Sine);
         oscillator.tune(60);
         let start_frequency = Defaults::midi_note_frequency(60);
@@ -885,17 +887,20 @@ mod tests {
             after_first_step
         ));
 
-        // Apply pitch bend mid-glide (one octave up) -- no retarget, so the glide continues.
+        // Apply pitch bend mid-glide (one octave up). The bend is applied to the target note and
+        // the glide is retargeted to it, resuming from the in-flight position rather than
+        // snapping or running away from the old target.
         oscillator.set_pitch_bend(1200);
         oscillator.tune(72);
-        let after_second_step = after_first_step + increment;
-        let expected_bent_frequency = math::frequency_from_cents(after_second_step, 1200)
-            .clamp(MIN_NOTE_FREQUENCY, MAX_NOTE_FREQUENCY);
+        let bent_target = math::frequency_from_cents(target, 1200);
+        let bent_increment = (bent_target - after_first_step) / 4.0;
+        let expected_frequency =
+            (after_first_step + bent_increment).clamp(MIN_NOTE_FREQUENCY, MAX_NOTE_FREQUENCY);
 
         assert!(
-            f32s_are_equal(oscillator.tuning.frequency, expected_bent_frequency),
-            "expected pitch bend applied on top of the in-flight glide position \
-             ({after_second_step}), got {:?}",
+            f32s_are_equal(oscillator.tuning.frequency, expected_frequency),
+            "expected the glide to step from the in-flight position ({after_first_step}) \
+             toward the bent target ({bent_target}), got {:?}",
             oscillator.tuning.frequency
         );
 
