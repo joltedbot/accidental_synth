@@ -11,6 +11,7 @@ portamento_enabled = false
 portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
 
 [oscillator.one]
 fine_tune = -7
@@ -25,6 +26,7 @@ portamento_enabled = false
 portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
 
 [oscillator.two]
 fine_tune = 7
@@ -39,6 +41,7 @@ portamento_enabled = false
 portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
 
 [oscillator.three]
 fine_tune = 10
@@ -53,6 +56,7 @@ portamento_enabled = false
 portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
 
 [keyboard]
 mod_wheel_amount = 0.0
@@ -92,6 +96,7 @@ cutoff_frequency = 351.4582
 resonance = 0.099212594
 filter_poles = 4
 key_tracking_amount = 0.0
+cutoff_modulation_amount = 0.0
 
 [envelope.amp]
 attack_ms = 76
@@ -111,7 +116,7 @@ amount = 0.09134615
 sustain_pedal = false
 is_inverted = false
 
-[envelope.pitch]
+[envelope.envelope1]
 attack_ms = 1
 decay_ms = 121
 release_ms = 10
@@ -120,23 +125,42 @@ amount = 1.0
 sustain_pedal = false
 is_inverted = false
 
-[lfo.modwheel]
+[envelope.envelope2]
+attack_ms = 1
+decay_ms = 121
+release_ms = 10
+sustain_level = 0.0
+amount = 1.0
+sustain_pedal = false
+is_inverted = false
+
+[lfo.vibrato]
 frequency = 2.0
 thirty_second_notes = 32
 clock_synced = false
 key_synced = false
 center_value = 1.0
-range = 2.0
+range = 1.0
 phase = 0.0
 wave_shape = 0
 
-[lfo.filter]
+[lfo.lfo1]
 frequency = 5.3555074
 thirty_second_notes = 32
 clock_synced = false
 key_synced = false
 center_value = 0.0
-range = 0.0
+range = 2.0
+phase = 0.0
+wave_shape = 0
+
+[lfo.lfo2]
+frequency = 0.1
+thirty_second_notes = 32
+clock_synced = false
+key_synced = false
+center_value = 0.5
+range = 1.0
 phase = 0.0
 wave_shape = 0
 
@@ -274,3 +298,12 @@ parameters = [
     0.0,
     0.0,
 ]
+
+[mod_matrix.routes]
+Amplifier = "AmpEnvelope"
+FilterCutoffEG = "FilterEnvelope"
+FilterCutoff = "Lfo1"
+Vibrato = "VibratoLfo"
+VibratoAmount = "ModWheel"
+OscPitchEG = "Envelope1"
+OscClipperBoost = "Aftertouch"
