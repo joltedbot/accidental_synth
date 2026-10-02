@@ -3,8 +3,8 @@ use crate::modules::oscillator::WaveShape;
 use crate::synthesizer::ModuleParameters;
 use crate::synthesizer::clock::bpm_from_thirty_second_note_duration;
 use crate::synthesizer::constants::{
-    ENVELOPE_INDEX_AMP, ENVELOPE_INDEX_FILTER, ENVELOPE_INDEX_PITCH, LFO_INDEX_FILTER,
-    LFO_INDEX_MOD_WHEEL, PATCH_DELETE_FAILURE, PATCH_DELETE_FILE_DOES_NOT_EXIST,
+    ENVELOPE_INDEX_AMP, ENVELOPE_INDEX_FILTER, ENVELOPE_INDEX_PITCH, LFO_INDEX_LFO1,
+    LFO_INDEX_LFO2, LFO_INDEX_VIBRATO, PATCH_DELETE_FAILURE, PATCH_DELETE_FILE_DOES_NOT_EXIST,
     PATCH_DELETE_SUCCESS, PATCH_SAVE_ALREADY_EXISTS, PATCH_SAVE_FAILURE, PATCH_SAVE_SUCCESS,
 };
 use crate::synthesizer::midi_value_converters::bool_to_normal_value;
@@ -12,9 +12,9 @@ use crate::synthesizer::patches::{Patches, PatchesError, get_module_parameters_f
 use crate::synthesizer::set_parameters::{
     set_effect_is_enabled, set_effect_parameter, set_envelope_amount, set_envelope_attack_time,
     set_envelope_decay_time, set_envelope_inverted, set_envelope_release_time,
-    set_envelope_sustain_level, set_envelope_sustain_pedal, set_filter_cutoff, set_filter_poles,
-    set_filter_resonance, set_key_tracking_amount, set_lfo_clock_sync, set_lfo_frequency,
-    set_lfo_key_sync, set_lfo_phase, set_lfo_phase_reset, set_lfo_range,
+    set_envelope_sustain_level, set_envelope_sustain_pedal, set_filter_cutoff,
+    set_filter_mod_amount, set_filter_poles, set_filter_resonance, set_key_tracking_amount,
+    set_lfo_clock_sync, set_lfo_frequency, set_lfo_key_sync, set_lfo_phase, set_lfo_phase_reset,
     set_module_parameters_from_preset, set_oscillator_balance, set_oscillator_clip_boost,
     set_oscillator_course_tune, set_oscillator_fine_tune, set_oscillator_hard_sync,
     set_oscillator_key_sync, set_oscillator_level, set_oscillator_mute,
@@ -269,11 +269,11 @@ pub fn start_update_event_listener(
                         display value to the UI: {e}");
                     }
                 }
-                SynthesizerUpdateEvents::FilterLfoAmount(amount) => {
-                    set_lfo_range(&module_parameters.lfos[LfoIndex::Lfo1 as usize], amount);
+                SynthesizerUpdateEvents::FilterModAmount(amount) => {
+                    set_filter_mod_amount(&module_parameters.filter, amount);
 
-                    if let Err(e) = ui_update_sender.send(UIUpdates::FilterLFOAmount(amount)) {
-                        log::error!(target: "synthesizer::event_listener", "Failed to send filter LFO amount \
+                    if let Err(e) = ui_update_sender.send(UIUpdates::FilterModAmount(amount)) {
+                        log::error!(target: "synthesizer::event_listener", "Failed to send filter Mod amount \
                         display value to the UI: {e}");
                     }
                 }
@@ -440,13 +440,18 @@ pub fn start_update_event_listener(
                 }
                 SynthesizerUpdateEvents::LfoShapeIndex(lfo_index, wave_shape_index) => {
                     match lfo_index {
-                        LFO_INDEX_MOD_WHEEL => {
+                        LFO_INDEX_VIBRATO => {
                             module_parameters.lfos[LfoIndex::Vibrato as usize]
                                 .wave_shape
                                 .store(i32_to_u8_clamped(wave_shape_index), Relaxed);
                         }
-                        LFO_INDEX_FILTER => {
+                        LFO_INDEX_LFO1 => {
                             module_parameters.lfos[LfoIndex::Lfo1 as usize]
+                                .wave_shape
+                                .store(i32_to_u8_clamped(wave_shape_index), Relaxed);
+                        }
+                        LFO_INDEX_LFO2 => {
+                            module_parameters.lfos[LfoIndex::Lfo2 as usize]
                                 .wave_shape
                                 .store(i32_to_u8_clamped(wave_shape_index), Relaxed);
                         }
@@ -461,14 +466,17 @@ pub fn start_update_event_listener(
                 }
                 SynthesizerUpdateEvents::LfoPhase(lfo_index, phase) => {
                     match lfo_index {
-                        LFO_INDEX_MOD_WHEEL => {
+                        LFO_INDEX_VIBRATO => {
                             set_lfo_phase(
                                 &module_parameters.lfos[LfoIndex::Vibrato as usize],
                                 phase,
                             );
                         }
-                        LFO_INDEX_FILTER => {
+                        LFO_INDEX_LFO1 => {
                             set_lfo_phase(&module_parameters.lfos[LfoIndex::Lfo1 as usize], phase);
+                        }
+                        LFO_INDEX_LFO2 => {
+                            set_lfo_phase(&module_parameters.lfos[LfoIndex::Lfo2 as usize], phase);
                         }
                         _ => {
                             log::warn!(
@@ -483,13 +491,16 @@ pub fn start_update_event_listener(
                 }
                 SynthesizerUpdateEvents::LfoPhaseReset(lfo_index) => {
                     match lfo_index {
-                        LFO_INDEX_MOD_WHEEL => {
+                        LFO_INDEX_VIBRATO => {
                             set_lfo_phase_reset(
                                 &module_parameters.lfos[LfoIndex::Vibrato as usize],
                             );
                         }
-                        LFO_INDEX_FILTER => {
+                        LFO_INDEX_LFO1 => {
                             set_lfo_phase_reset(&module_parameters.lfos[LfoIndex::Lfo1 as usize]);
+                        }
+                        LFO_INDEX_LFO2 => {
+                            set_lfo_phase_reset(&module_parameters.lfos[LfoIndex::Lfo2 as usize]);
                         }
                         _ => {
                             log::warn!(
@@ -506,15 +517,21 @@ pub fn start_update_event_listener(
                 }
                 SynthesizerUpdateEvents::LfoClockSyncEnabled(lfo_index, is_enabled) => {
                     match lfo_index {
-                        LFO_INDEX_MOD_WHEEL => {
+                        LFO_INDEX_VIBRATO => {
                             set_lfo_clock_sync(
                                 &module_parameters.lfos[LfoIndex::Vibrato as usize],
                                 is_enabled,
                             );
                         }
-                        LFO_INDEX_FILTER => {
+                        LFO_INDEX_LFO1 => {
                             set_lfo_clock_sync(
                                 &module_parameters.lfos[LfoIndex::Lfo1 as usize],
+                                is_enabled,
+                            );
+                        }
+                        LFO_INDEX_LFO2 => {
+                            set_lfo_clock_sync(
+                                &module_parameters.lfos[LfoIndex::Lfo2 as usize],
                                 is_enabled,
                             );
                         }
@@ -529,15 +546,21 @@ pub fn start_update_event_listener(
                 }
                 SynthesizerUpdateEvents::LfoKeySyncEnabled(lfo_index, is_enabled) => {
                     match lfo_index {
-                        LFO_INDEX_MOD_WHEEL => {
+                        LFO_INDEX_VIBRATO => {
                             set_lfo_key_sync(
                                 &module_parameters.lfos[LfoIndex::Vibrato as usize],
                                 is_enabled,
                             );
                         }
-                        LFO_INDEX_FILTER => {
+                        LFO_INDEX_LFO1 => {
                             set_lfo_key_sync(
                                 &module_parameters.lfos[LfoIndex::Lfo1 as usize],
+                                is_enabled,
+                            );
+                        }
+                        LFO_INDEX_LFO2 => {
+                            set_lfo_key_sync(
+                                &module_parameters.lfos[LfoIndex::Lfo2 as usize],
                                 is_enabled,
                             );
                         }

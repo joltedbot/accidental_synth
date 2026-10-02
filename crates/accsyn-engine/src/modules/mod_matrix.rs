@@ -194,11 +194,6 @@ impl ModMatrix {
         self.source_values.velocity = velocity;
     }
 
-    /// Set the vibrato modulation range
-    pub fn set_vibrato_range(&mut self, range: f32) {
-        self.vibrato_lfo.set_range(range);
-    }
-
     /// Checks and consumes the gate flag to trigger note-on or note-off transitions.
     pub fn check_gate(&mut self, gate_flag: &AtomicU8) {
         self.envelope1.check_gate(gate_flag);

@@ -96,7 +96,7 @@ pub fn callback_filter_lfo_amount_changed(
         ui.on_filter_mod_amount_changed(move |value| {
             log::trace!(target: "ui::filter", "callback_filter_lfo_amount_changed(): Sending SynthesizerUpdateEvents::FilterLfoAmount : {value}");
             synthesizer_update_sender
-                .send(SynthesizerUpdateEvents::FilterLfoAmount(value))
+                .send(SynthesizerUpdateEvents::FilterModAmount(value))
                 .expect(
                     "callback_filter_lfo_amount_changed(): Could not send new \
             synthesizer filter lfo amount to the synthesizer module.Exiting.",

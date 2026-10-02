@@ -4,7 +4,7 @@ use crate::ui::constants::{
 };
 use crate::ui::structs::{
     UIAudioDevice, UIEffect, UIEnvelope, UIFilterCutoff, UIFilterOptions, UIGlobalOptions, UILfo,
-    UIMidiPort, UIMixer, UIOscillator,
+    UIMidiPort, UIMixer, UIModMatrix, UIOscillator,
 };
 use crate::ui::{
     slint_effect_values_from_ui_effect_parameters, slint_patches_list_from_ui_patches_list,
@@ -257,7 +257,7 @@ fn set_ui_envelope_values(
     envelope_index: EnvelopeIndex,
     envelope_values: &UIEnvelope,
 ) {
-    let ui_envelope_values = envelope_values.clone();
+    let ui_envelope_values = *envelope_values;
     log_ui_upgrade_failure(
         "set_ui_envelope_values",
         ui_weak_thread.upgrade_in_event_loop(move |ui| match envelope_index {
@@ -285,7 +285,7 @@ pub fn set_filter_cutoff_values(
     ui_weak_thread: &Weak<AccidentalSynth>,
     filter_cutoff_values: &UIFilterCutoff,
 ) {
-    let ui_filter_cutoff_values = filter_cutoff_values.clone();
+    let ui_filter_cutoff_values = *filter_cutoff_values;
     log_ui_upgrade_failure(
         "set_filter_cutoff_values",
         ui_weak_thread.upgrade_in_event_loop(move |ui| {
@@ -300,7 +300,7 @@ pub fn set_filter_options_values(
     ui_weak_thread: &Weak<AccidentalSynth>,
     filter_option_values: &UIFilterOptions,
 ) {
-    let ui_filter_option_values = filter_option_values.clone();
+    let ui_filter_option_values = *filter_option_values;
     log_ui_upgrade_failure(
         "set_filter_options_values",
         ui_weak_thread.upgrade_in_event_loop(move |ui| {
@@ -350,6 +350,21 @@ pub fn set_global_options_values(
         ui_weak_thread.upgrade_in_event_loop(move |ui| {
             ui.set_global_options_values(ui::slint_global_options_from_ui_global_options(
                 &ui_global_option_values,
+            ));
+        }),
+    );
+}
+
+pub fn set_mod_matrix_values(
+    ui_weak_thread: &Weak<AccidentalSynth>,
+    mod_matrix_values: &UIModMatrix,
+) {
+    let ui_mod_matrix_values = *mod_matrix_values;
+    log_ui_upgrade_failure(
+        "set_mod_matrix_values",
+        ui_weak_thread.upgrade_in_event_loop(move |ui| {
+            ui.set_mod_matrix_values(ui::slint_mod_matrix_values_from_ui_mod_matrix_parameters(
+                &ui_mod_matrix_values,
             ));
         }),
     );

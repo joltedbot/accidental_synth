@@ -32,7 +32,7 @@ pub enum SynthesizerUpdateEvents {
     /// Change filter envelope modulation amount (normalized value).
     FilterEnvelopeAmount(f32),
     /// Change filter LFO modulation amount (normalized value).
-    FilterLfoAmount(f32),
+    FilterModAmount(f32),
     /// Change filter envelope attack time (envelope index, normalized value).
     FilterEnvelopeAttack(i32, f32),
     /// Change filter envelope decay time (envelope index, normalized value).

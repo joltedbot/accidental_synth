@@ -25,13 +25,15 @@ const POLE_GAIN_COMPENSATION: [f32; 4] = [0.95, 0.965, 0.975, 1.125];
 pub struct FilterParameters {
     /// Filter cutoff frequency in Hz.
     pub cutoff_frequency: Hertz,
-    /// Filter resonance amount (0.0-1.0).
+    /// Filter resonance amount (0.0-1.0)
     pub resonance: NormalizedValue,
-    /// Number of active filter poles (1-4).
+    /// Number of active filter poles (1-4)
     pub filter_poles: FilterPoles,
-    /// Key tracking amount controlling cutoff modulation by note pitch.
+    /// Key tracking amount controlling cutoff modulation by note pitch
     pub key_tracking_amount: NormalizedValue,
-    /// Current MIDI note number used for key tracking calculation.
+    /// Attenuate the modulation value sent from the currently assigned modulation source
+    pub cutoff_modulation_amount: NormalizedValue,
+    /// Current MIDI note number used for key tracking calculation
     #[serde(skip_serializing)]
     pub current_note_number: AtomicU8,
 }
@@ -49,6 +51,8 @@ impl FilterParameters {
         self.filter_poles.store(parameters.filter_poles.load());
         self.key_tracking_amount
             .store(parameters.key_tracking_amount.load());
+        self.cutoff_modulation_amount
+            .store(parameters.cutoff_modulation_amount.load());
     }
 }
 
@@ -59,6 +63,7 @@ impl Default for FilterParameters {
             resonance: NormalizedValue::default(),
             filter_poles: FilterPoles::new(Defaults::FILTER_POLES),
             key_tracking_amount: NormalizedValue::new(Defaults::KEY_TRACKING_AMOUNT),
+            cutoff_modulation_amount: NormalizedValue::default(),
             current_note_number: AtomicU8::new(0),
         }
     }
@@ -98,8 +103,9 @@ pub struct Filter {
     key_tracking_amount: f32,
     key_tracking_frequency_offset: f32,
     current_note_frequency: f32,
+    cutoff_modulation_value: f32,
     cutoff_modulation_amount: f32,
-    cutoff_envelope_amount: f32,
+    cutoff_envelope_value: f32,
     coefficients: Coefficients,
     left_ladder_state: LadderState,
     right_ladder_state: LadderState,
@@ -154,16 +160,21 @@ impl Filter {
         self.calculate_coefficients();
     }
 
+    /// Attenuate the modulation source currently assigned to the filter cutoff
+    pub fn set_cutoff_modulation_amount(&mut self, modulation_amount: f32) {
+        self.cutoff_modulation_amount = modulation_amount;
+    }
+
     /// Processes a stereo sample pair through the ladder filter with envelope and modulation.
     pub fn process(
         &mut self,
         left_sample: f32,
         right_sample: f32,
         envelope_value: f32,
-        modulation_amount: f32,
+        modulation: f32,
     ) -> (f32, f32) {
-        self.cutoff_modulation_amount = modulation_amount.clamp(-1.0, 1.0);
-        self.cutoff_envelope_amount = envelope_value.clamp(-1.0, 1.0);
+        self.cutoff_modulation_value = modulation * self.cutoff_modulation_amount;
+        self.cutoff_envelope_value = envelope_value.clamp(-1.0, 1.0);
         self.cutoff_frequency = self.calculate_cutoff_frequency();
 
         let gain_compensation =
@@ -190,18 +201,18 @@ impl Filter {
         let key_tracked_cutoff_frequency =
             self.base_cutoff_frequency * self.key_tracking_frequency_offset;
 
-        let envelope_cutoff_frequency = if self.cutoff_envelope_amount > 0.0 {
+        let envelope_cutoff_frequency = if self.cutoff_envelope_value > 0.0 {
             (self.max_frequency - key_tracked_cutoff_frequency)
-                .mul_add(self.cutoff_envelope_amount, key_tracked_cutoff_frequency)
-        } else if self.cutoff_envelope_amount < 0.0 {
+                .mul_add(self.cutoff_envelope_value, key_tracked_cutoff_frequency)
+        } else if self.cutoff_envelope_value < 0.0 {
             (key_tracked_cutoff_frequency - self.current_note_frequency)
-                .mul_add(self.cutoff_envelope_amount, key_tracked_cutoff_frequency)
+                .mul_add(self.cutoff_envelope_value, key_tracked_cutoff_frequency)
         } else {
             key_tracked_cutoff_frequency
         };
 
         let modulated_cutoff_frequency =
-            envelope_cutoff_frequency + (envelope_cutoff_frequency * self.cutoff_modulation_amount);
+            envelope_cutoff_frequency + (envelope_cutoff_frequency * self.cutoff_modulation_value);
 
         if !modulated_cutoff_frequency.is_finite() {
             return self.max_frequency;
@@ -234,6 +245,7 @@ impl Filter {
         self.resonance = parameters.resonance.load();
         self.poles = parameters.filter_poles.load();
         self.key_tracking_amount = parameters.key_tracking_amount.load();
+        self.cutoff_modulation_amount = parameters.cutoff_modulation_amount.load();
         let current_note_number = parameters.current_note_number.load(Relaxed);
         self.current_note_frequency = Defaults::midi_note_frequency(current_note_number);
         self.key_tracking_frequency_offset = get_tracking_offset_from_midi_note_number(
@@ -615,10 +627,10 @@ mod tests {
         filter.key_tracking_frequency_offset = 1.0;
         filter.max_frequency = 5000.0;
         filter.current_note_frequency = 200.0;
-        filter.cutoff_modulation_amount = 0.0;
+        filter.cutoff_modulation_value = 0.0;
 
         // Zero envelope: cutoff stays at the key-tracked base frequency.
-        filter.cutoff_envelope_amount = 0.0;
+        filter.cutoff_envelope_value = 0.0;
         let expected_zero = 1000.0;
         let result_zero = filter.calculate_cutoff_frequency();
         assert!(
@@ -628,7 +640,7 @@ mod tests {
 
         // Positive envelope: runs from the base frequency up toward max_frequency.
         // 1000 + (5000 - 1000) * 0.5 = 3000.
-        filter.cutoff_envelope_amount = 0.5;
+        filter.cutoff_envelope_value = 0.5;
         let expected_positive = 3000.0;
         let result_positive = filter.calculate_cutoff_frequency();
         assert!(
@@ -638,7 +650,7 @@ mod tests {
 
         // Negative envelope: runs from the base frequency down toward the current note frequency.
         // 1000 + (1000 - 200) * -0.5 = 600.
-        filter.cutoff_envelope_amount = -0.5;
+        filter.cutoff_envelope_value = -0.5;
         let expected_negative = 600.0;
         let result_negative = filter.calculate_cutoff_frequency();
         assert!(

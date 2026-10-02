@@ -17,6 +17,7 @@ use accsyn_engine::modules::envelope::{
 };
 use accsyn_engine::modules::filter::FilterParameters;
 use accsyn_engine::modules::lfo::LfoParameters;
+use accsyn_engine::modules::mod_matrix::Destination;
 use accsyn_engine::modules::oscillator::OscillatorParameters;
 use accsyn_engine::modules::oscillator::constants::{
     DEFAULT_HARD_SYNC_ENABLED, DEFAULT_KEY_SYNC_ENABLED, DEFAULT_POLARITY_FLIPPED,
@@ -25,7 +26,7 @@ use accsyn_engine::modules::oscillator::constants::{
 use accsyn_engine::synthesizer::midi_value_converters::{
     normal_value_from_exponential_lfo_frequency, normal_value_from_velocity_curve,
 };
-use accsyn_engine::synthesizer::{KeyboardParameters, MixerParameters};
+use accsyn_engine::synthesizer::{KeyboardParameters, MixerParameters, ModMatrixParameters};
 use std::sync::atomic::Ordering::Relaxed;
 
 #[derive(Clone, Debug)]
@@ -144,7 +145,7 @@ impl UIOscillator {
     }
 }
 
-#[derive(Clone, Default, Debug)]
+#[derive(Clone, Default, Debug, Copy)]
 pub struct UIFilterCutoff {
     pub cutoff: f32,
     pub resonance: f32,
@@ -164,25 +165,24 @@ impl UIFilterCutoff {
     }
 }
 
-#[derive(Clone, Default, Debug)]
+#[derive(Clone, Default, Debug, Copy)]
 pub struct UIFilterOptions {
     pub poles: i32,
     pub key_track: f32,
     pub envelope_amount: f32,
-    pub lfo_amount: f32,
+    pub modulation_amount: f32,
 }
 
 impl UIFilterOptions {
     pub fn from_synth_parameters(
         parameters: &FilterParameters,
         envelope: &EnvelopeParameters,
-        lfo: &LfoParameters,
     ) -> Self {
         Self {
             poles: i32::from(parameters.filter_poles.load()),
             key_track: parameters.key_tracking_amount.load(),
             envelope_amount: envelope.amount.load(),
-            lfo_amount: lfo.range.load(),
+            modulation_amount: parameters.cutoff_modulation_amount.load(),
         }
     }
 }
@@ -227,7 +227,7 @@ impl UILfo {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Copy)]
 pub struct UIEnvelope {
     pub attack: f32,
     pub decay: f32,
@@ -366,6 +366,33 @@ impl Default for UIGlobalOptions {
             polarity_is_flipped: DEFAULT_POLARITY_FLIPPED,
             soft_clip_is_enabled: Defaults::OUTPUT_SOFT_CLIP_ENABLED,
             sustain_is_enabled: DEFAULT_SUSTAIN_PEDAL_FLIPPED,
+        }
+    }
+}
+
+#[derive(Default, Debug, Clone, Copy)]
+pub struct UIModMatrix {
+    pub vibrato_source_index: i32,
+    pub filter_cutoff_source_index: i32,
+    pub osc_pitch_mod_source_index: i32,
+    pub osc_clipper_boost_source_index: i32,
+}
+
+impl UIModMatrix {
+    pub fn from_synth_parameters(parameters: &ModMatrixParameters) -> Self {
+        Self {
+            vibrato_source_index: parameters
+                .source_from_destination(Destination::VibratoAmount)
+                .load(Relaxed),
+            filter_cutoff_source_index: parameters
+                .source_from_destination(Destination::FilterCutoff)
+                .load(Relaxed),
+            osc_pitch_mod_source_index: parameters
+                .source_from_destination(Destination::OscPitchEG)
+                .load(Relaxed),
+            osc_clipper_boost_source_index: parameters
+                .source_from_destination(Destination::OscClipperBoost)
+                .load(Relaxed),
         }
     }
 }

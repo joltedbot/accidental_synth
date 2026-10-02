@@ -38,6 +38,7 @@ pub(crate) struct PatchOscillator {
     pub(crate) portamento_time: u16,
     pub(crate) clipper_boost: u8,
     pub(crate) pitch_envelope_amount: f32,
+    pub(crate) vibrato_amount: f32,
 }
 
 impl PatchOscillator {
@@ -56,6 +57,7 @@ impl PatchOscillator {
             portamento_time: oscillator.portamento_time.load(),
             clipper_boost: oscillator.clipper_boost.load(Relaxed),
             pitch_envelope_amount: oscillator.pitch_envelope_amount.load(),
+            vibrato_amount: oscillator.vibrato_amount.load(),
         }
     }
 }
@@ -75,6 +77,7 @@ impl Default for PatchOscillator {
             portamento_time: DEFAULT_PORTAMENTO_TIME_IN_BUFFERS,
             clipper_boost: 0,
             pitch_envelope_amount: 0.0,
+            vibrato_amount: 0.0,
         }
     }
 }
@@ -308,6 +311,7 @@ pub(crate) struct PatchFilter {
     resonance: f32,
     filter_poles: u8,
     key_tracking_amount: f32,
+    cutoff_modulation_amount: f32,
 }
 
 impl PatchFilter {
@@ -318,6 +322,7 @@ impl PatchFilter {
             resonance: filter.resonance.load(),
             filter_poles: filter.filter_poles.load(),
             key_tracking_amount: filter.key_tracking_amount.load(),
+            cutoff_modulation_amount: filter.cutoff_modulation_amount.load(),
         }
     }
 
@@ -328,6 +333,7 @@ impl PatchFilter {
             resonance: NormalizedValue::new(self.resonance),
             filter_poles: FilterPoles::new(self.filter_poles),
             key_tracking_amount: NormalizedValue::new(self.key_tracking_amount),
+            cutoff_modulation_amount: NormalizedValue::new(self.cutoff_modulation_amount),
             current_note_number: AtomicU8::default(),
         }
     }
@@ -340,6 +346,7 @@ impl Default for PatchFilter {
             resonance: 0.0,
             filter_poles: Defaults::FILTER_POLES,
             key_tracking_amount: Defaults::KEY_TRACKING_AMOUNT,
+            cutoff_modulation_amount: 0.0,
         }
     }
 }

@@ -12,7 +12,7 @@ import { HeaderPanel } from "header-panel.slint";
 import { AudioDevice, MidiPort, PatchStatus } from "settings-panel.slint";
 import { FilterPanel, FilterCutoff, FilterOptions } from "filter-panel.slint";
 import { OscillatorsPanel, Oscillator } from "oscillator-panel.slint";
-import { ModMatrixPanel } from "mod-matrix-panel.slint";
+import { ModMatrixPanel, ModMatrixValues } from "mod-matrix-panel.slint";
 import { Mixer } from "global-panel.slint";
 import { EffectsPanel } from "effects-panel.slint";
 import { EffectsValues } from "effects.slint";
@@ -130,15 +130,13 @@ export component AccidentalSynth inherits Window {
     callback osc-mixer-mute-update(int, bool);
 
     // Mod Matrix Properties & Callbacks
-    
+    in property <ModMatrixValues> mod-matrix-values;
+    callback mod_matrix_route_updated(int, int);
 
     // Effects Panel Properties & Callbacks
     callback effect_enabled(int, bool);
     callback effect_parameter_changed(int, int, float);
     in property <[EffectsValues]> effects-values;
-
-    // Mod Matrix Panel Properties & Callbacks
-    callback mod_matrix_route_updated(int, int);
 
     // Menubar
     callback open_manual();
@@ -371,13 +369,9 @@ export component AccidentalSynth inherits Window {
 
                         filter-panel := FilterPanel {
                             width: Theme.filter-panel-width;
-                            lfo1-phase-display: lfo1-phase-display;
-                            lfo1-frequency-display: lfo1-frequency-display;
-
                             filter-cutoff-values: filter-cutoff-values;
                             filter-options-values: filter-options-values;
                             filter-envelope-values: filter-envelope-values;
-                            lfo1-values: lfo1-values;
 
                             filter-cutoff-changed(frequency) => {
                                 filter-cutoff-changed(frequency);
@@ -445,6 +439,7 @@ export component AccidentalSynth inherits Window {
                         lfo2-values: lfo2-values;
                         lfo2-phase-display: lfo2-phase-display;
                         lfo2-frequency-display: lfo2-frequency-display;
+                        mod-matrix-values: mod-matrix-values;
 
                         mod_matrix_route_updated(destination_index, source_index) => {
                             mod_matrix_route_updated(destination_index, source_index)

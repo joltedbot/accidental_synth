@@ -14,8 +14,9 @@ pub const ENVELOPE_INDEX_FILTER: i32 = 1;
 pub const ENVELOPE_INDEX_PITCH: i32 = 2;
 
 // LFO Constants
-pub const LFO_INDEX_MOD_WHEEL: i32 = 0;
-pub const LFO_INDEX_FILTER: i32 = 1;
+pub const LFO_INDEX_VIBRATO: i32 = 0;
+pub const LFO_INDEX_LFO1: i32 = 1;
+pub const LFO_INDEX_LFO2: i32 = 2;
 
 // Audio Constants
 pub const SAMPLE_PRODUCER_LOOP_SLEEP_DURATION_MICROSECONDS: u64 = 100;

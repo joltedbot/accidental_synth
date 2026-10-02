@@ -202,6 +202,7 @@ fn create_oscillator_parameters(
         portamento_time: PortamentoBuffers::new(parameters.portamento_time),
         clipper_boost: AtomicU8::new(parameters.clipper_boost),
         pitch_envelope_amount: BiPolarNormalizedValue::new(parameters.pitch_envelope_amount),
+        vibrato_amount: BiPolarNormalizedValue::new(parameters.vibrato_amount),
     }
 }
 
@@ -301,18 +302,18 @@ fn patch_lfos_to_module_lfos(
         .get(&LfoIndex::Vibrato.to_string())
         .copied()
         .unwrap_or_default();
-    let envelope1_parameters = patch_lfos
+    let lfo1_parameters = patch_lfos
         .get(&LfoIndex::Lfo1.to_string())
         .copied()
         .unwrap_or_default();
-    let envelope2_parameters = patch_lfos
+    let lfo2_parameters = patch_lfos
         .get(&LfoIndex::Lfo2.to_string())
         .copied()
         .unwrap_or_default();
 
     let vibrato_lfo = create_lfo_parameters(LfoIndex::Vibrato, vibrato_parameters);
-    let envelope1 = create_lfo_parameters(LfoIndex::Lfo1, envelope1_parameters);
-    let envelope2 = create_lfo_parameters(LfoIndex::Lfo2, envelope2_parameters);
+    let envelope1 = create_lfo_parameters(LfoIndex::Lfo1, lfo1_parameters);
+    let envelope2 = create_lfo_parameters(LfoIndex::Lfo2, lfo2_parameters);
 
     [vibrato_lfo, envelope1, envelope2]
 }

@@ -124,7 +124,6 @@ fn generate_audio_samples(
             .mod_matrix
             .vibrato_lfo
             .set_parameters(&module_parameters.lfos[LfoIndex::Vibrato as usize]);
-
         modules
             .mod_matrix
             .filter_envelope
@@ -137,6 +136,10 @@ fn generate_audio_samples(
             .mod_matrix
             .lfo1
             .set_parameters(&module_parameters.lfos[LfoIndex::Lfo1 as usize]);
+        modules
+            .mod_matrix
+            .lfo2
+            .set_parameters(&module_parameters.lfos[LfoIndex::Lfo2 as usize]);
         modules.filter.set_parameters(&module_parameters.filter);
         modules.effects.set_parameters(&module_parameters.effects);
 
@@ -221,11 +224,10 @@ fn generate_audio_samples(
             }
 
             let vibrato_amount = modules.mod_matrix.modulate(vibrato_amount_source);
-            modules.mod_matrix.set_vibrato_range(vibrato_amount);
-
             let vibrato_value = modules.mod_matrix.modulate(vibrato_source);
 
             for (index, input) in quad_mixer_inputs.iter_mut().enumerate() {
+                modules.oscillators[index].set_vibrato_amount(vibrato_amount);
                 let pitch_envelope_amount = module_parameters.oscillators[index]
                     .pitch_envelope_amount
                     .load();
@@ -248,7 +250,7 @@ fn generate_audio_samples(
             );
 
             let mut filter_envelope_value = modules.mod_matrix.modulate(filter_envelope_source);
-            let filter_cutoff_value = modules.mod_matrix.modulate(filter_cutoff_source);
+            let filter_modulation_value = modules.mod_matrix.modulate(filter_cutoff_source);
 
             if modules.mod_matrix.filter_envelope.get_is_inverted() {
                 filter_envelope_value -= 1.0;
@@ -258,7 +260,7 @@ fn generate_audio_samples(
                 left_envelope_sample,
                 right_envelope_sample,
                 filter_envelope_value,
-                filter_cutoff_value,
+                filter_modulation_value,
             );
 
             let (mut effected_left, mut effected_right) =

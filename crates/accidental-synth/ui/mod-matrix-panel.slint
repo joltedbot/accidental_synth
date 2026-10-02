@@ -14,6 +14,14 @@ import {
 import { PatchState, Constant } from "constants.slint";
 import { HorizontalBox, ScrollView, RadioGroup } from "std-widgets.slint";
 
+
+export struct ModMatrixValues {
+    vibrato-source-index: int,
+    filter-cutoff-source-index: int,
+    osc-pitch-mod-source-index: int,
+    osc-clipper-boost-source-index: int,
+}
+
 export component ModMatrixPanel inherits Panel {
     in property <LFOValues> lfo1-values;
     in property <int> lfo1-phase-display;
@@ -23,9 +31,7 @@ export component ModMatrixPanel inherits Panel {
     in property <float> lfo2-frequency-display;
     in property <EnvelopeValues> envelope1-values;
     in property <EnvelopeValues> envelope2-values;
-    in property <int> vibrato-source-index;
-    in property <int> osc-pitch-mod-source-index;
-    in property <int> osc-clipper-boost-source-index;
+    in property <ModMatrixValues> mod-matrix-values;
 
     callback mod_matrix_route_updated(int, int);
     callback lfo-frequency-changed(int, float);
@@ -69,10 +75,22 @@ export component ModMatrixPanel inherits Panel {
                     vibrato-range := DropDownMenu {
                         label: Theme.mod-matrix-dest-vibrato;
                         value-list: Constant.MOD_MATRIX_SOURCES;
-                        value-index: vibrato-source-index;
-                        dropdown-width: Theme.mod-matrox-panel-widget-width;
+                        value-index: mod-matrix-values.vibrato-source-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
                         drop-down-changed(source-index, name) => {
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTINATION_VIBRATO_INDEX, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
+
+                    filter-cutoff := DropDownMenu {
+                        label: Theme.mod-matrix-dest-filter-cutoff;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: mod-matrix-values.filter-cutoff-source-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTINATION_FILTERCUTOFF_INDEX, source-index)
                         }
                     }
 
@@ -81,8 +99,8 @@ export component ModMatrixPanel inherits Panel {
                     osc-pitch-mod := DropDownMenu {
                         label: Theme.mod-matrix-dest-osc-pitch;
                         value-list: Constant.MOD_MATRIX_SOURCES;
-                        value-index: osc-pitch-mod-source-index;
-                        dropdown-width: Theme.mod-matrox-panel-widget-width;
+                        value-index: mod-matrix-values.osc-pitch-mod-source-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
                         drop-down-changed(source-index, name) => {
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTINATION_OSC_PITCH_MOD_INDEX, source-index)
                         }
@@ -93,8 +111,8 @@ export component ModMatrixPanel inherits Panel {
                     osc-clipper := DropDownMenu {
                         label: Theme.mod-matrix-dest-osc-clipper;
                         value-list: Constant.MOD_MATRIX_SOURCES;
-                        value-index: osc-clipper-boost-source-index;
-                        dropdown-width: Theme.mod-matrox-panel-widget-width;
+                        value-index: mod-matrix-values.osc-clipper-boost-source-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
                         drop-down-changed(source-index, name) => {
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTINATION_OSC_CLIPPER_BOOST_INDEX, source-index)
                         }

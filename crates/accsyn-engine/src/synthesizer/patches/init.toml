@@ -11,6 +11,7 @@ portamento_enabled = false
 portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
 
 [oscillator.one]
 fine_tune = 0
@@ -25,6 +26,7 @@ portamento_enabled = false
 portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
 
 [oscillator.two]
 fine_tune = 0
@@ -39,6 +41,7 @@ portamento_enabled = false
 portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
 
 [oscillator.three]
 fine_tune = 0
@@ -53,6 +56,7 @@ portamento_enabled = false
 portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
 
 [keyboard]
 mod_wheel_amount = 0.0
@@ -92,6 +96,7 @@ cutoff_frequency = 16800.0
 resonance = 0.0
 filter_poles = 4
 key_tracking_amount = 0.5
+cutoff_modulation_amount = 0.0
 
 [envelope.amp]
 attack_ms = 40
@@ -135,17 +140,17 @@ thirty_second_notes = 32
 clock_synced = false
 key_synced = false
 center_value = 1.0
-range = 0.0
+range = 1.0
 phase = 0.0
 wave_shape = 0
 
 [lfo.lfo1]
-frequency = 0.1
+frequency = 1.0
 thirty_second_notes = 32
 clock_synced = false
 key_synced = false
 center_value = 0.0
-range = 0.0
+range = 2.0
 phase = 0.0
 wave_shape = 0
 
@@ -154,8 +159,8 @@ frequency = 0.1
 thirty_second_notes = 32
 clock_synced = false
 key_synced = false
-center_value = 0.0
-range = 0.0
+center_value = 0.5
+range = 1.0
 phase = 0.0
 wave_shape = 0
 
@@ -296,9 +301,10 @@ parameters = [
 
 [mod_matrix.routes]
 Amplifier = "AmpEnvelope"
-VibratoAmount = "ModWheel"
-Vibrato = "VibratoLfo"
-OscClipperBoost = "Aftertouch"
-OscPitchEG = "Envelope1"
 FilterCutoffEG = "FilterEnvelope"
 FilterCutoff = "Lfo1"
+Vibrato = "VibratoLfo"
+VibratoAmount = "ModWheel"
+OscPitchEG = "Envelope1"
+OscClipperBoost = "Aftertouch"
+

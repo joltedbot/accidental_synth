@@ -6,12 +6,12 @@ mod update_listener;
 
 use super::{
     AccidentalSynth, AudioDevice, EffectsValues, EnvelopeValues, FilterCutoff, FilterOptions,
-    GlobalOptions, LFOValues, MidiPort, Mixer, Oscillator, PatchStatus,
+    GlobalOptions, LFOValues, MidiPort, Mixer, ModMatrixValues, Oscillator, PatchStatus,
 };
 use crate::ui::callbacks::register_callbacks;
 use crate::ui::structs::{
     UIAudioDevice, UIEffect, UIEnvelope, UIFilterCutoff, UIFilterOptions, UILfo, UIMidiPort,
-    UIMixer, UIOscillator,
+    UIMixer, UIModMatrix, UIOscillator,
 };
 use crate::ui::update_listener::start_ui_update_listener;
 use accsyn_core::audio_events::AudioDeviceUpdateEvents;
@@ -61,6 +61,7 @@ pub(super) struct ParameterValues {
     oscillator_mixer: Vec<UIMixer>,
     global_options: UIGlobalOptions,
     midi_screen: Vec<String>,
+    mod_matrix: UIModMatrix,
     effects: Vec<UIEffect>,
     selected_patch_index: Option<i32>,
 }
@@ -185,13 +186,20 @@ pub(super) fn push_values_to_ui(
         ui.set_effects_values(slint_effect_values_from_ui_effect_parameters(
             &ui_default_values.effects,
         ));
+        ui.set_mod_matrix_values(slint_mod_matrix_values_from_ui_mod_matrix_parameters(
+            &ui_default_values.mod_matrix,
+        ));
         ui.set_vibrato_lfo_values(slint_lfo_from_ui_lfo(&ui_default_values.vibrato_lfo));
         ui.set_lfo1_values(slint_lfo_from_ui_lfo(&ui_default_values.lfo1));
+        ui.set_lfo2_values(slint_lfo_from_ui_lfo(&ui_default_values.lfo2));
         ui.set_vibrato_frequency_display(exponential_curve_lfo_frequency_from_normal_value(
             ui_default_values.vibrato_lfo.frequency,
         ));
-        ui.set_vibrato_frequency_display(exponential_curve_lfo_frequency_from_normal_value(
+        ui.set_lfo1_frequency_display(exponential_curve_lfo_frequency_from_normal_value(
             ui_default_values.lfo1.frequency,
+        ));
+        ui.set_lfo2_frequency_display(exponential_curve_lfo_frequency_from_normal_value(
+            ui_default_values.lfo2.frequency,
         ));
         ui.set_oscillator_values(slint_oscillators_from_oscillators(
             &ui_default_values.oscillators,
@@ -214,7 +222,6 @@ pub(super) fn push_values_to_ui(
         ui.set_filter_options_values(slint_filter_options_from_ui_filter_options(
             &ui_default_values.filter_options,
         ));
-
         ui.set_patch_generation(ui.get_patch_generation().wrapping_add(1));
     })?;
 
@@ -254,7 +261,6 @@ pub(super) fn update_ui_values_from_module_parameters(
         filter_options: UIFilterOptions::from_synth_parameters(
             &parameters.filter,
             &parameters.envelopes[EnvelopeIndex::Filter as usize],
-            &parameters.lfos[LfoIndex::Lfo1 as usize],
         ),
         output_mixer: UIMixer::from_synth_parameters(&parameters.mixer),
         oscillator_mixer: oscillator_mixer_to_ui_oscillator_mixer(
@@ -267,6 +273,7 @@ pub(super) fn update_ui_values_from_module_parameters(
             &parameters.mixer,
         ),
         midi_screen: Vec::new(),
+        mod_matrix: UIModMatrix::from_synth_parameters(&parameters.mod_matrix),
         effects: synthesizer_effects_to_ui_effects(&parameters.effects),
     }
 }
@@ -423,7 +430,7 @@ fn slint_filter_options_from_ui_filter_options(
         poles: filter_option_values.poles,
         key_track: filter_option_values.key_track,
         envelope_amount: filter_option_values.envelope_amount,
-        lfo_amount: filter_option_values.lfo_amount,
+        modulation_amount: filter_option_values.modulation_amount,
     }
 }
 
@@ -460,6 +467,17 @@ fn slint_global_options_from_ui_global_options(
         polarity_is_flipped: global_option_values.polarity_is_flipped,
         soft_clip_is_enabled: global_option_values.soft_clip_is_enabled,
         sustain_is_enabled: global_option_values.sustain_is_enabled,
+    }
+}
+
+fn slint_mod_matrix_values_from_ui_mod_matrix_parameters(
+    mod_matrix_values: &UIModMatrix,
+) -> ModMatrixValues {
+    ModMatrixValues {
+        vibrato_source_index: mod_matrix_values.vibrato_source_index,
+        filter_cutoff_source_index: mod_matrix_values.filter_cutoff_source_index,
+        osc_pitch_mod_source_index: mod_matrix_values.osc_pitch_mod_source_index,
+        osc_clipper_boost_source_index: mod_matrix_values.osc_clipper_boost_source_index,
     }
 }
 

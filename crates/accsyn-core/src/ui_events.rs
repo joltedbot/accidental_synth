@@ -81,7 +81,7 @@ pub enum UIUpdates {
     /// Filter envelope modulation amount changed (normalized value).
     FilterEnvelopeAmount(f32),
     /// Filter LFO modulation amount changed (normalized value).
-    FilterLFOAmount(f32),
+    FilterModAmount(f32),
     /// Output mixer stereo balance changed (normalized value).
     OutputMixerBalance(f32),
     /// Output mixer level changed (normalized value).

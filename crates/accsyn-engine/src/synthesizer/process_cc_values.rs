@@ -782,7 +782,7 @@ pub fn process_midi_input_cc_values(
             );
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::FilterLFOAmount(normal_value),
+                UIUpdates::FilterModAmount(normal_value),
             );
         }
         CC::FilterModLFOWaveShape(value) => {

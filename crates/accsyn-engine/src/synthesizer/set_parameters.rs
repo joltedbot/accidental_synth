@@ -74,6 +74,12 @@ pub fn set_key_tracking_amount(filter_parameters: &FilterParameters, normal_valu
     filter_parameters.key_tracking_amount.store(normal_value);
 }
 
+pub fn set_filter_mod_amount(filter_parameters: &FilterParameters, normal_value: f32) {
+    filter_parameters
+        .cutoff_modulation_amount
+        .store(normal_value);
+}
+
 pub fn set_envelope_amount(envelope_parameters: &EnvelopeParameters, normal_value: f32) {
     envelope_parameters.amount.store(normal_value);
 }
@@ -338,11 +344,7 @@ pub fn set_effect_parameter(
     parameters[effect as usize].parameters[parameter_index as usize].store(value);
 }
 
-/// Applies every persisted field of `preset` onto the live `parameters` via each module's
-/// `assign_from`, which clamps as it copies. Effects are matched by position, up to
-/// `min(parameters.effects.len(), preset.effects.len())`. `clock` and
-/// `filter.current_note_number` are intentionally left untouched — both are live runtime state,
-/// not per-patch values.
+/// Applies every field of the preset onto the live module parameters
 pub fn set_module_parameters_from_preset(
     parameters: &Arc<ModuleParameters>,
     preset: &ModuleParameters,

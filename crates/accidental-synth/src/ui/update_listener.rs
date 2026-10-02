@@ -371,9 +371,9 @@ pub fn start_ui_update_listener(
                     filter_option_values.envelope_amount = value;
                     set_filter_options_values(&ui_weak_thread, filter_option_values);
                 }
-                UIUpdates::FilterLFOAmount(value) => {
+                UIUpdates::FilterModAmount(value) => {
                     let filter_option_values = &mut values.filter_options;
-                    filter_option_values.lfo_amount = value;
+                    filter_option_values.modulation_amount = value;
                     set_filter_options_values(&ui_weak_thread, filter_option_values);
                 }
 

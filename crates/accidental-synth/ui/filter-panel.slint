@@ -31,7 +31,7 @@ export struct FilterOptions {
     poles: int,
     key-track: float,
     envelope-amount: float,
-    lfo-amount: float,
+    modulation-amount: float,
 }
 
 export component FilterCutoffSection inherits HorizontalLayout {
@@ -110,14 +110,14 @@ export component FilterOptionsSection inherits VerticalLayout {
         key-track-live = filter-options-values.key-track;
         poles-live = filter-options-values.poles;
         envelope-amount-live = filter-options-values.envelope-amount;
-        lfo-amount-live = filter-options-values.lfo-amount;
+        lfo-amount-live = filter-options-values.modulation-amount;
     }
 
     changed patch_generation => {
         key-track-live = filter-options-values.key-track;
         poles-live = filter-options-values.poles;
         envelope-amount-live = filter-options-values.envelope-amount;
-        lfo-amount-live = filter-options-values.lfo-amount;
+        lfo-amount-live = filter-options-values.modulation-amount;
     }
 
     poles := IntSpinBox {
@@ -172,7 +172,7 @@ export component FilterOptionsSection inherits VerticalLayout {
         value-units: Theme.controls-unit-percent;
         show-value: true;
         show-units: true;
-        value: filter-options-values.lfo-amount;
+        value: filter-options-values.modulation-amount;
         slider-width: Theme.filter-panel-widget-width;
         horizontal-parameter-slider-changed(amount) => {
             lfo-amount-live = amount;
@@ -225,9 +225,6 @@ export component FilterPanel inherits Panel {
     in property <FilterCutoff> filter-cutoff-values;
     in property <FilterOptions> filter-options-values;
     in property <EnvelopeValues> filter-envelope-values;
-    in property <LFOValues> lfo1-values;
-    in property <int> lfo1-phase-display;
-    in property <float> lfo1-frequency-display;
 
     callback filter-cutoff-changed(float);
     callback filter-resonance-changed(float);

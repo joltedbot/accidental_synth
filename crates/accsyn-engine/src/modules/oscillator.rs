@@ -71,6 +71,7 @@ pub const FIRST_WAVE_SHAPE_INDEX: u32 = 0;
 // COUNT is capped by the number of possible wave shapes which will always less than u32::MAX
 #[allow(clippy::cast_possible_truncation)]
 pub const LAST_WAVE_SHAPE_INDEX: u32 = (WaveShape::COUNT - 1) as u32;
+const VIBRATO_SCALING_FACTOR: f32 = 0.25;
 
 /// Available waveform shapes for oscillator generation.
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq, EnumCount, EnumIter, FromRepr)]
@@ -156,7 +157,7 @@ pub enum HardSyncRole {
 pub struct OscillatorParameters {
     /// Index id from the `OscillatorIndex` enum
     pub index: AtomicI32,
-    /// Fine tuning offset in cents.
+    /// Fine-tuning offset in cents.
     pub fine_tune: Cents,
     /// Coarse tuning offset in semitones.
     pub course_tune: Semitones,
@@ -183,6 +184,8 @@ pub struct OscillatorParameters {
     pub clipper_boost: AtomicU8,
     /// Pitch Envelope Amount
     pub pitch_envelope_amount: BiPolarNormalizedValue,
+    /// Pitch Modulation (Vibrato) Amount
+    pub vibrato_amount: BiPolarNormalizedValue,
 }
 
 impl OscillatorParameters {
@@ -232,6 +235,7 @@ impl Default for OscillatorParameters {
             portamento_time: PortamentoBuffers::new(DEFAULT_PORTAMENTO_TIME_IN_BUFFERS),
             clipper_boost: AtomicU8::new(0),
             pitch_envelope_amount: BiPolarNormalizedValue::default(),
+            vibrato_amount: BiPolarNormalizedValue::default(),
         }
     }
 }
@@ -306,6 +310,7 @@ pub struct Oscillator {
     clipper_boost: u8,
     clipper_boost_modulation: f32,
     pitch_envelope_amount: f32,
+    vibrato_amount: f32,
     tuning: Tuning,
     hard_sync: HardSync,
     portamento: Portamento,
@@ -329,6 +334,7 @@ impl Oscillator {
             pitch_envelope_amount: 0.0,
             clipper_boost: 0,
             clipper_boost_modulation: 0.0,
+            vibrato_amount: 0.0,
         }
     }
 
@@ -356,6 +362,8 @@ impl Oscillator {
         if modulation == Some(0.0) {
             modulation = None;
         }
+
+        modulation = modulation.map(|value| 1.0 + (value * self.vibrato_amount));
 
         let pitch_envelope_offset = if let Some(pitch_envelope) = pitch_envelope {
             if pitch_envelope >= 0.0 {
@@ -589,6 +597,10 @@ impl Oscillator {
 
     fn set_pitch_envelope_amount(&mut self, pitch_envelope_amount: f32) {
         self.pitch_envelope_amount = pitch_envelope_amount;
+    }
+    /// Attenuate the modulation source currently assigned to the filter cutoff
+    pub fn set_vibrato_amount(&mut self, vibrato_amount: f32) {
+        self.vibrato_amount = vibrato_amount * VIBRATO_SCALING_FACTOR;
     }
 }
 
