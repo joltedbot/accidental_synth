@@ -38,7 +38,12 @@ impl Broken {
 }
 
 impl GenerateWave for Broken {
-    fn next_sample(&mut self, tone_frequency: f32, modulation: Option<f32>) -> f32 {
+    fn next_sample(
+        &mut self,
+        tone_frequency: f32,
+        modulation1: Option<f32>,
+        _modulation2: Option<f32>,
+    ) -> f32 {
         let sample_rate_f64 = f64::from(self.sample_rate);
         let tone_frequency_f64 = f64::from(tone_frequency);
 
@@ -57,7 +62,7 @@ impl GenerateWave for Broken {
         }
 
         self.x_coordinate =
-            DEFAULT_X_INCREMENT.mul_add(f64::from(modulation.unwrap_or(1.0)), self.x_coordinate);
+            DEFAULT_X_INCREMENT.mul_add(f64::from(modulation1.unwrap_or(1.0)), self.x_coordinate);
 
         if tone_frequency_f64 > 0.0 {
             let period = sample_rate_f64 / tone_frequency_f64;

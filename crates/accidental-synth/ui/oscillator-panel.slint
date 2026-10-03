@@ -52,9 +52,9 @@ export component OscControlsPanel inherits Panel {
     function set_parameters_from_wave_shape(shape: string) {
         if (shape == "Pulse") {
             param1.label = Theme.osc-controls-param1-pulse;
-            param2.label = Theme.control-label-default-string;
+            param2.label = Theme.osc-controls-param2-pulse;
             param1.enabled = true;
-            param2.enabled = false;
+            param2.enabled = true;
         } else if (shape == "Supersaw") {
             param1.label = Theme.osc-controls-param1-supersaw;
             param2.label = Theme.osc-controls-param2-supersaw;

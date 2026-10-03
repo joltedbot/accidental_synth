@@ -171,7 +171,7 @@ impl Lfo {
         if self.range == 0.0 || self.frequency == 0.0 {
             return 0.0;
         }
-        let wave_sample = self.oscillator.generate(modulation, None);
+        let wave_sample = self.oscillator.generate(modulation, None, None);
         wave_sample.mul_add(self.range / 2.0, self.center_value)
     }
 

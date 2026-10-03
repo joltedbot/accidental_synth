@@ -30,11 +30,16 @@ impl Square {
 }
 
 impl GenerateWave for Square {
-    fn next_sample(&mut self, tone_frequency: f32, modulation: Option<f32>) -> f32 {
+    fn next_sample(
+        &mut self,
+        tone_frequency: f32,
+        modulation1: Option<f32>,
+        _modulation2: Option<f32>,
+    ) -> f32 {
         let sample_rate_f64 = f64::from(self.sample_rate);
         let tone_frequency_f64 = f64::from(tone_frequency);
         let period = sample_rate_f64 / tone_frequency_f64;
-        let new_x_increment = DEFAULT_X_INCREMENT * f64::from(modulation.unwrap_or(1.0));
+        let new_x_increment = DEFAULT_X_INCREMENT * f64::from(modulation1.unwrap_or(1.0));
         let normalized_x_increment = new_x_increment / period;
 
         if let Some(phase) = self.phase {

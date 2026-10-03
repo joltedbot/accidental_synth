@@ -25,10 +25,15 @@ impl Sine {
     }
 }
 impl GenerateWave for Sine {
-    fn next_sample(&mut self, tone_frequency: f32, modulation: Option<f32>) -> f32 {
+    fn next_sample(
+        &mut self,
+        tone_frequency: f32,
+        modulation1: Option<f32>,
+        _modulation2: Option<f32>,
+    ) -> f32 {
         let new_sample = self.phase.sin();
 
-        let new_frequency = tone_frequency * modulation.unwrap_or(1.0);
+        let new_frequency = tone_frequency * modulation1.unwrap_or(1.0);
         self.phase = self
             .phase_coefficient
             .mul_add(f64::from(new_frequency), self.phase);

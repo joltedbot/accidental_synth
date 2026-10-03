@@ -26,10 +26,15 @@ impl PhaseDistortionEven {
     }
 }
 impl GenerateWave for PhaseDistortionEven {
-    fn next_sample(&mut self, tone_frequency: f32, modulation: Option<f32>) -> f32 {
+    fn next_sample(
+        &mut self,
+        tone_frequency: f32,
+        modulation1: Option<f32>,
+        _modulation2: Option<f32>,
+    ) -> f32 {
         let triangle_sample = 2.0 / PI * self.phase.sin().asin();
         let mut new_sample = (triangle_sample * self.phase).cos();
-        let new_frequency = tone_frequency * modulation.unwrap_or(1.0);
+        let new_frequency = tone_frequency * modulation1.unwrap_or(1.0);
 
         let normalized_x_coordinate = (self.phase / RADS_PER_CYCLE).rem_euclid(1.0);
         let normalized_x_increment =

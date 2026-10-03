@@ -57,9 +57,14 @@ impl PM {
 }
 
 impl GenerateWave for PM {
-    fn next_sample(&mut self, tone_frequency: f32, modulation: Option<f32>) -> f32 {
-        let new_frequency = tone_frequency * modulation.unwrap_or(1.0);
-        let modulator = self.modulator.next_sample(tone_frequency, None);
+    fn next_sample(
+        &mut self,
+        tone_frequency: f32,
+        modulation1: Option<f32>,
+        _modulation2: Option<f32>,
+    ) -> f32 {
+        let new_frequency = tone_frequency * modulation1.unwrap_or(1.0);
+        let modulator = self.modulator.next_sample(tone_frequency, None, None);
 
         f64_to_f32_clamped(self.single_sine_sample(new_frequency, f64::from(modulator)))
     }

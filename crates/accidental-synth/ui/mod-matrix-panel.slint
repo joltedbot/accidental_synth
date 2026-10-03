@@ -20,6 +20,7 @@ export struct ModMatrixValues {
     filter-cutoff-source-index: int,
     osc-pitch-mod-source-index: int,
     osc-clipper-boost-source-index: int,
+    osc-pwm-source-index: int,
 }
 
 export component ModMatrixPanel inherits Panel {
@@ -115,6 +116,18 @@ export component ModMatrixPanel inherits Panel {
                         dropdown-width: Theme.mod-matrix-panel-widget-width;
                         drop-down-changed(source-index, name) => {
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTINATION_OSC_CLIPPER_BOOST_INDEX, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
+
+                    osc-pwm := DropDownMenu {
+                        label: Theme.mod-matrix-dest-osc-pwm;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: mod-matrix-values.osc-pwm-source-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTINATION_OSC_PWM_INDEX, source-index)
                         }
                     }
 

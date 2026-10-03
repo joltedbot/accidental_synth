@@ -34,12 +34,17 @@ impl FM {
 }
 
 impl GenerateWave for FM {
-    fn next_sample(&mut self, tone_frequency: f32, modulation: Option<f32>) -> f32 {
-        let modulator = self
-            .modulator
-            .next_sample(tone_frequency * self.modulation_ratio, modulation);
+    fn next_sample(
+        &mut self,
+        tone_frequency: f32,
+        modulation1: Option<f32>,
+        _modulation2: Option<f32>,
+    ) -> f32 {
+        let modulator =
+            self.modulator
+                .next_sample(tone_frequency * self.modulation_ratio, modulation1, None);
         let modulated_frequency = modulator.mul_add(self.modulation_amount, tone_frequency);
-        self.carrier.next_sample(modulated_frequency, None)
+        self.carrier.next_sample(modulated_frequency, None, None)
     }
 
     fn set_shape_parameter1(&mut self, parameter: f32) {

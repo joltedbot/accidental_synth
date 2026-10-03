@@ -376,6 +376,7 @@ pub struct UIModMatrix {
     pub filter_cutoff_source_index: i32,
     pub osc_pitch_mod_source_index: i32,
     pub osc_clipper_boost_source_index: i32,
+    pub osc_pwm_source_index: i32,
 }
 
 impl UIModMatrix {
@@ -392,6 +393,9 @@ impl UIModMatrix {
                 .load(Relaxed),
             osc_clipper_boost_source_index: parameters
                 .source_from_destination(Destination::OscClipperBoost)
+                .load(Relaxed),
+            osc_pwm_source_index: parameters
+                .source_from_destination(Destination::PulseWidthModulation)
                 .load(Relaxed),
         }
     }

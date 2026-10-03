@@ -360,12 +360,17 @@ impl Oscillator {
     }
 
     /// Generates the next audio sample with optional modulation input.
-    pub fn generate(&mut self, mut modulation: Option<f32>, pitch_envelope: Option<f32>) -> f32 {
-        if modulation == Some(0.0) {
-            modulation = None;
+    pub fn generate(
+        &mut self,
+        mut vibrato: Option<f32>,
+        modulation2: Option<f32>,
+        pitch_envelope: Option<f32>,
+    ) -> f32 {
+        if vibrato == Some(0.0) {
+            vibrato = None;
         }
 
-        modulation = modulation.map(|value| 1.0 + (value * self.vibrato_amount));
+        vibrato = vibrato.map(|value| 1.0 + (value * self.vibrato_amount));
 
         let pitch_envelope_offset = if let Some(pitch_envelope) = pitch_envelope {
             if pitch_envelope >= 0.0 {
@@ -379,9 +384,9 @@ impl Oscillator {
 
         let adjusted_frequency =
             (self.tuning.frequency + pitch_envelope_offset).min(MAX_NOTE_FREQUENCY);
-        let mut next_sample = self
-            .wave_generator
-            .next_sample(adjusted_frequency, modulation);
+        let mut next_sample =
+            self.wave_generator
+                .next_sample(adjusted_frequency, vibrato, modulation2);
 
         next_sample = self.clip_signal(next_sample);
 
@@ -691,27 +696,27 @@ mod tests {
         let mut oscillator = Oscillator::new(sample_rate, wave_shape);
         oscillator.set_frequency(100.0);
 
-        let first_value = oscillator.generate(None, None);
+        let first_value = oscillator.generate(None, None, None);
         for _ in 0..5 {
             assert!(!f32s_are_equal(
-                oscillator.generate(None, None),
+                oscillator.generate(None, None, None),
                 first_value
             ));
         }
-        let first_sample = oscillator.generate(None, None);
+        let first_sample = oscillator.generate(None, None, None);
 
         oscillator.reset();
         oscillator.set_shape_parameter1(1.0);
         oscillator.set_shape_parameter2(2.0);
 
-        let first_value = oscillator.generate(None, None);
+        let first_value = oscillator.generate(None, None, None);
         for _ in 0..5 {
             assert!(!f32s_are_equal(
-                oscillator.generate(None, None),
+                oscillator.generate(None, None, None),
                 first_value
             ));
         }
-        let second_sample = oscillator.generate(None, None);
+        let second_sample = oscillator.generate(None, None, None);
 
         assert!(!f32s_are_equal(first_sample, second_sample));
     }
@@ -724,15 +729,18 @@ mod tests {
         let frequency = 100.0;
         oscillator.set_frequency(frequency);
 
-        let first_value = oscillator.generate(None, None);
+        let first_value = oscillator.generate(None, None, None);
         for _ in 0..5 {
             assert!(!f32s_are_equal(
-                oscillator.generate(None, None),
+                oscillator.generate(None, None, None),
                 first_value
             ));
         }
         oscillator.reset();
-        assert!(f32s_are_equal(oscillator.generate(None, None), first_value));
+        assert!(f32s_are_equal(
+            oscillator.generate(None, None, None),
+            first_value
+        ));
     }
 
     #[test]
@@ -926,7 +934,7 @@ mod tests {
 
         // The pitch-envelope argument shifts adjusted_frequency but must not bypass or otherwise
         // interfere with the sign-crossing sync detection performed on the generated sample.
-        let _ = source.generate(None, Some(0.5));
+        let _ = source.generate(None, None, Some(0.5));
 
         assert!(
             sync_buffer.load(Relaxed),
@@ -956,7 +964,7 @@ mod tests {
 
         let negative_sample = -0.01;
         oscillator.hard_sync.last_sample = negative_sample;
-        let _ = oscillator.generate(None, None);
+        let _ = oscillator.generate(None, None, None);
 
         assert!(sync_buffer.load(Relaxed));
     }
@@ -971,25 +979,25 @@ mod tests {
 
         let expected_first_sample = 0.0;
 
-        let sample = oscillator.generate(None, None);
+        let sample = oscillator.generate(None, None, None);
         assert!(
             f32s_are_equal(sample, expected_first_sample),
             "Expected {expected_first_sample:?}, but got {sample:?}"
         );
 
         for _i in 0..3 {
-            let _ = oscillator.generate(None, None);
+            let _ = oscillator.generate(None, None, None);
         }
 
         sync_buffer.store(true, Release);
 
-        let not_yet_synced = oscillator.generate(None, None);
+        let not_yet_synced = oscillator.generate(None, None, None);
         assert!(
             !f32s_are_equal(not_yet_synced, expected_first_sample),
             "Expected {expected_first_sample:?}, but got {not_yet_synced:?}"
         );
 
-        let first_synced_sample = oscillator.generate(None, None);
+        let first_synced_sample = oscillator.generate(None, None, None);
         assert!(
             f32s_are_equal(first_synced_sample, expected_first_sample),
             "Expected {expected_first_sample:?}, but got {first_synced_sample:?}"

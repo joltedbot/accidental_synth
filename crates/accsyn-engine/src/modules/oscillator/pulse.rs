@@ -1,7 +1,6 @@
 use super::constants::{
     DEFAULT_PULSE_WIDTH_ADJUSTMENT, DEFAULT_X_COORDINATE, DEFAULT_X_INCREMENT, MINIMUM_PULSE_WIDTH,
-    NORMALIZED_X_COORD_ZERO_POINT, OSCILLATOR_MOD_TO_PWM_ADJUSTMENT_FACTOR, PULSE_WIDTH_RANGE,
-    RADS_PER_CYCLE,
+    NORMALIZED_X_COORD_ZERO_POINT, PULSE_WIDTH_RANGE, RADS_PER_CYCLE,
 };
 use super::{WaveShape, poly_blep};
 use crate::modules::oscillator::generate_wave_trait::GenerateWave;
@@ -13,6 +12,7 @@ pub struct Pulse {
     x_coordinate: f64,
     sample_rate: u32,
     width: f64,
+    pwm_amount: f64,
     phase: Option<f64>,
 }
 
@@ -26,20 +26,28 @@ impl Pulse {
             x_coordinate,
             sample_rate,
             width: DEFAULT_PULSE_WIDTH_ADJUSTMENT,
+            pwm_amount: 0.0,
             phase: None,
         }
     }
 }
 
 impl GenerateWave for Pulse {
-    fn next_sample(&mut self, tone_frequency: f32, modulation: Option<f32>) -> f32 {
+    fn next_sample(
+        &mut self,
+        tone_frequency: f32,
+        modulation1: Option<f32>,
+        modulation2: Option<f32>,
+    ) -> f32 {
         let sample_rate_f64 = f64::from(self.sample_rate);
         let tone_frequency_f64 = f64::from(tone_frequency);
         let period = sample_rate_f64 / tone_frequency_f64;
-        let new_x_increment = DEFAULT_X_INCREMENT * f64::from(modulation.unwrap_or(1.0));
+        let new_x_increment = DEFAULT_X_INCREMENT * f64::from(modulation1.unwrap_or(0.0));
         let normalized_x_increment = new_x_increment / period;
 
-        let duty_cycle = duty_cycle_from_width(self.width);
+        let duty_cycle = (duty_cycle_from_width(self.width) * 1.0
+            + (f64::from(modulation2.unwrap_or(0.0)) * self.pwm_amount))
+            .clamp(-1.0, 1.0);
 
         if let Some(phase) = self.phase {
             self.x_coordinate = (phase / RADS_PER_CYCLE) * period;
@@ -77,7 +85,9 @@ impl GenerateWave for Pulse {
         self.width = f64::from(parameter);
     }
 
-    fn set_shape_parameter2(&mut self, _parameter: f32) {}
+    fn set_shape_parameter2(&mut self, parameter: f32) {
+        self.pwm_amount = f64::from(parameter);
+    }
 
     fn set_phase(&mut self, phase: f32) {
         self.phase = Some(f64::from(phase));
@@ -108,7 +118,7 @@ mod tests {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let period_samples = (f64::from(SAMPLE_RATE) / f64::from(frequency)).ceil() as usize;
         (0..period_samples)
-            .map(|_| pulse.next_sample(frequency, None))
+            .map(|_| pulse.next_sample(frequency, None, None))
             .collect()
     }
 
@@ -194,7 +204,8 @@ mod tests {
             pulse.set_shape_parameter1(width);
 
             for _ in 0..(SAMPLE_RATE as usize / 10) {
-                let sample = pulse.next_sample(f64_to_f32_clamped(near_nyquist_frequency), None);
+                let sample =
+                    pulse.next_sample(f64_to_f32_clamped(near_nyquist_frequency), None, None);
                 assert!(
                     sample.is_finite(),
                     "width={width} produced non-finite sample: {sample:?}"

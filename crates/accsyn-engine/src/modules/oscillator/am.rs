@@ -27,14 +27,19 @@ impl AM {
 }
 
 impl GenerateWave for AM {
-    fn next_sample(&mut self, tone_frequency: f32, modulation: Option<f32>) -> f32 {
-        let modulator = self
-            .modulator
-            .next_sample(tone_frequency * self.modulation_amount, modulation);
+    fn next_sample(
+        &mut self,
+        tone_frequency: f32,
+        modulation1: Option<f32>,
+        _modulation2: Option<f32>,
+    ) -> f32 {
+        let modulator =
+            self.modulator
+                .next_sample(tone_frequency * self.modulation_amount, modulation1, None);
 
         let am_tone_adjusted_modulator = modulator + (1.0 - self.ring_mod_amount);
 
-        self.carrier.next_sample(tone_frequency, None) * am_tone_adjusted_modulator
+        self.carrier.next_sample(tone_frequency, None, None) * am_tone_adjusted_modulator
     }
 
     fn set_shape_parameter1(&mut self, parameter: f32) {

@@ -175,6 +175,10 @@ fn generate_audio_samples(
             .mod_matrix
             .source_from_destination(Destination::OscPitchEG)
             .load(Relaxed);
+        let pwm_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::PulseWidthModulation)
+            .load(Relaxed);
         let vibrato_source = module_parameters
             .mod_matrix
             .source_from_destination(Destination::Vibrato)
@@ -227,6 +231,7 @@ fn generate_audio_samples(
                 oscillator.set_clipper_boost_modulation(clipper_boost_modulation);
             }
 
+            let pwm_value = modules.mod_matrix.modulate(pwm_source);
             let vibrato_amount = modules.mod_matrix.modulate(vibrato_amount_source);
             let vibrato_value = modules.mod_matrix.modulate(vibrato_source);
 
@@ -237,6 +242,7 @@ fn generate_audio_samples(
                     .load();
                 input.sample = modules.oscillators[index].generate(
                     Some(vibrato_value),
+                    Some(pwm_value),
                     Some(pitch_envelope_value * pitch_envelope_amount),
                 );
             }
@@ -411,7 +417,7 @@ mod tests {
                 );
 
                 for (index, oscillator) in modules.oscillators.iter_mut().enumerate() {
-                    let sample = oscillator.generate(None, None);
+                    let sample = oscillator.generate(None, None, None);
                     assert!(
                         sample.is_finite(),
                         "sample_rate {sample_rate}: oscillator[{index}]"
@@ -504,9 +510,13 @@ mod tests {
             control.set_frequency(300.0);
 
             let synced_trace: Vec<f32> = (0..200)
-                .map(|_| modules.oscillators[OscillatorIndex::Two as usize].generate(None, None))
+                .map(|_| {
+                    modules.oscillators[OscillatorIndex::Two as usize].generate(None, None, None)
+                })
                 .collect();
-            let control_trace: Vec<f32> = (0..200).map(|_| control.generate(None, None)).collect();
+            let control_trace: Vec<f32> = (0..200)
+                .map(|_| control.generate(None, None, None))
+                .collect();
             assert!(
                 traces_are_equal(&synced_trace, &control_trace),
                 "with the Source oscillator never driven, the Synced oscillator must behave \
@@ -530,10 +540,10 @@ mod tests {
 
             let mut diverged = false;
             for _ in 0..200 {
-                modules.oscillators[OscillatorIndex::One as usize].generate(None, None);
+                modules.oscillators[OscillatorIndex::One as usize].generate(None, None, None);
                 let synced =
-                    modules.oscillators[OscillatorIndex::Two as usize].generate(None, None);
-                let control_sample = control.generate(None, None);
+                    modules.oscillators[OscillatorIndex::Two as usize].generate(None, None, None);
+                let control_sample = control.generate(None, None, None);
                 if !f32s_are_equal(synced, control_sample) {
                     diverged = true;
                     break;
