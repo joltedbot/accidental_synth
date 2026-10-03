@@ -42,10 +42,10 @@ impl GenerateWave for Pulse {
         let sample_rate_f64 = f64::from(self.sample_rate);
         let tone_frequency_f64 = f64::from(tone_frequency);
         let period = sample_rate_f64 / tone_frequency_f64;
-        let new_x_increment = DEFAULT_X_INCREMENT * f64::from(modulation1.unwrap_or(0.0));
+        let new_x_increment = DEFAULT_X_INCREMENT * f64::from(modulation1.unwrap_or(1.0));
         let normalized_x_increment = new_x_increment / period;
 
-        let duty_cycle = (duty_cycle_from_width(self.width) * 1.0
+        let duty_cycle = (duty_cycle_from_width(self.width)
             + (f64::from(modulation2.unwrap_or(0.0)) * self.pwm_amount))
             .clamp(-1.0, 1.0);
 
