@@ -22,11 +22,12 @@ A patch file is a TOML document with the following top-level tables:
 - `[keyboard]`
 - `[mixer.output]` and `[mixer.oscillator.<name>]` — one table per oscillator: `sub`, `one`, `two`, `three`
 - `[filter]`
-- `[envelope.<name>]` — one table per envelope: `amp`, `filter`, `pitch`
-- `[lfo.<name>]` — one table per LFO: `modwheel`, `filter`
-- `[effect.<name>]` — one table per effect (14 total — see [Effects](#effects) for the full list of keys)
+- `[envelope.<name>]` — one table per envelope: `amp`, `filter`, `envelope1`, `envelope2`
+- `[lfo.<name>]` — one table per LFO: `vibrato`, `lfo1`, `lfo2`
+- `[mod_matrix.routes]` — which modulation source drives each destination (see [Modulation Matrix](#modulation-matrix))
+- `[effect.<name>]` — one table per effect (15 total — see [Effects](#effects) for the full list of keys)
 
-All tables are required. The following sections define the structure and valid ranges for each.
+Any table or field that is missing falls back to its default (an absent effect table is a disabled effect, and an absent `[mod_matrix.routes]` route has no source), but it is best to include everything, as `init.toml` does. The following sections define the structure and valid ranges for each.
 
 Because these are TOML tables keyed by name rather than a JSON array, tables may appear in any order in the file — position has no effect on behavior. This is a change from the old JSON format, where an effect's position in the `effects` array (not its `name` field) determined which DSP module it mapped to; effects are now identified purely by their table key (e.g. `[effect.chorus]`).
 
@@ -47,7 +48,8 @@ One table per oscillator, keyed by name: `[oscillator.sub]`, `[oscillator.one]`,
 | `portamento_time` | integer | 0-65535 | Glide duration in audio buffers |
 | `hard_sync_enabled` | boolean | | Enable hard sync to master oscillator |
 | `key_sync_enabled` | boolean | | Reset phase on each note |
-| `pitch_envelope_amount` | number | -1.0 to 1.0 | How much the Pitch Envelope modulates this oscillator's pitch |
+| `pitch_envelope_amount` | number | -1.0 to 1.0 | How much the source routed to `OscPitchEG` (by default Envelope 1) modulates this oscillator's pitch |
+| `vibrato_amount` | number | -1.0 to 1.0 | Vibrato depth for this oscillator. This is a [performance state field](#performance-state-fields): while playing, it is replaced by the source routed to `VibratoAmount` (by default the mod wheel). Leave at 0.0 and set `keyboard.mod_wheel_amount` instead |
 
 ### Example Oscillator
 
@@ -65,6 +67,7 @@ portamento_enabled = false
 portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
 ```
 
 ## Filter
@@ -77,6 +80,7 @@ Single filter table controlling the resonant lowpass filter.
 | `filter_poles`        | integer | 1-4       | Number of filter poles (1 = 6 dB/oct, 2 = 12, 3 = 18, 4 = 24) |
 | `resonance`           | number  | 0.0-0.90  | Filter resonance (peak at cutoff)                             |
 | `key_tracking_amount` | number  | 0.0-1.0   | Bipolar key tracking (see [Key Tracking](#key-tracking))      |
+| `cutoff_modulation_amount` | number | 0.0-1.0 | How strongly the source routed to `FilterCutoff` (by default LFO 1) moves the cutoff. 0.0 = no effect; 0.5 moves it by up to half the cutoff frequency |
 
 ### Example Filter
 
@@ -86,15 +90,16 @@ cutoff_frequency = 16800
 resonance = 0
 filter_poles = 4
 key_tracking_amount = 0.5
+cutoff_modulation_amount = 0.0
 ```
 
 ## Envelopes
 
-One table per envelope, keyed by name: `[envelope.amp]`, `[envelope.filter]`, `[envelope.pitch]`.
+One table per envelope, keyed by name: `[envelope.amp]`, `[envelope.filter]`, `[envelope.envelope1]`, `[envelope.envelope2]`.
 
 Each envelope is an ADSR (Attack, Decay, Sustain, Release) generator.
 
-The Pitch Envelope (`envelope.pitch`) modulates oscillator pitch. Each oscillator's `pitch_envelope_amount` controls how much it is affected. The `amount`, `is_inverted`, and `sustain_pedal` fields on the Pitch Envelope are not used; set them to their defaults.
+`amp` and `filter` are the dedicated amplifier and filter envelopes. `envelope1` and `envelope2` are freely assignable modulation sources; by default `envelope1` is routed to oscillator pitch (`OscPitchEG`), where each oscillator's `pitch_envelope_amount` controls how much it is affected. `envelope2` is not routed anywhere by default. The `amount` and `is_inverted` fields apply to every envelope, including when it drives pitch.
 
 | Field | Type | Range | Description |
 |-------|------|-------|-------------|
@@ -121,9 +126,9 @@ is_inverted = false
 
 ## LFOs
 
-One table per LFO, keyed by name: `[lfo.modwheel]`, `[lfo.filter]`.
+One table per LFO, keyed by name: `[lfo.vibrato]`, `[lfo.lfo1]`, `[lfo.lfo2]`.
 
-Low-frequency oscillators provide modulation sources for other parameters.
+Low-frequency oscillators provide modulation sources for other parameters. `vibrato` is the dedicated vibrato (pitch modulation) LFO. `lfo1` and `lfo2` are freely assignable; by default `lfo1` modulates the filter cutoff. An LFO always produces its full swing — the destination decides how much of it to use (for example `filter.cutoff_modulation_amount` for the cutoff). The factory patches use these fixed values: `vibrato` has `center_value = 1.0` and `range = 1.0`, `lfo1` has `center_value = 0.0` and `range = 2.0`, and `lfo2` has `center_value = 0.5` and `range = 1.0`.
 
 | Field                 | Type    | Range        | Description                                                                                                                                                              |
 |-----------------------|---------|--------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -140,17 +145,64 @@ Low-frequency oscillators provide modulation sources for other parameters.
 ### Example LFO
 
 ```toml
-[lfo.modwheel]
-frequency = 10
+[lfo.vibrato]
+frequency = 5
 synced_frequency = 0.5
 thirty_second_notes = 32
 clock_synced = false
 key_synced = false
 center_value = 1
-range = 0
+range = 1
 phase = 0
 wave_shape = 0
 ```
+
+## Modulation Matrix
+
+`[mod_matrix.routes]` connects modulation sources to destinations. Each destination has at most one source. A destination that is missing from the table, or set to `"None"`, has no source.
+
+```toml
+[mod_matrix.routes]
+Amplifier = "AmpEnvelope"
+FilterCutoffEG = "FilterEnvelope"
+FilterCutoff = "Lfo1"
+Vibrato = "VibratoLfo"
+VibratoAmount = "ModWheel"
+OscPitchEG = "Envelope1"
+OscClipperBoost = "Aftertouch"
+```
+
+The example above is the default set of routes and is what `init.toml` uses.
+
+### Destinations
+
+| Destination       | What it controls                                                                                                  |
+|-------------------|-------------------------------------------------------------------------------------------------------------------|
+| `Amplifier`       | The output amplifier level. Normally an envelope such as `AmpEnvelope`                                            |
+| `FilterCutoffEG`  | The filter cutoff envelope. Normally `FilterEnvelope`                                                             |
+| `FilterCutoff`    | Cutoff modulation, layered on top of the cutoff envelope and scaled by `filter.cutoff_modulation_amount`          |
+| `Vibrato`         | Oscillator pitch modulation (the vibrato waveform)                                                                |
+| `VibratoAmount`   | How much of the `Vibrato` source is applied to oscillator pitch                                                   |
+| `OscPitchEG`      | The oscillator pitch envelope, scaled per oscillator by `pitch_envelope_amount`                                   |
+| `OscClipperBoost` | Extra oscillator clipper boost on top of `clipper_boost`                                                          |
+
+### Sources
+
+| Source           | Description                                           |
+|------------------|-------------------------------------------------------|
+| `None`           | No source                                             |
+| `Velocity`       | MIDI note velocity                                    |
+| `ModWheel`       | Mod wheel, starting at `keyboard.mod_wheel_amount`    |
+| `Aftertouch`     | Channel aftertouch, starting at `keyboard.aftertouch_amount` |
+| `VibratoLfo`     | The dedicated vibrato LFO (`[lfo.vibrato]`)           |
+| `Lfo1`           | Assignable LFO 1 (`[lfo.lfo1]`)                       |
+| `Lfo2`           | Assignable LFO 2 (`[lfo.lfo2]`)                       |
+| `AmpEnvelope`    | The amplifier envelope (`[envelope.amp]`)             |
+| `FilterEnvelope` | The filter envelope (`[envelope.filter]`)             |
+| `Envelope1`      | Assignable envelope 1 (`[envelope.envelope1]`)        |
+| `Envelope2`      | Assignable envelope 2 (`[envelope.envelope2]`)        |
+
+Source and destination names are case sensitive.
 
 ## Mixer
 
@@ -209,9 +261,11 @@ Single keyboard table controlling MIDI response and velocity sensitivity.
 |---------------------|---------|---------|-------------------------------------------------------------------|
 | `pitch_bend_range`  | integer | 2-12    | Maximum pitch bend in semitones                                 |
 | `velocity_curve`    | number  | 0.0-1.0 | Velocity response curve (see [Velocity Curve](#velocity-curve)) |
-| `aftertouch_amount` | number  | 0.0-1.0 | Aftertouch modulation depth                                     |
-| `mod_wheel_amount`  | number  | 0.0-1.0 | Modulation wheel depth                                          |
+| `aftertouch_amount` | number  | 0.0-1.0 | Starting value of the Aftertouch modulation source              |
+| `mod_wheel_amount`  | number  | 0.0-1.0 | Starting value of the Mod Wheel modulation source               |
 | `polarity_flipped`  | boolean |         | Invert polarity of all pitch-related inputs                     |
+
+`aftertouch_amount` and `mod_wheel_amount` are the values the Aftertouch and Mod Wheel sources hold when the patch loads. With the default routes, `mod_wheel_amount` sets the vibrato depth and `aftertouch_amount` the oscillator clipper boost, until you move the wheel or press the keys (which overwrite them). They are [performance state fields](#performance-state-fields).
 
 ### Example Keyboard
 
@@ -226,7 +280,7 @@ pitch_bend_range = 12
 
 ## Effects
 
-One table per effect, keyed by name: `[effect.<name>]`. There are 14 effects in total. Each has:
+One table per effect, keyed by name: `[effect.<name>]`. There are 15 effects in total. Each has:
 
 | Field        | Type       | Range   | Description                                                            |
 |--------------|------------|---------|--------------------------------------------------------------------------|
@@ -341,6 +395,8 @@ Some fields reflect live performance state — they are updated in real time by 
 
 - `oscillator.<name>.pitch_bend` — Leave at 0 (overwritten by MIDI pitch bend wheel)
 - `envelope.<name>.sustain_pedal` — Leave as false (overwritten by MIDI sustain pedal)
+- `keyboard.mod_wheel_amount` and `keyboard.aftertouch_amount` — The starting value of the source; overwritten by the first mod wheel or aftertouch message
+- `oscillator.<name>.vibrato_amount` — Leave at 0.0 (replaced while playing by the source routed to `VibratoAmount`)
 - `lfo.<name>.synced_frequency` — Leave at 0.5 (computed at runtime from MIDI clock and `thirty_second_notes`)
 
 ### Key Tracking
@@ -411,6 +467,7 @@ portamento_enabled = true
 portamento_time = 27
 clipper_boost = 0
 pitch_envelope_amount = 0
+vibrato_amount = 0
 
 [oscillator.one]
 fine_tune = 0
@@ -425,6 +482,7 @@ portamento_enabled = true
 portamento_time = 27
 clipper_boost = 0
 pitch_envelope_amount = 0
+vibrato_amount = 0
 
 [oscillator.two]
 fine_tune = 0
@@ -439,6 +497,7 @@ portamento_enabled = true
 portamento_time = 27
 clipper_boost = 0
 pitch_envelope_amount = 0
+vibrato_amount = 0
 
 [oscillator.three]
 fine_tune = 0
@@ -453,12 +512,14 @@ portamento_enabled = false
 portamento_time = 7
 clipper_boost = 0
 pitch_envelope_amount = 0
+vibrato_amount = 0
 
 [filter]
 cutoff_frequency = 8000
 resonance = 0.5
 filter_poles = 4
 key_tracking_amount = 0.8
+cutoff_modulation_amount = 0.25
 
 [envelope.amp]
 attack_ms = 50
@@ -478,36 +539,65 @@ amount = 1
 sustain_pedal = false
 is_inverted = false
 
-[envelope.pitch]
+[envelope.envelope1]
 attack_ms = 1
 decay_ms = 200
 release_ms = 10
 sustain_level = 0
-amount = 0
+amount = 1
 sustain_pedal = false
 is_inverted = false
 
-[lfo.modwheel]
+[envelope.envelope2]
+attack_ms = 1
+decay_ms = 121
+release_ms = 10
+sustain_level = 0
+amount = 1
+sustain_pedal = false
+is_inverted = false
+
+[lfo.vibrato]
 frequency = 5
 synced_frequency = 0.5
 thirty_second_notes = 32
 clock_synced = false
 key_synced = false
 center_value = 1
-range = 0
+range = 1
 phase = 0
 wave_shape = 0
 
-[lfo.filter]
+[lfo.lfo1]
 frequency = 0.1
 synced_frequency = 0.5
 thirty_second_notes = 32
 clock_synced = false
 key_synced = false
 center_value = 0
-range = 0
+range = 2
 phase = 0
 wave_shape = 0
+
+[lfo.lfo2]
+frequency = 0.1
+synced_frequency = 0.5
+thirty_second_notes = 32
+clock_synced = false
+key_synced = false
+center_value = 0.5
+range = 1
+phase = 0
+wave_shape = 0
+
+[mod_matrix.routes]
+Amplifier = "AmpEnvelope"
+FilterCutoffEG = "FilterEnvelope"
+FilterCutoff = "Lfo1"
+Vibrato = "VibratoLfo"
+VibratoAmount = "ModWheel"
+OscPitchEG = "Envelope1"
+OscClipperBoost = "Aftertouch"
 
 [mixer.output]
 level = 0.8
