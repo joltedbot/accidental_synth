@@ -5,6 +5,7 @@ use crate::modules::envelope::{
 };
 use crate::modules::filter::FilterParameters;
 use crate::modules::lfo::LfoParameters;
+use crate::modules::mod_matrix::Destination;
 use crate::modules::oscillator::OscillatorParameters;
 use crate::modules::oscillator::constants::{MAX_CLIP_BOOST, MIN_CLIP_BOOST};
 use crate::synthesizer::constants::{MAX_PITCH_BEND_RANGE, MIN_PITCH_BEND_RANGE};
@@ -370,6 +371,16 @@ pub fn set_module_parameters_from_preset(
         .for_each(|(index, oscillator)| {
             oscillator.assign_from(&preset.oscillators[index]);
         });
+    parameters.mod_matrix.routes.iter().for_each(|route| {
+        if let Some(route_destination) = Destination::from_repr(route.destination.load(Relaxed)) {
+            let source = preset
+                .mod_matrix
+                .source_from_destination(route_destination)
+                .load(Relaxed);
+
+            route.source.store(source, Relaxed);
+        }
+    });
     parameters
         .effects
         .iter()

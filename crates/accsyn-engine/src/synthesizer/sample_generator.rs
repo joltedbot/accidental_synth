@@ -134,6 +134,10 @@ fn generate_audio_samples(
             .set_parameters(&module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize]);
         modules
             .mod_matrix
+            .envelope2
+            .set_parameters(&module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize]);
+        modules
+            .mod_matrix
             .lfo1
             .set_parameters(&module_parameters.lfos[LfoIndex::Lfo1 as usize]);
         modules
@@ -210,9 +214,9 @@ fn generate_audio_samples(
             modules.mod_matrix.envelope1.check_gate(
                 &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize].gate_flag,
             );
-            modules
-                .mod_matrix
-                .check_gate(&module_parameters.mod_matrix.gate_flag);
+            modules.mod_matrix.envelope2.check_gate(
+                &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize].gate_flag,
+            );
 
             modules.mod_matrix.generate();
 

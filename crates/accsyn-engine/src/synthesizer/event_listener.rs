@@ -3,9 +3,10 @@ use crate::modules::oscillator::WaveShape;
 use crate::synthesizer::ModuleParameters;
 use crate::synthesizer::clock::bpm_from_thirty_second_note_duration;
 use crate::synthesizer::constants::{
-    ENVELOPE_INDEX_AMP, ENVELOPE_INDEX_FILTER, ENVELOPE_INDEX_PITCH, LFO_INDEX_LFO1,
-    LFO_INDEX_LFO2, LFO_INDEX_VIBRATO, PATCH_DELETE_FAILURE, PATCH_DELETE_FILE_DOES_NOT_EXIST,
-    PATCH_DELETE_SUCCESS, PATCH_SAVE_ALREADY_EXISTS, PATCH_SAVE_FAILURE, PATCH_SAVE_SUCCESS,
+    ENVELOPE_INDEX_AMP, ENVELOPE_INDEX_FILTER, ENVELOPE_INDEX_LFO1, ENVELOPE_INDEX_LFO2,
+    LFO_INDEX_LFO1, LFO_INDEX_LFO2, LFO_INDEX_VIBRATO, PATCH_DELETE_FAILURE,
+    PATCH_DELETE_FILE_DOES_NOT_EXIST, PATCH_DELETE_SUCCESS, PATCH_SAVE_ALREADY_EXISTS,
+    PATCH_SAVE_FAILURE, PATCH_SAVE_SUCCESS,
 };
 use crate::synthesizer::midi_value_converters::bool_to_normal_value;
 use crate::synthesizer::patches::{Patches, PatchesError, get_module_parameters_from_patch_index};
@@ -289,8 +290,12 @@ pub fn start_update_event_listener(
                             &module_parameters.envelopes[EnvelopeIndex::Filter as usize],
                             milliseconds,
                         ),
-                        ENVELOPE_INDEX_PITCH => set_envelope_attack_time(
+                        ENVELOPE_INDEX_LFO1 => set_envelope_attack_time(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
+                            milliseconds,
+                        ),
+                        ENVELOPE_INDEX_LFO2 => set_envelope_attack_time(
+                            &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
                             milliseconds,
                         ),
                         _ => {
@@ -314,8 +319,12 @@ pub fn start_update_event_listener(
                             &module_parameters.envelopes[EnvelopeIndex::Filter as usize],
                             milliseconds,
                         ),
-                        ENVELOPE_INDEX_PITCH => set_envelope_decay_time(
+                        ENVELOPE_INDEX_LFO1 => set_envelope_decay_time(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
+                            milliseconds,
+                        ),
+                        ENVELOPE_INDEX_LFO2 => set_envelope_decay_time(
+                            &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
                             milliseconds,
                         ),
                         _ => {
@@ -341,8 +350,12 @@ pub fn start_update_event_listener(
                                 level,
                             );
                         }
-                        ENVELOPE_INDEX_PITCH => set_envelope_sustain_level(
+                        ENVELOPE_INDEX_LFO1 => set_envelope_sustain_level(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
+                            level,
+                        ),
+                        ENVELOPE_INDEX_LFO2 => set_envelope_sustain_level(
+                            &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
                             level,
                         ),
                         _ => {
@@ -366,8 +379,12 @@ pub fn start_update_event_listener(
                             &module_parameters.envelopes[EnvelopeIndex::Filter as usize],
                             milliseconds,
                         ),
-                        ENVELOPE_INDEX_PITCH => set_envelope_release_time(
+                        ENVELOPE_INDEX_LFO1 => set_envelope_release_time(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
+                            milliseconds,
+                        ),
+                        ENVELOPE_INDEX_LFO2 => set_envelope_release_time(
+                            &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
                             milliseconds,
                         ),
                         _ => {
@@ -389,8 +406,12 @@ pub fn start_update_event_listener(
                             &module_parameters.envelopes[EnvelopeIndex::Filter as usize],
                             f32::from(is_inverted),
                         ),
-                        ENVELOPE_INDEX_PITCH => set_envelope_inverted(
+                        ENVELOPE_INDEX_LFO1 => set_envelope_inverted(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
+                            f32::from(is_inverted),
+                        ),
+                        ENVELOPE_INDEX_LFO2 => set_envelope_inverted(
+                            &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
                             f32::from(is_inverted),
                         ),
                         _ => {
@@ -842,6 +863,12 @@ pub fn start_update_event_listener(
                     module_parameters
                         .mod_matrix
                         .update_route(destination_index, source_index);
+
+                    if let Err(e) = ui_update_sender
+                        .send(UIUpdates::ModMatrixRoute(destination_index, source_index))
+                    {
+                        log::error!(target: "synthesizer::event_listener", "Failed to send mod matrix routes to the UI: {e}");
+                    }
                 }
             }
         }

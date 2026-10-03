@@ -108,6 +108,8 @@ pub enum UIUpdates {
     KeySync(bool),
     /// Sustain pedal enabled state changed (0.0 or 1.0).
     SustainPedal(f32),
+    /// Mod Matrix Routes Update
+    ModMatrixRoute(i32, i32),
     /// Effect parameters changed (effect index, enabled, param1, param2, param3, param4).
     Effect(i32, bool, f32, f32, f32, f32),
     /// Patch changed — UI should reload all parameter values from the patch at this index.
