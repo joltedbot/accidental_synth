@@ -395,7 +395,7 @@ impl UIModMatrix {
                 .source_from_destination(Destination::OscClipperBoost)
                 .load(Relaxed),
             osc_pwm_source_index: parameters
-                .source_from_destination(Destination::PulseWidthModulation)
+                .source_from_destination(Destination::OscShapeSpecific)
                 .load(Relaxed),
         }
     }

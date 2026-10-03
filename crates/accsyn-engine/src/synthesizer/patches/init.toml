@@ -159,8 +159,8 @@ frequency = 0.1
 thirty_second_notes = 32
 clock_synced = false
 key_synced = false
-center_value = 0.5
-range = 1.0
+center_value = 0.0
+range = 2.0
 phase = 0.0
 wave_shape = 0
 
@@ -307,4 +307,5 @@ Vibrato = "VibratoLfo"
 VibratoAmount = "ModWheel"
 OscPitchEG = "Envelope1"
 OscClipperBoost = "Aftertouch"
+OscShapeSpecific = "Lfo2"
 

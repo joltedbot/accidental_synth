@@ -7,7 +7,7 @@ use crate::modules::envelope::Envelope;
 use crate::modules::lfo::Lfo;
 use serde::{Deserialize, Serialize};
 use std::cmp::PartialEq;
-use std::sync::atomic::{AtomicI32, AtomicU8};
+use std::sync::atomic::AtomicI32;
 use strum::IntoEnumIterator;
 use strum_macros::{EnumCount, EnumIter, FromRepr};
 
@@ -76,6 +76,8 @@ pub enum Destination {
     OscPitchEG,
     /// Oscillator clipper boost modulation destination
     OscClipperBoost,
+    /// Modulate the shape specific modulation destination (ie. Pulse gets PWM)
+    OscShapeSpecific,
 }
 
 /// A single mapping of a modulation source to a destination
@@ -192,11 +194,5 @@ impl ModMatrix {
     /// Set the current normalized mod wheel value
     pub fn set_velocity(&mut self, velocity: f32) {
         self.source_values.velocity = velocity;
-    }
-
-    /// Checks and consumes the gate flag to trigger note-on or note-off transitions.
-    pub fn check_gate(&mut self, gate_flag: &AtomicU8) {
-        self.envelope1.check_gate(gate_flag);
-        self.envelope2.check_gate(gate_flag);
     }
 }

@@ -66,16 +66,26 @@ pub enum CC {
     Oscillator2PitchEnvelopeAmount(u8),
     /// Oscillator 3 pitch envelope amount.
     Oscillator3PitchEnvelopeAmount(u8),
-    /// Pitch envelope attack time
-    PitchEnvelopeAttackTime(u8),
-    /// Pitch envelope decay time
-    PitchEnvelopeDecayTime(u8),
-    /// Pitch envelope sustain level
-    PitchEnvelopeSustainLevel(u8),
-    /// Pitch envelope release time
-    PitchEnvelopeReleaseTime(u8),
-    /// Pitch envelope inversion toggle
-    PitchEnvelopeInverted(u8),
+    /// Envelope 1 attack time
+    Envelope1AttackTime(u8),
+    /// Envelope 1 decay time
+    Envelope1DecayTime(u8),
+    /// Envelope 1 sustain level
+    Envelope1SustainLevel(u8),
+    /// Envelope 1 release time
+    Envelope1ReleaseTime(u8),
+    /// Envelope 1 inversion toggle
+    Envelope1Inverted(u8),
+    /// Envelope 2 attack time
+    Envelope2AttackTime(u8),
+    /// Envelope 2 decay time
+    Envelope2DecayTime(u8),
+    /// Envelope 2 sustain level
+    Envelope2SustainLevel(u8),
+    /// Envelope 2 release time
+    Envelope2ReleaseTime(u8),
+    /// Envelope 2 inversion toggle
+    Envelope2Inverted(u8),
     /// Portamento glide time.
     PortamentoTime(u8),
     /// Toggle oscillator hard sync.
@@ -150,12 +160,22 @@ pub enum CC {
     AmpEGReleaseTime(u8),
     /// Amplitude envelope attack time.
     AmpEGAttackTime(u8),
-    /// Amplitude envelope decay time.
+    /// Vibrato Modulation Source
+    VibratoModSource(u8),
+    /// Filter Cutoff Modulation Source
+    FilterCutoffModSource(u8),
+    /// Oscillator Pitch Modulation Source
+    OscPitchModSource(u8),
+    /// Amplitude envelope attack time.
     AmpEGDecayTime(u8),
     /// Amplitude envelope sustain level.
     AmpEGSustainLevel(u8),
     /// Amplitude envelope inversion toggle.
     AmpEGInverted(u8),
+    /// Osc Clipper Boost Modulation Source
+    OscClipperBoostModSource(u8),
+    /// Osc Shape Specific Modulation Source.
+    OscShapeSpecificModSource(u8),
     /// Filter envelope attack time.
     FilterEnvelopeAttackTime(u8),
     /// Filter envelope decay time.
@@ -170,36 +190,57 @@ pub enum CC {
     FilterEnvelopeAmount(u8),
     /// Filter key tracking amount.
     KeyTrackingAmount(u8),
-    /// Toggle mod wheel lfo clock sync.
-    ModWheelLFOClockSync(u8),
-    /// Mod wheel LFO frequency.
-    ModWheelLFOFrequency(u8),
-    /// Mod wheel LFO center value.
-    ModWheelLFOCenterValue(u8),
-    /// Mod wheel LFO range.
-    ModWheelLFORange(u8),
-    /// Mod wheel LFO waveform shape.
-    ModWheelLFOWaveShape(u8),
-    /// Mod wheel LFO phase offset.
-    ModWheelLFOPhase(u8),
+    /// Toggle LFO2 key sync.
+    LFO2KeySync(u8),
+    /// Toggle LFO2 clock sync.
+    LFO2ClockSync(u8),
+    ///  LFO2 frequency.
+    LFO2Frequency(u8),
+    ///  LFO2 center value.
+    LFO2CenterValue(u8),
+    ///  LFO2 range.
+    LFO2Range(u8),
+    ///  LFO2 waveform shape.
+    LFO2WaveShape(u8),
+    ///  LFO2 phase offset.
+    LFO2Phase(u8),
+    /// Reset mod wheel LFO2 phase to zero.
+    LFO2Reset,
+    /// Toggle Vibrato lfo clock sync.
+    VibratoLFOClockSync(u8),
+    /// Vibrato LFO frequency.
+    VibratoLFOFrequency(u8),
+    /// Vibrato LFO center value.
+    VibratoLFOCenterValue(u8),
+    /// Vibrato LFO range.
+    VibratoLFORange(u8),
+    /// Vibrato LFO waveform shape.
+    VibratoLFOWaveShape(u8),
+    /// Vibrato LFO phase offset.
+    VibratoLFOPhase(u8),
     /// Reset mod wheel LFO phase to zero.
-    ModWheelLFOReset,
-    /// Filter modulation LFO frequency.
-    FilterModLFOFrequency(u8),
-    /// Filter modulation LFO amount.
-    FilterModLFOAmount(u8),
-    /// Filter modulation LFO waveform shape.
-    FilterModLFOWaveShape(u8),
-    /// Filter modulation LFO phase offset.
-    FilterModLFOPhase(u8),
-    /// Reset filter modulation LFO phase to zero.
-    FilterModLFOReset,
-    /// Toggle filter lfo clock sync.
-    FilterModLFOClockSync(u8),
-    /// Toggle filter lfo key sync.
-    FilterModLFOKeySync(u8),
-    /// Toggle filter lfo key sync.
-    ModWheelLFOKeySync(u8),
+    VibratoLFOReset,
+    /// Toggle Vibrato lfo key sync.
+    VibratoLFOKeySync(u8),
+    /// LFO1 frequency.
+    LFO1Frequency(u8),
+    /// LFO1 amount.
+    FilterModAmount(u8),
+    /// LFO1 waveform shape.
+    LFO1WaveShape(u8),
+    /// LFO1 phase offset.
+    LFO1Phase(u8),
+    /// Reset LFO 1 phase to zero.
+    LFO1Reset,
+    /// Toggle LFO1 clock sync.
+    LFO1ClockSync(u8),
+    /// Toggle LFO 1 key sync.
+    LFO1KeySync(u8),
+    ///  LFO1 range.
+    LFO1Range(u8),
+    ///  LFO1 center value.
+    LFO1CenterValue(u8),
+
     /// Turn off all currently sounding notes.
     AllNotesOff,
 }

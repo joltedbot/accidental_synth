@@ -81,133 +81,133 @@ The effects midi CC values are controlled by their own midi channel configuable 
 
 ## Control Number Information
 
-| Control # | Function                             | Transmitted (Y/N) | Recognized (Y/N) | Remarks                             |
-|-----------|--------------------------------------|-------------------|------------------|-------------------------------------|
-| 0         | Bank Select (MSB)                    | N                 | N                |                                     |
-| 1         | Modulation Wheel (MSB)               | N                 | Y                | Controls Pitch Modulation LFO depth |
-| 2         | Breath Controller (MSB)              | N                 | N                |                                     |
-| 3         | Velocity Curve                       | N                 | Y                |                                     |
-| 4         | Foot Controller (MSB)                | N                 | N                |                                     |
-| 5         | Pitch Bend Range                     | N                 | Y                |                                     |
-| 6         |                                      | N                 | N                |                                     |
-| 7         | Master Volume                        | N                 | Y                |                                     |
-| 8         | Mute                                 | N                 | Y                |                                     |
-| 9         |                                      | N                 | N                |                                     |
-| 10        | Stereo Balance                       | N                 | Y                |                                     |
-| 11        |                                      | N                 | N                |                                     |
-| 12        | Sub Oscillator Shape Parameter 1     | N                 | Y                |                                     |
-| 13        | Sub Oscillator Shape Parameter 2     | N                 | Y                |                                     |
-| 14        | Oscillator 1 Shape Parameter 1       | N                 | Y                |                                     |
-| 15        | Oscillator 1 Shape Parameter 2       | N                 | Y                |                                     |
-| 16        | Oscillator 2 Shape Parameter 1       | N                 | Y                |                                     |
-| 17        | Oscillator 2 Shape Parameter 2       | N                 | Y                |                                     |
-| 18        | Oscillator 3 Shape Parameter 1       | N                 | Y                |                                     |
-| 19        | Oscillator 3 Shape Parameter 2       | N                 | Y                |                                     |
-| 20        | Oscillator Key Sync Enabled          | N                 | Y                |                                     |
-| 21        | Sub Oscillator Pitch Envelope Amount | N                 | Y                |                                     |
-| 22        | Oscillator 1 Pitch Envelope Amount   | N                 | Y                |                                     |
-| 23        | Oscillator 2 Pitch Envelope Amount   | N                 | Y                |                                     |
-| 24        | Oscillator 3 Pitch Envelope Amount   | N                 | Y                |                                     |
-| 25        | Pitch Envelope Attack Time           | N                 | Y                |                                     |
-| 26        | Pitch Envelope Decay Time            | N                 | Y                |                                     |
-| 27        | Pitch Envelope Sustain Level         | N                 | Y                |                                     |
-| 28        | Pitch Envelope Release Time          | N                 | Y                |                                     |
-| 29        | Pitch Envelope Inverted              | N                 | Y                |                                     |
-| 30        |                                      | N                 | N                |                                     |
-| 31        |                                      | N                 | N                |                                     |
-| 32        |                                      | N                 | N                |                                     |
-| 33        |                                      | N                 | N                |                                     |
-| 34        |                                      | N                 | N                |                                     |
-| 35        |                                      | N                 | N                |                                     |
-| 36        |                                      | N                 | N                |                                     |
-| 37        | Portamento Time                      | N                 | Y                |                                     |
-| 38        | Oscillator Hard Sync                 | N                 | Y                |                                     |
-| 39        | Channel Volume (LSB)                 | N                 | N                |                                     |
-| 40        | Sub Oscillator Shape                 | N                 | Y                |                                     |
-| 41        | Oscillator 1 Shape                   | N                 | Y                |                                     |
-| 42        | Oscillator 2 Shape                   | N                 | Y                |                                     |
-| 43        | Oscillator 3 Shape                   | N                 | Y                |                                     |
-| 44        | Sub Oscillator Coarse Tune           | N                 | Y                |                                     |
-| 45        | Oscillator 1 Coarse Tune             | N                 | Y                |                                     |
-| 46        | Oscillator 2 Coarse Tune             | N                 | Y                |                                     |
-| 47        | Oscillator 3 Coarse Tune             | N                 | Y                |                                     |
-| 48        | Sub Oscillator Fine Tune             | N                 | Y                |                                     |
-| 49        | Oscillator 1 Fine Tune               | N                 | Y                |                                     |
-| 50        | Oscillator 2 Fine Tune               | N                 | Y                |                                     |
-| 51        | Oscillator 3 Fine Tune               | N                 | Y                |                                     |
-| 52        | Sub Oscillator Level                 | N                 | Y                |                                     |
-| 53        | Oscillator 1 Level                   | N                 | Y                |                                     |
-| 54        | Oscillator 2 Level                   | N                 | Y                |                                     |
-| 55        | Oscillator 3 Level                   | N                 | Y                |                                     |
-| 56        | Sub Oscillator Mute                  | N                 | Y                |                                     |
-| 57        | Oscillator 1 Mute                    | N                 | Y                |                                     |
-| 58        | Oscillator 2 Mute                    | N                 | Y                |                                     |
-| 59        | Oscillator 3 Mute                    | N                 | Y                |                                     |
-| 60        | Sub Oscillator Balance               | N                 | Y                |                                     |
-| 61        | Oscillator 1 Balance                 | N                 | Y                |                                     |
-| 62        | Oscillator 2 Balance                 | N                 | Y                |                                     |
-| 63        | Oscillator 3 Balance                 | N                 | Y                |                                     |
-| 64        | Sustain Pedal                        | N                 | Y                |                                     |
-| 65        | Portamento On/Off                    | N                 | Y                |                                     |
-| 66        | Sub Oscillator Clip Boost            | N                 | Y                |                                     |
-| 67        | Oscillator 1 Clip Boost              | N                 | Y                |                                     |
-| 68        | Oscillator 2 Clip Boost              | N                 | Y                |                                     |
-| 69        | Oscillator 3 Clip Boost              | N                 | Y                |                                     |
-| 70        | Filter Poles                         | N                 | Y                |                                     |
-| 71        | Filter Resonance                     | N                 | Y                |                                     |
-| 72        | Amp Envelope Release Time            | N                 | Y                |                                     |
-| 73        | Amp Envelope Attack Time             | N                 | Y                |                                     |
-| 74        | Filter Cutoff                        | N                 | Y                |                                     |
-| 75        | Amp Envelope Decay Time              | N                 | Y                |                                     |
-| 76        |                                      | N                 | N                |                                     |
-| 77        |                                      | N                 | N                |                                     |
-| 78        |                                      | N                 | N                |                                     |
-| 79        | Amp Envelope Sustain Level           | N                 | Y                |                                     |
-| 80        | Amp Envelope Inverted                | N                 | Y                |                                     |
-| 81        |                                      | N                 | N                |                                     |
-| 82        |                                      | N                 | N                |                                     |
-| 83        |                                      | N                 | N                |                                     |
-| 84        |                                      | N                 | N                |                                     |
-| 85        | Filter Envelope Attack Time          | N                 | Y                |                                     |
-| 86        | Filter Envelope Decay Time           | N                 | Y                |                                     |
-| 87        | Filter Envelope Sustain Level        | N                 | Y                |                                     |
-| 88        | Filter Envelope Release Time         | N                 | Y                |                                     |
-| 89        | Filter Envelope Inverted             | N                 | Y                |                                     |
-| 90        | Filter Envelope Amount               | N                 | Y                |                                     |
-| 91        | Key Tracking Amount                  | N                 | Y                |                                     |
-| 92        |                                      | N                 | N                |                                     |
-| 93        |                                      | N                 | N                |                                     |
-| 94        |                                      | N                 | N                |                                     |
-| 95        |                                      | N                 | N                |                                     |
-| 96        |                                      | N                 | N                |                                     |
-| 97        |                                      | N                 | N                |                                     |
-| 98        |                                      | N                 | N                |                                     |
-| 99        |                                      | N                 | N                |                                     |
-| 100       | Mod Wheel LFO Key Sync               | N                 | Y                |                                     |
-| 101       | Mod Wheel LFO Clock Sync             | N                 | Y                |                                     |
-| 102       | Mod Wheel LFO Frequency              | N                 | Y                |                                     |
-| 103       | Mod Wheel LFO Center Value           | N                 | Y                |                                     |
-| 104       | Mod Wheel LFO Range                  | N                 | Y                |                                     |
-| 105       | Mod Wheel LFO Wave Shape             | N                 | Y                |                                     |
-| 106       | Mod Wheel LFO Phase                  | N                 | Y                |                                     |
-| 107       | Mod Wheel LFO Reset                  | N                 | Y                |                                     |
-| 108       | Filter Mod LFO Frequency             | N                 | Y                |                                     |
-| 109       | Filter Mod LFO Amount                | N                 | Y                |                                     |
-| 110       | Filter Mod LFO Wave Shape            | N                 | Y                |                                     |
-| 111       | Filter Mod LFO Phase                 | N                 | Y                |                                     |
-| 112       | Filter Mod LFO Reset                 | N                 | Y                |                                     |
-| 113       | Filter Mod LFO Clock Sync            | N                 | Y                |                                     |
-| 114       | Filter Mod LFO Key Sync              | N                 | Y                |                                     |
-| 115       |                                      | N                 | N                |                                     |
-| 116       |                                      | N                 | N                |                                     |
-| 117       |                                      | N                 | N                |                                     |
-| 118       |                                      | N                 | N                |                                     |
-| 119       |                                      | N                 | N                |                                     |
-| 120       | All Sound Off                        | N                 | N                |                                     |
-| 121       | Reset All Controllers                | N                 | N                |                                     |
-| 122       | Local Control On/Off                 | N                 | N                |                                     |
-| 123       | All Notes Off                        | N                 | Y                |                                     |
-| 124       | Omni Mode Off                        | N                 | N                |                                     |
-| 125       | Omni Mode On                         | N                 | N                |                                     |
-| 126       | Poly Mode Off                        | N                 | N                |                                     |
-| 127       | Poly Mode On                         | N                 | N                |                                     |
+| Control # | Function                             | Transmitted (Y/N) | Recognized (Y/N) | Remarks                                                     |
+|-----------|--------------------------------------|-------------------|------------------|-------------------------------------------------------------|
+| 0         | Bank Select (MSB)                    | N                 | N                |                                                             |
+| 1         | Modulation Wheel (MSB)               | N                 | Y                | Controls Pitch Modulation LFO depth                         |
+| 2         | Breath Controller (MSB)              | N                 | N                |                                                             |
+| 3         | Velocity Curve                       | N                 | Y                |                                                             |
+| 4         | Foot Controller (MSB)                | N                 | N                |                                                             |
+| 5         | Pitch Bend Range                     | N                 | Y                |                                                             |
+| 6         |                                      | N                 | N                |                                                             |
+| 7         | Master Volume                        | N                 | Y                |                                                             |
+| 8         | Mute                                 | N                 | Y                |                                                             |
+| 9         |                                      | N                 | N                |                                                             |
+| 10        | Stereo Balance                       | N                 | Y                |                                                             |
+| 11        |                                      | N                 | N                |                                                             |
+| 12        | Sub Oscillator Shape Parameter 1     | N                 | Y                |                                                             |
+| 13        | Sub Oscillator Shape Parameter 2     | N                 | Y                |                                                             |
+| 14        | Oscillator 1 Shape Parameter 1       | N                 | Y                |                                                             |
+| 15        | Oscillator 1 Shape Parameter 2       | N                 | Y                |                                                             |
+| 16        | Oscillator 2 Shape Parameter 1       | N                 | Y                |                                                             |
+| 17        | Oscillator 2 Shape Parameter 2       | N                 | Y                |                                                             |
+| 18        | Oscillator 3 Shape Parameter 1       | N                 | Y                |                                                             |
+| 19        | Oscillator 3 Shape Parameter 2       | N                 | Y                |                                                             |
+| 20        | Oscillator Key Sync Enabled          | N                 | Y                |                                                             |
+| 21        | Sub Oscillator Pitch Envelope Amount | N                 | Y                |                                                             |
+| 22        | Oscillator 1 Pitch Envelope Amount   | N                 | Y                |                                                             |
+| 23        | Oscillator 2 Pitch Envelope Amount   | N                 | Y                |                                                             |
+| 24        | Oscillator 3 Pitch Envelope Amount   | N                 | Y                |                                                             |
+| 25        | Envelope 1 Attack Time               | N                 | Y                |                                                             |
+| 26        | Envelope 1 Decay Time                | N                 | Y                |                                                             |
+| 27        | Envelope 1 Sustain Level             | N                 | Y                |                                                             |
+| 28        | Envelope 1 Release Time              | N                 | Y                |                                                             |
+| 29        | Envelope 1 Inverted                  | N                 | Y                |                                                             |
+| 30        | Envelope 2 Attack Time               | N                 | Y                |                                                             |
+| 31        | Envelope 2 Decay Time                | N                 | Y                |                                                             |
+| 32        | Envelope 2 Sustain Level             | N                 | Y                |                                                             |
+| 33        | Envelope 2 Release Time              | N                 | Y                |                                                             |
+| 34        | Envelope 2 Inverted                  | N                 | Y                |                                                             |
+| 35        |                                      | N                 | N                |                                                             |
+| 36        |                                      | N                 | N                |                                                             |
+| 37        | Portamento Time                      | N                 | Y                |                                                             |
+| 38        | Oscillator Hard Sync                 | N                 | Y                |                                                             |
+| 39        |                                      | N                 | N                |                                                             |
+| 40        | Sub Oscillator Shape                 | N                 | Y                |                                                             |
+| 41        | Oscillator 1 Shape                   | N                 | Y                |                                                             |
+| 42        | Oscillator 2 Shape                   | N                 | Y                |                                                             |
+| 43        | Oscillator 3 Shape                   | N                 | Y                |                                                             |
+| 44        | Sub Oscillator Coarse Tune           | N                 | Y                |                                                             |
+| 45        | Oscillator 1 Coarse Tune             | N                 | Y                |                                                             |
+| 46        | Oscillator 2 Coarse Tune             | N                 | Y                |                                                             |
+| 47        | Oscillator 3 Coarse Tune             | N                 | Y                |                                                             |
+| 48        | Sub Oscillator Fine Tune             | N                 | Y                |                                                             |
+| 49        | Oscillator 1 Fine Tune               | N                 | Y                |                                                             |
+| 50        | Oscillator 2 Fine Tune               | N                 | Y                |                                                             |
+| 51        | Oscillator 3 Fine Tune               | N                 | Y                |                                                             |
+| 52        | Sub Oscillator Level                 | N                 | Y                |                                                             |
+| 53        | Oscillator 1 Level                   | N                 | Y                |                                                             |
+| 54        | Oscillator 2 Level                   | N                 | Y                |                                                             |
+| 55        | Oscillator 3 Level                   | N                 | Y                |                                                             |
+| 56        | Sub Oscillator Mute                  | N                 | Y                |                                                             |
+| 57        | Oscillator 1 Mute                    | N                 | Y                |                                                             |
+| 58        | Oscillator 2 Mute                    | N                 | Y                |                                                             |
+| 59        | Oscillator 3 Mute                    | N                 | Y                |                                                             |
+| 60        | Sub Oscillator Balance               | N                 | Y                |                                                             |
+| 61        | Oscillator 1 Balance                 | N                 | Y                |                                                             |
+| 62        | Oscillator 2 Balance                 | N                 | Y                |                                                             |
+| 63        | Oscillator 3 Balance                 | N                 | Y                |                                                             |
+| 64        | Sustain Pedal                        | N                 | Y                |                                                             |
+| 65        | Portamento On/Off                    | N                 | Y                |                                                             |
+| 66        | Sub Oscillator Clip Boost            | N                 | Y                |                                                             |
+| 67        | Oscillator 1 Clip Boost              | N                 | Y                |                                                             |
+| 68        | Oscillator 2 Clip Boost              | N                 | Y                |                                                             |
+| 69        | Oscillator 3 Clip Boost              | N                 | Y                |                                                             |
+| 70        | Filter Poles                         | N                 | Y                |                                                             |
+| 71        | Filter Resonance                     | N                 | Y                |                                                             |
+| 72        | Amp Envelope Release Time            | N                 | Y                |                                                             |
+| 73        | Amp Envelope Attack Time             | N                 | Y                |                                                             |
+| 74        | Filter Cutoff                        | N                 | Y                |                                                             |
+| 75        | Amp Envelope Decay Time              | N                 | Y                |                                                             |
+| 76        | Vibrato Modulation Source            | N                 | Y                |                                                             |
+| 77        | Filter Cutoff Modulation Source      | N                 | Y                | Seprate from the filter envelope                            |
+| 78        | Oscillator Pitch Modulation Source   | N                 | Y                | Separate from Vibrato. Defaults to Pitch Envelope           |
+| 79        | Amp Envelope Sustain Level           | N                 | Y                |                                                             |
+| 80        | Amp Envelope Inverted                | N                 | Y                |                                                             |
+| 81        | Osc Clipper Boost Modulation Source  | N                 | Y                |                                                             |
+| 82        | Osc Shape Specific Modulation Source | N                 | Y                | Effect differs depending on the Wave Shape. Pulse gets PWM. |
+| 83        |                                      | N                 | N                |                                                             |
+| 84        |                                      | N                 | N                |                                                             |
+| 85        | Filter Envelope Attack Time          | N                 | Y                |                                                             |
+| 86        | Filter Envelope Decay Time           | N                 | Y                |                                                             |
+| 87        | Filter Envelope Sustain Level        | N                 | Y                |                                                             |
+| 88        | Filter Envelope Release Time         | N                 | Y                |                                                             |
+| 89        | Filter Envelope Inverted             | N                 | Y                |                                                             |
+| 90        | Filter Envelope Amount               | N                 | Y                |                                                             |
+| 91        | Key Tracking Amount                  | N                 | Y                |                                                             |
+| 92        | LFO 2 Frequency                      | N                 | N                |                                                             |
+| 93        | LFO 2 Wave Shape                     | N                 | Y                |                                                             |
+| 94        | LFO 2 Phase                          | N                 | Y                |                                                             |
+| 95        | LFO 2 Reset                          | N                 | Y                |                                                             |
+| 96        | LFO 2 Clock Sync                     | N                 | Y                |                                                             |
+| 97        | LFO 2 Key Sync                       | N                 | Y                |                                                             |
+| 98        | LFO 2 Range                          | N                 | Y                |                                                             |
+| 99        | LFO 2 Center Value                   | N                 | Y                |                                                             |
+| 100       | Vibrato LFO Key Sync                 | N                 | Y                |                                                             |
+| 101       | Vibrato LFO Clock Sync               | N                 | Y                |                                                             |
+| 102       | Vibrato LFO Frequency                | N                 | Y                |                                                             |
+| 103       | Vibrato LFO Center Value             | N                 | Y                |                                                             |
+| 104       | Vibrato LFO Range                    | N                 | Y                |                                                             |
+| 105       | Vibrato LFO Wave Shape               | N                 | Y                |                                                             |
+| 106       | Vibrato LFO Phase                    | N                 | Y                |                                                             |
+| 107       | Vibrato LFO Reset                    | N                 | Y                |                                                             |
+| 108       | LFO 1 Frequency                      | N                 | Y                |                                                             |
+| 109       | Filter Modulation Amount             | N                 | Y                |                                                             |
+| 110       | LFO 1 Wave Shape                     | N                 | Y                |                                                             |
+| 111       | LFO 1 Phase                          | N                 | Y                |                                                             |
+| 112       | LFO 1 Reset                          | N                 | Y                |                                                             |
+| 113       | LFO 1 Clock Sync                     | N                 | Y                |                                                             |
+| 114       | LFO 1 Key Sync                       | N                 | Y                |                                                             |
+| 115       | LFO 1 Range                          | N                 | Y                |                                                             |
+| 116       | LFO 1 CenterValue                    | N                 | Y                |                                                             |
+| 117       |                                      | N                 | N                |                                                             |
+| 118       |                                      | N                 | N                |                                                             |
+| 119       |                                      | N                 | N                |                                                             |
+| 120       | All Sound Off                        | N                 | N                |                                                             |
+| 121       | Reset All Controllers                | N                 | N                |                                                             |
+| 122       | Local Control On/Off                 | N                 | N                |                                                             |
+| 123       | All Notes Off                        | N                 | Y                |                                                             |
+| 124       | Omni Mode Off                        | N                 | N                |                                                             |
+| 125       | Omni Mode On                         | N                 | N                |                                                             |
+| 126       | Poly Mode Off                        | N                 | N                |                                                             |
+| 127       | Poly Mode On                         | N                 | N                |                                                             |

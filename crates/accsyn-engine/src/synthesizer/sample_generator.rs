@@ -177,7 +177,7 @@ fn generate_audio_samples(
             .load(Relaxed);
         let pwm_source = module_parameters
             .mod_matrix
-            .source_from_destination(Destination::PulseWidthModulation)
+            .source_from_destination(Destination::OscShapeSpecific)
             .load(Relaxed);
         let vibrato_source = module_parameters
             .mod_matrix

@@ -477,6 +477,9 @@ pub fn start_ui_update_listener(
                         7 => {
                             mod_matrix_values.osc_clipper_boost_source_index = source;
                         }
+                        8 => {
+                            mod_matrix_values.osc_pwm_source_index = source;
+                        }
                         _ => continue,
                     }
 

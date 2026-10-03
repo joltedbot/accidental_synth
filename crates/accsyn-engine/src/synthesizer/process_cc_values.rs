@@ -1,3 +1,4 @@
+use crate::modules::mod_matrix::{Destination, Source};
 use crate::synthesizer::midi_value_converters::midi_value_to_bool;
 use crate::synthesizer::set_parameters::{
     set_effect_is_enabled, set_effect_parameter, set_envelope_amount, set_envelope_attack_time,
@@ -20,6 +21,7 @@ use accsyn_core::ui_events::UIUpdates;
 use crossbeam_channel::Sender;
 use std::sync::Arc;
 use std::sync::atomic::Ordering::Relaxed;
+use strum::EnumCount;
 
 // This function has to match every CC value, so it is going to be very long.
 #[allow(clippy::too_many_lines)]
@@ -197,7 +199,7 @@ pub fn process_midi_input_cc_values(
                 oscillator_index,
             );
         }
-        CC::PitchEnvelopeAttackTime(value) => {
+        CC::Envelope1AttackTime(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_attack_time(
                 &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
@@ -208,7 +210,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::EnvelopeAttackTime(EnvelopeIndex::Envelope1 as i32, normal_value),
             );
         }
-        CC::PitchEnvelopeDecayTime(value) => {
+        CC::Envelope1DecayTime(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_decay_time(
                 &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
@@ -219,7 +221,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::EnvelopeDecayTime(EnvelopeIndex::Envelope1 as i32, normal_value),
             );
         }
-        CC::PitchEnvelopeSustainLevel(value) => {
+        CC::Envelope1SustainLevel(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_sustain_level(
                 &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
@@ -230,7 +232,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::EnvelopeSustainLevel(EnvelopeIndex::Envelope1 as i32, normal_value),
             );
         }
-        CC::PitchEnvelopeReleaseTime(value) => {
+        CC::Envelope1ReleaseTime(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_release_time(
                 &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
@@ -241,12 +243,65 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::EnvelopeReleaseTime(EnvelopeIndex::Envelope1 as i32, normal_value),
             );
         }
-        CC::PitchEnvelopeInverted(value) => {
+        CC::Envelope1Inverted(value) => {
             let normal_value = normalize_midi_value(value);
             midi_messages::update_envelope_inverted(
                 module_parameters,
                 ui_update_sender,
                 EnvelopeIndex::Envelope1,
+                normal_value,
+            );
+        }
+        CC::Envelope2AttackTime(value) => {
+            let normal_value = normalize_midi_value(value);
+            set_envelope_attack_time(
+                &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
+                normal_value,
+            );
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::EnvelopeAttackTime(EnvelopeIndex::Envelope2 as i32, normal_value),
+            );
+        }
+        CC::Envelope2DecayTime(value) => {
+            let normal_value = normalize_midi_value(value);
+            set_envelope_decay_time(
+                &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
+                normal_value,
+            );
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::EnvelopeDecayTime(EnvelopeIndex::Envelope2 as i32, normal_value),
+            );
+        }
+        CC::Envelope2SustainLevel(value) => {
+            let normal_value = normalize_midi_value(value);
+            set_envelope_sustain_level(
+                &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
+                normal_value,
+            );
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::EnvelopeSustainLevel(EnvelopeIndex::Envelope2 as i32, normal_value),
+            );
+        }
+        CC::Envelope2ReleaseTime(value) => {
+            let normal_value = normalize_midi_value(value);
+            set_envelope_release_time(
+                &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
+                normal_value,
+            );
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::EnvelopeReleaseTime(EnvelopeIndex::Envelope2 as i32, normal_value),
+            );
+        }
+        CC::Envelope2Inverted(value) => {
+            let normal_value = normalize_midi_value(value);
+            midi_messages::update_envelope_inverted(
+                module_parameters,
+                ui_update_sender,
+                EnvelopeIndex::Envelope2,
                 normal_value,
             );
         }
@@ -599,6 +654,60 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::EnvelopeDecayTime(EnvelopeIndex::Amp as i32, normal_value),
             );
         }
+        CC::VibratoModSource(value) => {
+            let normal_value = normalize_midi_value(value);
+            // Source count is a small fixed number that fits well within an f32
+            #[allow(clippy::cast_precision_loss)]
+            let source_index = normal_value * (Source::COUNT as f32 - 1.0);
+            #[allow(clippy::cast_possible_truncation)]
+            let source = Source::from_repr(source_index as i32).unwrap_or_default() as i32;
+            let destination = Destination::VibratoAmount as i32;
+
+            module_parameters
+                .mod_matrix
+                .update_route(destination, source);
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::ModMatrixRoute(destination, source),
+            );
+        }
+        CC::FilterCutoffModSource(value) => {
+            let normal_value = normalize_midi_value(value);
+            // Source count is a small fixed number that fits well within an f32
+            #[allow(clippy::cast_precision_loss)]
+            let source_index = normal_value * (Source::COUNT as f32 - 1.0);
+            #[allow(clippy::cast_possible_truncation)]
+            let source = Source::from_repr(source_index as i32).unwrap_or_default() as i32;
+            let destination = Destination::FilterCutoff as i32;
+
+            module_parameters
+                .mod_matrix
+                .update_route(destination, source);
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::ModMatrixRoute(destination, source),
+            );
+        }
+        CC::OscPitchModSource(value) => {
+            let normal_value = normalize_midi_value(value);
+            // Source count is a small fixed number that fits well within an f32
+            #[allow(clippy::cast_precision_loss)]
+            let source_index = normal_value * (Source::COUNT as f32 - 1.0);
+            #[allow(clippy::cast_possible_truncation)]
+            let source = Source::from_repr(source_index as i32).unwrap_or_default() as i32;
+            let destination = Destination::OscPitchEG as i32;
+
+            module_parameters
+                .mod_matrix
+                .update_route(destination, source);
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::ModMatrixRoute(destination, source),
+            );
+        }
         CC::AmpEGSustainLevel(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_sustain_level(
@@ -618,6 +727,42 @@ pub fn process_midi_input_cc_values(
                 ui_update_sender,
                 EnvelopeIndex::Amp,
                 normal_value,
+            );
+        }
+        CC::OscClipperBoostModSource(value) => {
+            let normal_value = normalize_midi_value(value);
+            // Source count is a small fixed number that fits well within an f32
+            #[allow(clippy::cast_precision_loss)]
+            let source_index = normal_value * (Source::COUNT as f32 - 1.0);
+            #[allow(clippy::cast_possible_truncation)]
+            let source = Source::from_repr(source_index as i32).unwrap_or_default() as i32;
+            let destination = Destination::OscClipperBoost as i32;
+
+            module_parameters
+                .mod_matrix
+                .update_route(destination, source);
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::ModMatrixRoute(destination, source),
+            );
+        }
+        CC::OscShapeSpecificModSource(value) => {
+            let normal_value = normalize_midi_value(value);
+            // Source count is a small fixed number that fits well within an f32
+            #[allow(clippy::cast_precision_loss)]
+            let source_index = normal_value * (Source::COUNT as f32 - 1.0);
+            #[allow(clippy::cast_possible_truncation)]
+            let source = Source::from_repr(source_index as i32).unwrap_or_default() as i32;
+            let destination = Destination::OscShapeSpecific as i32;
+
+            module_parameters
+                .mod_matrix
+                .update_route(destination, source);
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::ModMatrixRoute(destination, source),
             );
         }
         CC::FilterEnvelopeAttackTime(value) => {
@@ -692,7 +837,20 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::FilterKeyTracking(normal_value),
             );
         }
-        CC::ModWheelLFOClockSync(value) => {
+        CC::VibratoLFOKeySync(value) => {
+            let is_enabled = midi_value_to_bool(value);
+
+            set_lfo_key_sync(
+                &module_parameters.lfos[LfoIndex::Vibrato as usize],
+                is_enabled,
+            );
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::LFOKeySync(LfoIndex::Vibrato as i32, is_enabled),
+            );
+        }
+        CC::VibratoLFOClockSync(value) => {
             let is_enabled = midi_value_to_bool(value);
 
             set_lfo_clock_sync(
@@ -705,7 +863,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::LFOClockSync(LfoIndex::Vibrato as i32, is_enabled),
             );
         }
-        CC::ModWheelLFOFrequency(value) => {
+        CC::VibratoLFOFrequency(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_frequency(
                 &module_parameters.lfos[LfoIndex::Vibrato as usize],
@@ -717,21 +875,22 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::LFOFrequency(LfoIndex::Vibrato as i32, normal_value),
             );
         }
-        CC::ModWheelLFOCenterValue(value) => {
+
+        CC::VibratoLFOCenterValue(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_center_value(
                 &module_parameters.lfos[LfoIndex::Vibrato as usize],
                 normal_value,
             );
         }
-        CC::ModWheelLFORange(value) => {
+        CC::VibratoLFORange(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_range(
                 &module_parameters.lfos[LfoIndex::Vibrato as usize],
                 normal_value,
             );
         }
-        CC::ModWheelLFOWaveShape(value) => {
+        CC::VibratoLFOWaveShape(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_wave_shape(
                 &module_parameters.lfos[LfoIndex::Vibrato as usize],
@@ -743,7 +902,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::LFOWaveShape(LfoIndex::Vibrato as i32, normal_value),
             );
         }
-        CC::ModWheelLFOPhase(value) => {
+        CC::VibratoLFOPhase(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_phase(
                 &module_parameters.lfos[LfoIndex::Vibrato as usize],
@@ -755,14 +914,14 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::LFOPhase(LfoIndex::Vibrato as i32, normal_value),
             );
         }
-        CC::ModWheelLFOReset => {
+        CC::VibratoLFOReset => {
             set_lfo_phase_reset(&module_parameters.lfos[LfoIndex::Vibrato as usize]);
             midi_messages::send_ui_update(
                 ui_update_sender,
                 UIUpdates::LFOPhase(LfoIndex::Vibrato as i32, Defaults::LFO_PHASE),
             );
         }
-        CC::FilterModLFOFrequency(value) => {
+        CC::LFO1Frequency(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_frequency(
                 &module_parameters.lfos[LfoIndex::Lfo1 as usize],
@@ -774,7 +933,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::LFOFrequency(LfoIndex::Lfo1 as i32, normal_value),
             );
         }
-        CC::FilterModLFOAmount(value) => {
+        CC::FilterModAmount(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_range(
                 &module_parameters.lfos[LfoIndex::Lfo1 as usize],
@@ -785,7 +944,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::FilterModAmount(normal_value),
             );
         }
-        CC::FilterModLFOWaveShape(value) => {
+        CC::LFO1WaveShape(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_wave_shape(
                 &module_parameters.lfos[LfoIndex::Lfo1 as usize],
@@ -797,7 +956,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::LFOWaveShape(LfoIndex::Lfo1 as i32, normal_value),
             );
         }
-        CC::FilterModLFOPhase(value) => {
+        CC::LFO1Phase(value) => {
             let normal_value = normalize_midi_value(value);
             set_lfo_phase(
                 &module_parameters.lfos[LfoIndex::Lfo1 as usize],
@@ -809,7 +968,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::LFOPhase(LfoIndex::Lfo1 as i32, normal_value),
             );
         }
-        CC::FilterModLFOReset => {
+        CC::LFO1Reset => {
             set_lfo_phase_reset(&module_parameters.lfos[LfoIndex::Lfo1 as usize]);
 
             midi_messages::send_ui_update(
@@ -817,7 +976,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::LFOPhase(LfoIndex::Lfo1 as i32, Defaults::LFO_PHASE),
             );
         }
-        CC::FilterModLFOClockSync(value) => {
+        CC::LFO1ClockSync(value) => {
             let is_enabled = midi_value_to_bool(value);
 
             set_lfo_clock_sync(&module_parameters.lfos[LfoIndex::Lfo1 as usize], is_enabled);
@@ -827,7 +986,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::LFOClockSync(LfoIndex::Lfo1 as i32, is_enabled),
             );
         }
-        CC::FilterModLFOKeySync(value) => {
+        CC::LFO1KeySync(value) => {
             let is_enabled = midi_value_to_bool(value);
 
             set_lfo_key_sync(&module_parameters.lfos[LfoIndex::Lfo1 as usize], is_enabled);
@@ -837,17 +996,96 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::LFOKeySync(LfoIndex::Lfo1 as i32, is_enabled),
             );
         }
-        CC::ModWheelLFOKeySync(value) => {
-            let is_enabled = midi_value_to_bool(value);
-
-            set_lfo_key_sync(
-                &module_parameters.lfos[LfoIndex::Vibrato as usize],
-                is_enabled,
+        CC::LFO1CenterValue(value) => {
+            let normal_value = normalize_midi_value(value);
+            set_lfo_center_value(
+                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
+                normal_value,
+            );
+        }
+        CC::LFO1Range(value) => {
+            let normal_value = normalize_midi_value(value);
+            set_lfo_range(
+                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
+                normal_value,
+            );
+        }
+        CC::LFO2Frequency(value) => {
+            let normal_value = normalize_midi_value(value);
+            set_lfo_frequency(
+                &module_parameters.lfos[LfoIndex::Lfo2 as usize],
+                normal_value,
             );
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFOKeySync(LfoIndex::Vibrato as i32, is_enabled),
+                UIUpdates::LFOFrequency(LfoIndex::Lfo2 as i32, normal_value),
+            );
+        }
+        CC::LFO2WaveShape(value) => {
+            let normal_value = normalize_midi_value(value);
+            set_lfo_wave_shape(
+                &module_parameters.lfos[LfoIndex::Lfo2 as usize],
+                normal_value,
+            );
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::LFOWaveShape(LfoIndex::Lfo2 as i32, normal_value),
+            );
+        }
+        CC::LFO2Phase(value) => {
+            let normal_value = normalize_midi_value(value);
+            set_lfo_phase(
+                &module_parameters.lfos[LfoIndex::Lfo2 as usize],
+                normal_value,
+            );
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::LFOPhase(LfoIndex::Lfo2 as i32, normal_value),
+            );
+        }
+        CC::LFO2Reset => {
+            set_lfo_phase_reset(&module_parameters.lfos[LfoIndex::Lfo2 as usize]);
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::LFOPhase(LfoIndex::Lfo2 as i32, Defaults::LFO_PHASE),
+            );
+        }
+        CC::LFO2ClockSync(value) => {
+            let is_enabled = midi_value_to_bool(value);
+
+            set_lfo_clock_sync(&module_parameters.lfos[LfoIndex::Lfo2 as usize], is_enabled);
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::LFOClockSync(LfoIndex::Lfo2 as i32, is_enabled),
+            );
+        }
+        CC::LFO2KeySync(value) => {
+            let is_enabled = midi_value_to_bool(value);
+
+            set_lfo_key_sync(&module_parameters.lfos[LfoIndex::Lfo2 as usize], is_enabled);
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::LFOKeySync(LfoIndex::Lfo2 as i32, is_enabled),
+            );
+        }
+        CC::LFO2CenterValue(value) => {
+            let normal_value = normalize_midi_value(value);
+            set_lfo_center_value(
+                &module_parameters.lfos[LfoIndex::Lfo2 as usize],
+                normal_value,
+            );
+        }
+        CC::LFO2Range(value) => {
+            let normal_value = normalize_midi_value(value);
+            set_lfo_range(
+                &module_parameters.lfos[LfoIndex::Lfo2 as usize],
+                normal_value,
             );
         }
         CC::AllNotesOff => {
@@ -1620,6 +1858,7 @@ mod tests {
     use crate::synthesizer::constants::MIDI_VALUE_TO_BOOL_SWITCH_ON_VALUE;
     use crate::synthesizer::patches::parse_patch_str;
     use accsyn_core::math::f32s_are_equal;
+    use accsyn_core::parameter_types::NormalizedValue;
     use crossbeam_channel::unbounded;
 
     // An empty patch parses to a full default `ModuleParameters`: every effect present, all
@@ -1708,7 +1947,7 @@ mod tests {
                     effect
                         .parameters
                         .iter()
-                        .map(|parameter| parameter.load())
+                        .map(NormalizedValue::load)
                         .collect()
                 })
                 .collect();
