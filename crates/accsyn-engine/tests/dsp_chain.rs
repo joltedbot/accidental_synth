@@ -25,7 +25,7 @@ fn gate_on_produces_nonzero_audio() {
     for _ in 0..sample_count {
         envelope.check_gate(&params.gate_flag);
         let env_val = envelope.generate();
-        let osc_sample = oscillator.generate(None, None);
+        let osc_sample = oscillator.generate(None, None, None);
         sum_sq += (osc_sample * env_val).powi(2);
     }
 

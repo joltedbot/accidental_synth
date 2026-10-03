@@ -263,7 +263,7 @@ fn adversarial_patch_portamento_time_zero_does_not_produce_non_finite_audio() {
     oscillator.set_parameters(&live.oscillators[0]); // primes recalculate_increment via gate-on
     oscillator.tune(72); // retune while portamento is enabled: exercises recalculate_portamento_increment
 
-    let sample = oscillator.generate(None, None);
+    let sample = oscillator.generate(None, None, None);
     assert!(
         sample.is_finite(),
         "oscillator sample after a portamento retune is not finite ({sample})"
@@ -377,7 +377,7 @@ fn assert_short_audio_burst_is_finite(
     for sample_index in 0..BURST_SAMPLE_COUNT {
         envelope.check_gate(&envelope_parameters.gate_flag);
         let env_val = envelope.generate();
-        let osc_sample = oscillator.generate(None, None);
+        let osc_sample = oscillator.generate(None, None, None);
         assert!(
             env_val.is_finite(),
             "{patch_name}: envelope sample {sample_index} is not finite ({env_val})"
