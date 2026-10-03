@@ -36,12 +36,10 @@ impl GenerateWave for Pulse {
         let sample_rate_f64 = f64::from(self.sample_rate);
         let tone_frequency_f64 = f64::from(tone_frequency);
         let period = sample_rate_f64 / tone_frequency_f64;
-        let normalized_x_increment = DEFAULT_X_INCREMENT / period;
+        let new_x_increment = DEFAULT_X_INCREMENT * f64::from(modulation.unwrap_or(1.0));
+        let normalized_x_increment = new_x_increment / period;
 
-        let duty_cycle = match modulation {
-            Some(modulation) => f64::from(modulation) - OSCILLATOR_MOD_TO_PWM_ADJUSTMENT_FACTOR,
-            None => duty_cycle_from_width(self.width),
-        };
+        let duty_cycle = duty_cycle_from_width(self.width);
 
         if let Some(phase) = self.phase {
             self.x_coordinate = (phase / RADS_PER_CYCLE) * period;
@@ -66,7 +64,7 @@ impl GenerateWave for Pulse {
             normalized_x_increment,
         );
 
-        self.x_coordinate += DEFAULT_X_INCREMENT;
+        self.x_coordinate += new_x_increment;
 
         if tone_frequency_f64 > 0.0 && self.x_coordinate >= period {
             self.x_coordinate -= period;
