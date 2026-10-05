@@ -11,8 +11,8 @@ pub const MIDI_CLOCK_OFF_BPM_VALUE: u16 = 0;
 // Envelope Constants
 pub const ENVELOPE_INDEX_AMP: i32 = 0;
 pub const ENVELOPE_INDEX_FILTER: i32 = 1;
-pub const ENVELOPE_INDEX_LFO1: i32 = 2;
-pub const ENVELOPE_INDEX_LFO2: i32 = 3;
+pub const ENVELOPE_INDEX_ENVELOPE1: i32 = 2;
+pub const ENVELOPE_INDEX_ENVELOPE2: i32 = 3;
 
 // LFO Constants
 pub const LFO_INDEX_VIBRATO: i32 = 0;

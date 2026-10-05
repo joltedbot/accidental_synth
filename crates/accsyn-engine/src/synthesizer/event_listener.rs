@@ -3,7 +3,7 @@ use crate::modules::oscillator::WaveShape;
 use crate::synthesizer::ModuleParameters;
 use crate::synthesizer::clock::bpm_from_thirty_second_note_duration;
 use crate::synthesizer::constants::{
-    ENVELOPE_INDEX_AMP, ENVELOPE_INDEX_FILTER, ENVELOPE_INDEX_LFO1, ENVELOPE_INDEX_LFO2,
+    ENVELOPE_INDEX_AMP, ENVELOPE_INDEX_ENVELOPE1, ENVELOPE_INDEX_ENVELOPE2, ENVELOPE_INDEX_FILTER,
     LFO_INDEX_LFO1, LFO_INDEX_LFO2, LFO_INDEX_VIBRATO, PATCH_DELETE_FAILURE,
     PATCH_DELETE_FILE_DOES_NOT_EXIST, PATCH_DELETE_SUCCESS, PATCH_SAVE_ALREADY_EXISTS,
     PATCH_SAVE_FAILURE, PATCH_SAVE_SUCCESS,
@@ -15,10 +15,10 @@ use crate::synthesizer::set_parameters::{
     set_envelope_decay_time, set_envelope_inverted, set_envelope_release_time,
     set_envelope_sustain_level, set_envelope_sustain_pedal, set_filter_cutoff,
     set_filter_mod_amount, set_filter_poles, set_filter_resonance, set_key_tracking_amount,
-    set_lfo_clock_sync, set_lfo_frequency, set_lfo_key_sync, set_lfo_phase, set_lfo_phase_reset,
-    set_module_parameters_from_preset, set_oscillator_balance, set_oscillator_clip_boost,
-    set_oscillator_course_tune, set_oscillator_fine_tune, set_oscillator_hard_sync,
-    set_oscillator_key_sync, set_oscillator_level, set_oscillator_mute,
+    set_lfo_center_value, set_lfo_clock_sync, set_lfo_frequency, set_lfo_key_sync, set_lfo_phase,
+    set_lfo_phase_reset, set_lfo_range, set_module_parameters_from_preset, set_oscillator_balance,
+    set_oscillator_clip_boost, set_oscillator_course_tune, set_oscillator_fine_tune,
+    set_oscillator_hard_sync, set_oscillator_key_sync, set_oscillator_level, set_oscillator_mute,
     set_oscillator_pitch_envelope_amount, set_oscillator_polarity, set_oscillator_shape_parameter1,
     set_oscillator_shape_parameter2, set_oscillator_soft_clip, set_output_balance,
     set_output_level, set_output_mute, set_pitch_bend_range, set_portamento_enabled,
@@ -290,11 +290,11 @@ pub fn start_update_event_listener(
                             &module_parameters.envelopes[EnvelopeIndex::Filter as usize],
                             milliseconds,
                         ),
-                        ENVELOPE_INDEX_LFO1 => set_envelope_attack_time(
+                        ENVELOPE_INDEX_ENVELOPE1 => set_envelope_attack_time(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
                             milliseconds,
                         ),
-                        ENVELOPE_INDEX_LFO2 => set_envelope_attack_time(
+                        ENVELOPE_INDEX_ENVELOPE2 => set_envelope_attack_time(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
                             milliseconds,
                         ),
@@ -319,11 +319,11 @@ pub fn start_update_event_listener(
                             &module_parameters.envelopes[EnvelopeIndex::Filter as usize],
                             milliseconds,
                         ),
-                        ENVELOPE_INDEX_LFO1 => set_envelope_decay_time(
+                        ENVELOPE_INDEX_ENVELOPE1 => set_envelope_decay_time(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
                             milliseconds,
                         ),
-                        ENVELOPE_INDEX_LFO2 => set_envelope_decay_time(
+                        ENVELOPE_INDEX_ENVELOPE2 => set_envelope_decay_time(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
                             milliseconds,
                         ),
@@ -350,11 +350,11 @@ pub fn start_update_event_listener(
                                 level,
                             );
                         }
-                        ENVELOPE_INDEX_LFO1 => set_envelope_sustain_level(
+                        ENVELOPE_INDEX_ENVELOPE1 => set_envelope_sustain_level(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
                             level,
                         ),
-                        ENVELOPE_INDEX_LFO2 => set_envelope_sustain_level(
+                        ENVELOPE_INDEX_ENVELOPE2 => set_envelope_sustain_level(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
                             level,
                         ),
@@ -379,11 +379,11 @@ pub fn start_update_event_listener(
                             &module_parameters.envelopes[EnvelopeIndex::Filter as usize],
                             milliseconds,
                         ),
-                        ENVELOPE_INDEX_LFO1 => set_envelope_release_time(
+                        ENVELOPE_INDEX_ENVELOPE1 => set_envelope_release_time(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
                             milliseconds,
                         ),
-                        ENVELOPE_INDEX_LFO2 => set_envelope_release_time(
+                        ENVELOPE_INDEX_ENVELOPE2 => set_envelope_release_time(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
                             milliseconds,
                         ),
@@ -406,11 +406,11 @@ pub fn start_update_event_listener(
                             &module_parameters.envelopes[EnvelopeIndex::Filter as usize],
                             f32::from(is_inverted),
                         ),
-                        ENVELOPE_INDEX_LFO1 => set_envelope_inverted(
+                        ENVELOPE_INDEX_ENVELOPE1 => set_envelope_inverted(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
                             f32::from(is_inverted),
                         ),
-                        ENVELOPE_INDEX_LFO2 => set_envelope_inverted(
+                        ENVELOPE_INDEX_ENVELOPE2 => set_envelope_inverted(
                             &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
                             f32::from(is_inverted),
                         ),
@@ -594,7 +594,70 @@ pub fn start_update_event_listener(
                         }
                     }
                 }
+                SynthesizerUpdateEvents::LfoCenterValue(lfo_index, center_value) => {
+                    match lfo_index {
+                        LFO_INDEX_VIBRATO => {
+                            set_lfo_center_value(
+                                &module_parameters.lfos[LfoIndex::Vibrato as usize],
+                                center_value,
+                            );
+                        }
+                        LFO_INDEX_LFO1 => {
+                            set_lfo_center_value(
+                                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
+                                center_value,
+                            );
+                        }
+                        LFO_INDEX_LFO2 => {
+                            set_lfo_center_value(
+                                &module_parameters.lfos[LfoIndex::Lfo2 as usize],
+                                center_value,
+                            );
+                        }
+                        _ => {
+                            log::warn!(
+                                target: "synthesizer::events",
+                                "start_ui_event_listener():SynthesizerUpdateEvents::LfoCenterValue: Invalid LFO index: \
+                                {lfo_index}"
+                            );
+                        }
+                    }
+                    if let Err(e) =
+                        ui_update_sender.send(UIUpdates::LFOCenterValue(lfo_index, center_value))
+                    {
+                        log::error!(target: "synthesizer::event_listener", "Failed to send the LFO center value \
+                        display value to the UI: {e}");
+                    }
+                }
+                SynthesizerUpdateEvents::LfoRange(lfo_index, nomalized_value) => {
+                   let range = match lfo_index {
+                        LFO_INDEX_VIBRATO => {
+                            set_lfo_range(
+                                &module_parameters.lfos[LfoIndex::Vibrato as usize],
+                                nomalized_value,
+                            )
+                        }
+                        LFO_INDEX_LFO1 => {
+                            set_lfo_range(&module_parameters.lfos[LfoIndex::Lfo1 as usize], nomalized_value)
+                        }
+                        LFO_INDEX_LFO2 => {
+                            set_lfo_range(&module_parameters.lfos[LfoIndex::Lfo2 as usize], nomalized_value)
+                        }
+                        _ => {
+                            log::warn!(
+                                target: "synthesizer::events",
+                                "start_ui_event_listener():SynthesizerUpdateEvents::LfoRange: Invalid LFO index: \
+                                {lfo_index}"
+                            );
+                            return;
+                        }
+                    };
 
+                    if let Err(e) = ui_update_sender.send(UIUpdates::LFORange(lfo_index, range)) {
+                        log::error!(target: "synthesizer::event_listener", "Failed to send the LFO range \
+                        display value to the UI: {e}");
+                    }
+                }
                 SynthesizerUpdateEvents::PortamentoEnabled(is_enabled) => {
                     set_portamento_enabled(&module_parameters.oscillators, f32::from(is_enabled));
                 }

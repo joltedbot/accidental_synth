@@ -24,6 +24,8 @@ export struct LFOValues {
     key-synced: bool,
     phase: float,
     wave-shape-index: int,
+    center-value: float,
+    range: float,
 }
 
 export struct EnvelopeValues {
@@ -924,6 +926,83 @@ export component FixedCenterLFOSection inherits VerticalLayout {
                     lfo-key-sync-enabled(is-checked);
                     key-sync-is-checked = is-checked;
                 }
+            }
+        }
+    }
+}
+
+
+export component AdjustableCenterLFOSection inherits VerticalLayout {
+    in property <LFOValues> lfo-values;
+    in property <int> lfo-phase-display: 0;
+    in property <float> lfo-frequency-display: Constant.DEFAULT_LFO_FREQUENCY_NORMAL;
+    in property <float> lfo-center-value-display;
+    in property <float> lfo-range-display;
+
+    property <bool> clock-sync-is-checked: false;
+    property <bool> key-sync-is-checked: false;
+    property <int> gen: PatchState.generation;
+
+    callback lfo-frequency-changed(float);
+    callback lfo-shape-changed(int);
+    callback lfo-phase-changed(float);
+    callback lfo-phase-reset();
+    callback lfo-clock-sync-enabled(bool);
+    callback lfo-key-sync-enabled(bool);
+    callback lfo-center-value-changed(float);
+    callback lfo-range-changed(float);
+
+    fixed-center-base := FixedCenterLFOSection {
+        lfo-values: lfo-values;
+        lfo-phase-display: lfo-phase-display;
+        lfo-frequency-display: lfo-frequency-display;
+
+        lfo-frequency-changed(frequency) => {
+            lfo-frequency-changed(frequency);
+        }
+        lfo-shape-changed(shape) => {
+            lfo-shape-changed(shape);
+        }
+        lfo-phase-changed(phase) => {
+            lfo-phase-changed(phase);
+        }
+        lfo-phase-reset() => {
+            lfo-phase-reset();
+        }
+        lfo-clock-sync-enabled(is-enabled) => {
+            lfo-clock-sync-enabled(is-enabled);
+        }
+        lfo-key-sync-enabled(is-enabled) => {
+            lfo-key-sync-enabled(is-enabled);
+        }
+    }
+
+    HorizontalLayout {
+        alignment: space-evenly;
+
+        center := CenteredParameterSlider {
+            label: Theme.lfo-label-center-value;
+            value: lfo-values.center-value;
+            display-value: floor(lfo-center-value-display*100)/100;
+            value-units: Theme.osc-controls-cents;
+            show-value: true;
+            slider-width: Theme.global-panel-widget-width;
+
+            centered-parameter-slider-changed(center) => {
+                lfo-center-value-changed(center);
+            }
+        }
+
+        range := HorizontalParameterSlider {
+            label: Theme.lfo-label-range;
+            value: lfo-values.range;
+            display-value: floor(lfo-range-display*100)/100;
+            value-units: Theme.osc-controls-cents;
+            show-value: true;
+            slider-width: Theme.global-panel-widget-width;
+
+            horizontal-parameter-slider-changed(range) => {
+                lfo-range-changed(range);
             }
         }
     }

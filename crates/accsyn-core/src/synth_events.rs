@@ -55,6 +55,10 @@ pub enum SynthesizerUpdateEvents {
     LfoClockSyncEnabled(i32, bool),
     /// Toggle the LFO key sync to the clock (LFO index, is synced to midi key press).
     LfoKeySyncEnabled(i32, bool),
+    /// Change LFO Center Value (LFO index, bi-polar normalized value)
+    LfoCenterValue(i32, f32),
+    /// Change LFO range (LFO index, LFO range 0 - 2)
+    LfoRange(i32, f32),
     /// Toggle portamento on/off.
     PortamentoEnabled(bool),
     /// Change portamento glide time (normalized value).

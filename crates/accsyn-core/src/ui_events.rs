@@ -60,6 +60,10 @@ pub enum UIUpdates {
     LFOClockSync(i32, bool),
     /// LFO Key sync switch (LFO Index, bool)
     LFOKeySync(i32, bool),
+    /// LFO Center Value (LFO Index, float)
+    LFOCenterValue(i32, f32),
+    /// LFO Range  (LFO Index, float)
+    LFORange(i32, f32),
     /// Envelope attack time changed (envelope index, normalized value).
     EnvelopeAttackTime(i32, f32),
     /// Envelope decay time changed (envelope index, normalized value).

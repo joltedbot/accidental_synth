@@ -201,6 +201,11 @@ pub(super) fn push_values_to_ui(
         ui.set_lfo2_frequency_display(exponential_curve_lfo_frequency_from_normal_value(
             ui_default_values.lfo2.frequency,
         ));
+        ui.set_lfo1_center_value_display((ui_default_values.lfo1.center_value  * 2.0) - 1.0);
+        ui.set_lfo2_center_value_display((ui_default_values.lfo2.center_value  * 2.0) - 1.0);
+        ui.set_lfo1_range_display(ui_default_values.lfo1.range * Defaults::LFO_MAX_RANGE);
+        ui.set_lfo2_range_display(ui_default_values.lfo2.range * Defaults::LFO_MAX_RANGE);
+
         ui.set_oscillator_values(slint_oscillators_from_oscillators(
             &ui_default_values.oscillators,
         ));
@@ -400,6 +405,8 @@ fn slint_lfo_from_ui_lfo(lfo_values: &UILfo) -> LFOValues {
         key_synced: lfo_values.key_synced,
         phase: lfo_values.phase,
         wave_shape_index: lfo_values.wave_shape_index,
+        center_value: lfo_values.center_value,
+        range: lfo_values.range,
     }
 }
 

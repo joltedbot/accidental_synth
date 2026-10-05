@@ -10,6 +10,7 @@ import {
     VerticalSpacer,
     EnvelopeSection,
     EnvelopeValues,
+    AdjustableCenterLFOSection,
 } from "components.slint";
 import { PatchState, Constant } from "constants.slint";
 import { HorizontalBox, ScrollView, RadioGroup } from "std-widgets.slint";
@@ -33,6 +34,10 @@ export component ModMatrixPanel inherits Panel {
     in property <EnvelopeValues> envelope1-values;
     in property <EnvelopeValues> envelope2-values;
     in property <ModMatrixValues> mod-matrix-values;
+    in property <float> lfo1-center-value-display;
+    in property <float> lfo1-range-display;
+    in property <float> lfo2-center-value-display;
+    in property <float> lfo2-range-display;
 
     callback mod_matrix_route_updated(int, int);
     callback lfo-frequency-changed(int, float);
@@ -46,6 +51,8 @@ export component ModMatrixPanel inherits Panel {
     callback envelope-sustain-changed(int, float);
     callback envelope-release-changed(int, float);
     callback envelope-invert-changed(int, bool);
+    callback lfo-center-value-changed(int, float);
+    callback lfo-range-changed(int, float);
 
     property <int> patch_gen: PatchState.generation;
 
@@ -153,10 +160,12 @@ export component ModMatrixPanel inherits Panel {
                             }
                         }
 
-                        FixedCenterLFOSection {
+                        AdjustableCenterLFOSection {
                             lfo-values: lfo1-values;
                             lfo-phase-display: lfo1-phase-display;
                             lfo-frequency-display: lfo1-frequency-display;
+                            lfo-center-value-display: lfo1-center-value-display;
+                            lfo-range-display: lfo1-range-display;
 
                             lfo-frequency-changed(frequency) => {
                                 lfo-frequency-changed(Constant.LFO_LFO1_INDEX, frequency);
@@ -176,6 +185,12 @@ export component ModMatrixPanel inherits Panel {
                             lfo-key-sync-enabled(is-enabled) => {
                                 lfo-key-sync-enabled(Constant.LFO_LFO1_INDEX, is-enabled);
                             }
+                            lfo-center-value-changed(center) => {
+                                lfo-center-value-changed(Constant.LFO_LFO1_INDEX, center);
+                            }
+                            lfo-range-changed(range) => {
+                                lfo-range-changed(Constant.LFO_LFO1_INDEX, range);
+                            }
                         }
                     }
 
@@ -192,10 +207,12 @@ export component ModMatrixPanel inherits Panel {
                             }
                         }
 
-                        FixedCenterLFOSection {
+                        AdjustableCenterLFOSection {
                             lfo-values: lfo2-values;
                             lfo-phase-display: lfo2-phase-display;
                             lfo-frequency-display: lfo2-frequency-display;
+                            lfo-center-value-display: lfo2-center-value-display;
+                            lfo-range-display: lfo2-range-display;
 
                             lfo-frequency-changed(frequency) => {
                                 lfo-frequency-changed(Constant.LFO_LFO2_INDEX, frequency);
@@ -214,6 +231,12 @@ export component ModMatrixPanel inherits Panel {
                             }
                             lfo-key-sync-enabled(is-enabled) => {
                                 lfo-key-sync-enabled(Constant.LFO_LFO2_INDEX, is-enabled);
+                            }
+                            lfo-center-value-changed(center) => {
+                                lfo-center-value-changed(Constant.LFO_LFO2_INDEX, center);
+                            }
+                            lfo-range-changed(range) => {
+                                lfo-range-changed(Constant.LFO_LFO2_INDEX, range);
                             }
                         }
                     }

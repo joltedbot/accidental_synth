@@ -153,7 +153,7 @@ pub fn callback_lfo_phase_changed(
             synthesizer_update_sender
                 .send(SynthesizerUpdateEvents::LfoPhase(lfo_index, phase))
                 .expect(
-                    "callback_filter_lfo_amount_changed(): Could not send new \
+                    "callback_lfo_phase_changed(): Could not send new \
             LFO phase to the synthesizer module.Exiting.",
                 );
         });
@@ -210,6 +210,40 @@ pub fn callback_lfo_key_sync_enabled(
                 .expect(
                     "callback_lfo_key_sync_enabled(): Could not send new \
             LFO key sync state to the synthesizer module.Exiting.",
+                );
+        });
+    }
+}
+
+pub fn callback_lfo_center_value_changed(
+    ui_weak: &Weak<AccidentalSynth>,
+    synthesizer_update_sender: Sender<SynthesizerUpdateEvents>,
+) {
+    if let Some(ui) = ui_weak.upgrade() {
+        ui.on_lfo_center_value_changed(move |lfo_index, center_value| {
+            log::trace!(target: "ui::modulation", "callback_lfo_center_value_reset(): Sending SynthesizerUpdateEvents::LfoCenterValueChanged : {lfo_index}");
+            synthesizer_update_sender
+                .send(SynthesizerUpdateEvents::LfoCenterValue(lfo_index, center_value))
+                .expect(
+                    "callback_lfo_center_value_changed(): Could not send  \
+            LFO phase reset command to the synthesizer module.Exiting.",
+                );
+        });
+    }
+}
+
+pub fn callback_lfo_range_changed(
+    ui_weak: &Weak<AccidentalSynth>,
+    synthesizer_update_sender: Sender<SynthesizerUpdateEvents>,
+) {
+    if let Some(ui) = ui_weak.upgrade() {
+        ui.on_lfo_range_changed(move |lfo_index, range| {
+            log::trace!(target: "ui::modulation", "callback_lfo_range_reset(): Sending SynthesizerUpdateEvents::LfoRangeChanged : {lfo_index}");
+            synthesizer_update_sender
+                .send(SynthesizerUpdateEvents::LfoRange(lfo_index, range))
+                .expect(
+                    "callback_lfo_range_changed(): Could not send  \
+            LFO phase reset command to the synthesizer module.Exiting.",
                 );
         });
     }

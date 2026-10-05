@@ -429,7 +429,7 @@ impl Default for PatchLfo {
             clock_synced: Defaults::CLOCK_SYNCED_STATE,
             key_synced: Defaults::KEY_SYNCED_STATE,
             center_value: Defaults::LFO_CENTER_VALUE,
-            range: Defaults::LFO_RANGE,
+            range: Defaults::LFO_MAX_RANGE,
             phase: Defaults::LFO_PHASE,
             wave_shape: WaveShape::default() as u8,
         }

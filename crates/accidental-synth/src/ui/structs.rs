@@ -18,11 +18,11 @@ use accsyn_engine::modules::envelope::{
 use accsyn_engine::modules::filter::FilterParameters;
 use accsyn_engine::modules::lfo::LfoParameters;
 use accsyn_engine::modules::mod_matrix::Destination;
-use accsyn_engine::modules::oscillator::OscillatorParameters;
 use accsyn_engine::modules::oscillator::constants::{
     DEFAULT_HARD_SYNC_ENABLED, DEFAULT_KEY_SYNC_ENABLED, DEFAULT_POLARITY_FLIPPED,
     DEFAULT_SUSTAIN_PEDAL_FLIPPED, MAX_CLIP_BOOST, MIN_CLIP_BOOST,
 };
+use accsyn_engine::modules::oscillator::{OscillatorParameters, WaveShape};
 use accsyn_engine::synthesizer::midi_value_converters::{
     normal_value_from_exponential_lfo_frequency, normal_value_from_velocity_curve,
 };
@@ -195,6 +195,8 @@ pub struct UILfo {
     pub key_synced: bool,
     pub phase: f32,
     pub wave_shape_index: i32,
+    pub center_value: f32,
+    pub range: f32,
 }
 
 impl Default for UILfo {
@@ -204,8 +206,10 @@ impl Default for UILfo {
             thirty_second_notes: LfoSyncInterval::default().display(),
             clock_synced: Defaults::CLOCK_SYNCED_STATE,
             key_synced: Defaults::KEY_SYNCED_STATE,
-            phase: 0.0,
-            wave_shape_index: 0,
+            phase: Defaults::LFO_PHASE,
+            wave_shape_index: WaveShape::default() as i32,
+            center_value: 0.5,
+            range: 1.0,
         }
     }
 }
@@ -223,6 +227,8 @@ impl UILfo {
             key_synced: parameters.key_synced.load(Relaxed),
             phase: parameters.phase.load(),
             wave_shape_index: i32::from(parameters.wave_shape.load(Relaxed)),
+            center_value: parameters.center_value.load(),
+            range: parameters.range.load(),
         }
     }
 }

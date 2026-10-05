@@ -878,16 +878,26 @@ pub fn process_midi_input_cc_values(
 
         CC::VibratoLFOCenterValue(value) => {
             let normal_value = normalize_midi_value(value);
-            set_lfo_center_value(
+            let center_value = set_lfo_center_value(
                 &module_parameters.lfos[LfoIndex::Vibrato as usize],
                 normal_value,
+            );
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::LFOCenterValue(LfoIndex::Vibrato as i32, center_value),
             );
         }
         CC::VibratoLFORange(value) => {
             let normal_value = normalize_midi_value(value);
-            set_lfo_range(
+            let range = set_lfo_range(
                 &module_parameters.lfos[LfoIndex::Vibrato as usize],
                 normal_value,
+            );
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::LFORange(LfoIndex::Vibrato as i32, range),
             );
         }
         CC::VibratoLFOWaveShape(value) => {
@@ -935,13 +945,13 @@ pub fn process_midi_input_cc_values(
         }
         CC::FilterModAmount(value) => {
             let normal_value = normalize_midi_value(value);
-            set_lfo_range(
+            let range = set_lfo_range(
                 &module_parameters.lfos[LfoIndex::Lfo1 as usize],
                 normal_value,
             );
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::FilterModAmount(normal_value),
+                UIUpdates::FilterModAmount(range),
             );
         }
         CC::LFO1WaveShape(value) => {
@@ -998,16 +1008,26 @@ pub fn process_midi_input_cc_values(
         }
         CC::LFO1CenterValue(value) => {
             let normal_value = normalize_midi_value(value);
-            set_lfo_center_value(
+            let center_value = set_lfo_center_value(
                 &module_parameters.lfos[LfoIndex::Lfo1 as usize],
                 normal_value,
+            );
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::LFOCenterValue(LfoIndex::Lfo1 as i32, center_value),
             );
         }
         CC::LFO1Range(value) => {
             let normal_value = normalize_midi_value(value);
-            set_lfo_range(
+            let range = set_lfo_range(
                 &module_parameters.lfos[LfoIndex::Lfo1 as usize],
                 normal_value,
+            );
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::LFORange(LfoIndex::Lfo1 as i32, range),
             );
         }
         CC::LFO2Frequency(value) => {
@@ -1076,16 +1096,26 @@ pub fn process_midi_input_cc_values(
         }
         CC::LFO2CenterValue(value) => {
             let normal_value = normalize_midi_value(value);
-            set_lfo_center_value(
+            let center_value = set_lfo_center_value(
                 &module_parameters.lfos[LfoIndex::Lfo2 as usize],
                 normal_value,
+            );
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::LFOCenterValue(LfoIndex::Lfo2 as i32, center_value),
             );
         }
         CC::LFO2Range(value) => {
             let normal_value = normalize_midi_value(value);
-            set_lfo_range(
+            let range = set_lfo_range(
                 &module_parameters.lfos[LfoIndex::Lfo2 as usize],
                 normal_value,
+            );
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::LFORange(LfoIndex::Lfo1 as i32, range),
             );
         }
         CC::AllNotesOff => {

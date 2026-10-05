@@ -77,7 +77,7 @@ impl Default for LfoParameters {
             clock_synced: AtomicBool::new(Defaults::CLOCK_SYNCED_STATE),
             key_synced: AtomicBool::new(Defaults::KEY_SYNCED_STATE),
             center_value: Balance::new(Defaults::LFO_CENTER_VALUE),
-            range: LfoRange::new(Defaults::LFO_RANGE),
+            range: LfoRange::new(Defaults::LFO_MAX_RANGE),
             phase: NormalizedValue::new(Defaults::LFO_PHASE),
             wave_shape: AtomicU8::new(WaveShape::default() as u8),
             reset: AtomicBool::new(Defaults::LFO_RESET_STATE),
@@ -111,7 +111,7 @@ impl Lfo {
             clock_synced: false,
             key_synced: false,
             center_value: Defaults::LFO_CENTER_VALUE,
-            range: Defaults::LFO_RANGE,
+            range: Defaults::LFO_MAX_RANGE,
             phase: Defaults::LFO_PHASE,
             wave_shape_index: WaveShape::Sine as u8,
         }

@@ -224,7 +224,7 @@ impl LfoRange {
 impl Default for LfoRange {
     fn default() -> Self {
         Self {
-            value: AtomicU32::new(Defaults::LFO_RANGE.to_bits()),
+            value: AtomicU32::new(Defaults::LFO_MAX_RANGE.to_bits()),
         }
     }
 }

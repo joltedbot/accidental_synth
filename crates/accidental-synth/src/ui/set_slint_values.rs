@@ -217,6 +217,36 @@ pub fn set_lfo_phase_display(
     );
 }
 
+pub fn set_lfo_center_value_display(
+    ui_weak_thread: &Weak<AccidentalSynth>,
+    lfo_index: LfoIndex,
+    center_value: f32,
+) {
+    log_ui_upgrade_failure(
+        "set_lfo_center_value_display",
+        ui_weak_thread.upgrade_in_event_loop(move |ui| match lfo_index {
+            LfoIndex::Lfo1 => ui.set_lfo1_center_value_display(center_value),
+            LfoIndex::Lfo2 => ui.set_lfo2_center_value_display(center_value),
+            _ => {}
+        }),
+    );
+}
+
+pub fn set_lfo_range_display(
+    ui_weak_thread: &Weak<AccidentalSynth>,
+    lfo_index: LfoIndex,
+    range: f32,
+) {
+    log_ui_upgrade_failure(
+        "set_lfo_range_display",
+        ui_weak_thread.upgrade_in_event_loop(move |ui| match lfo_index {
+            LfoIndex::Lfo1 => ui.set_lfo1_range_display(range),
+            LfoIndex::Lfo2 => ui.set_lfo2_range_display(range),
+            _ => {}
+        }),
+    );
+}
+
 pub fn set_envelope_stage_value(
     ui_weak_thread: &Weak<AccidentalSynth>,
     envelope_index: EnvelopeIndex,

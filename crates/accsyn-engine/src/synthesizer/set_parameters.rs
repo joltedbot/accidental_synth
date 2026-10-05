@@ -44,17 +44,20 @@ pub fn set_lfo_frequency(parameters: &LfoParameters, normal_value: f32) -> f32 {
     frequency
 }
 
-pub fn set_lfo_center_value(parameters: &LfoParameters, normal_value: f32) {
+pub fn set_lfo_center_value(parameters: &LfoParameters, normal_value: f32) -> f32 {
     let center_value = normal_value_to_f32_range(
         normal_value,
         Defaults::MIN_LFO_CENTER_VALUE,
         Defaults::MAX_LFO_CENTER_VALUE,
     );
     parameters.center_value.store(center_value);
+    center_value
 }
 
-pub fn set_lfo_range(parameters: &LfoParameters, normal_value: f32) {
-    parameters.range.store(normal_value);
+pub fn set_lfo_range(parameters: &LfoParameters, normal_value: f32) -> f32 {
+    let range = normal_value * Defaults::LFO_MAX_RANGE;
+    parameters.range.store(range);
+    range
 }
 
 pub fn set_lfo_phase(parameters: &LfoParameters, normal_value: f32) {

@@ -131,7 +131,13 @@ export component AccidentalSynth inherits Window {
 
     // Mod Matrix Properties & Callbacks
     in property <ModMatrixValues> mod-matrix-values;
+    in property <float> lfo1-center-value-display;
+    in property <float> lfo1-range-display;
+    in property <float> lfo2-center-value-display;
+    in property <float> lfo2-range-display;
     callback mod_matrix_route_updated(int, int);
+    callback lfo-center-value-changed(int, float);
+    callback lfo-range-changed(int, float);
 
     // Effects Panel Properties & Callbacks
     callback effect_enabled(int, bool);
@@ -440,6 +446,10 @@ export component AccidentalSynth inherits Window {
                         lfo2-phase-display: lfo2-phase-display;
                         lfo2-frequency-display: lfo2-frequency-display;
                         mod-matrix-values: mod-matrix-values;
+                        lfo1-center-value-display: lfo1-center-value-display;
+                        lfo1-range-display: lfo1-range-display;
+                        lfo2-center-value-display: lfo2-center-value-display;
+                        lfo2-range-display: lfo2-range-display;
 
                         mod_matrix_route_updated(destination_index, source_index) => {
                             mod_matrix_route_updated(destination_index, source_index)
@@ -476,6 +486,12 @@ export component AccidentalSynth inherits Window {
                         }
                         lfo-key-sync-enabled(lfo_index, is-enabled) => {
                             lfo-key-sync-enabled(lfo_index, is-enabled);
+                        }
+                        lfo-center-value-changed(lfo_index, center) => {
+                            lfo-center-value-changed(lfo_index, center);
+                        }
+                        lfo-range-changed(lfo_index, range) => {
+                            lfo-range-changed(lfo_index, range);
                         }
                     }
                 }

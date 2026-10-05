@@ -240,7 +240,6 @@ pub enum CC {
     LFO1Range(u8),
     ///  LFO1 center value.
     LFO1CenterValue(u8),
-
     /// Turn off all currently sounding notes.
     AllNotesOff,
 }
