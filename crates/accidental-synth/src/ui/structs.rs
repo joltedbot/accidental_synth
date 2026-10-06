@@ -7,7 +7,8 @@ use accsyn_core::math::{
     EXPONENTIAL_ENVELOPE_CURVE_RELEASE_VALUES, EXPONENTIAL_PORTAMENTO_COEFFICIENT,
     normal_value_from_exponential_curve_and_coefficient,
     normal_value_from_exponential_curve_envelope_time, normal_value_from_exponential_level_curve,
-    normalize_float_range, normalize_signed_integer_range, normalize_unsigned_integer_range,
+    normalize_float_range, normalize_lfo_center_value, normalize_lfo_range_value,
+    normalize_signed_integer_range, normalize_unsigned_integer_range,
 };
 use accsyn_core::synth_events::LfoSyncInterval;
 use accsyn_engine::modules::envelope::{
@@ -208,8 +209,8 @@ impl Default for UILfo {
             key_synced: Defaults::KEY_SYNCED_STATE,
             phase: Defaults::LFO_PHASE,
             wave_shape_index: WaveShape::default() as i32,
-            center_value: 0.5,
-            range: 1.0,
+            center_value: Defaults::LFO_CENTER_VALUE_NORMALIZED,
+            range: Defaults::LFO_MAX_RANGE_NORMALIZED,
         }
     }
 }
@@ -227,8 +228,8 @@ impl UILfo {
             key_synced: parameters.key_synced.load(Relaxed),
             phase: parameters.phase.load(),
             wave_shape_index: i32::from(parameters.wave_shape.load(Relaxed)),
-            center_value: parameters.center_value.load(),
-            range: parameters.range.load(),
+            center_value: normalize_lfo_center_value(parameters.center_value.load()),
+            range: normalize_lfo_range_value(parameters.range.load()),
         }
     }
 }
@@ -419,5 +420,82 @@ impl Default for UIEffect {
             is_enabled: false,
             parameters: Defaults::EFFECT_PARAMETERS.to_vec(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use accsyn_core::math::f32s_are_equal;
+
+    #[test]
+    fn ui_lfo_from_default_synth_parameters_normalizes_center_value_and_range() {
+        let parameters = LfoParameters::default();
+
+        let result = UILfo::from_synth_parameters(&parameters);
+
+        let expected_center = 0.5;
+        let expected_range = 1.0;
+        assert!(
+            f32s_are_equal(result.center_value, expected_center),
+            "Expected: {expected_center}, got: {:?}",
+            result.center_value
+        );
+        assert!(
+            f32s_are_equal(result.range, expected_range),
+            "Expected: {expected_range}, got: {:?}",
+            result.range
+        );
+    }
+
+    #[test]
+    fn ui_lfo_from_synth_parameters_normalizes_the_edges_of_the_engine_ranges() {
+        let cases = [
+            (Defaults::MIN_LFO_CENTER_VALUE, 0.0, 0.0, 0.0),
+            (
+                Defaults::MAX_LFO_CENTER_VALUE,
+                Defaults::LFO_MAX_RANGE,
+                1.0,
+                1.0,
+            ),
+        ];
+
+        for (engine_center, engine_range, expected_center, expected_range) in cases {
+            let parameters = LfoParameters::default();
+            parameters.center_value.store(engine_center);
+            parameters.range.store(engine_range);
+
+            let result = UILfo::from_synth_parameters(&parameters);
+
+            assert!(
+                f32s_are_equal(result.center_value, expected_center),
+                "Engine center {engine_center}: Expected: {expected_center}, got: {:?}",
+                result.center_value
+            );
+            assert!(
+                f32s_are_equal(result.range, expected_range),
+                "Engine range {engine_range}: Expected: {expected_range}, got: {:?}",
+                result.range
+            );
+        }
+    }
+
+    #[test]
+    fn ui_lfo_default_matches_values_derived_from_default_synth_parameters() {
+        let default_ui_lfo = UILfo::default();
+        let from_parameters = UILfo::from_synth_parameters(&LfoParameters::default());
+
+        assert!(
+            f32s_are_equal(default_ui_lfo.center_value, from_parameters.center_value),
+            "Expected: {}, got: {:?}",
+            from_parameters.center_value,
+            default_ui_lfo.center_value
+        );
+        assert!(
+            f32s_are_equal(default_ui_lfo.range, from_parameters.range),
+            "Expected: {}, got: {:?}",
+            from_parameters.range,
+            default_ui_lfo.range
+        );
     }
 }

@@ -115,8 +115,12 @@ impl Defaults {
     // LFO Constants
     /// The default range for LFOs
     pub const LFO_MAX_RANGE: f32 = 2.0;
+    /// The default range for LFOs as a normalized value 0-1
+    pub const LFO_MAX_RANGE_NORMALIZED: f32 = 1.0;
     /// Center value for LFO ranges
     pub const LFO_CENTER_VALUE: f32 = 0.0;
+    /// Center value for LFO ranges as a normalized value 0-1
+    pub const LFO_CENTER_VALUE_NORMALIZED: f32 = 0.5;
     /// Maximum absolute sample value before clipping.
     pub const MAX_SAMPLE_VALUE: f32 = 1.0;
     /// Maximum oscillator fine-tune offset in cents.

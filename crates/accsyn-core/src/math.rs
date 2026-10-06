@@ -264,6 +264,34 @@ pub fn map_value_from_linear_to_exponential_scale(
     scaled_output_value.clamp(0.0, 1.0)
 }
 
+/// Normalizes an LFO center value.
+#[inline]
+#[must_use]
+pub fn normalize_lfo_center_value(input_value: f32) -> f32 {
+    f32::midpoint(input_value, 1.0)
+}
+
+/// Get LFO center value from normalized value
+#[inline]
+#[must_use]
+pub fn lfo_center_value_from_normal_value(input_value: f32) -> f32 {
+    (input_value * 2.0) - 1.0
+}
+
+/// Normalizes an LFO range value.
+#[inline]
+#[must_use]
+pub fn normalize_lfo_range_value(input_value: f32) -> f32 {
+    input_value / Defaults::LFO_MAX_RANGE
+}
+
+/// Get LFO range value from normalized value
+#[inline]
+#[must_use]
+pub fn lfo_range_value_from_normal_value(input_value: f32) -> f32 {
+    input_value * Defaults::LFO_MAX_RANGE
+}
+
 #[inline]
 fn swap_tuple_order(tuple: &mut (f32, f32)) {
     std::mem::swap(&mut tuple.0, &mut tuple.1);

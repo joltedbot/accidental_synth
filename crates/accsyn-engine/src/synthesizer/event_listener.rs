@@ -594,34 +594,30 @@ pub fn start_update_event_listener(
                         }
                     }
                 }
-                SynthesizerUpdateEvents::LfoCenterValue(lfo_index, center_value) => {
-                    match lfo_index {
-                        LFO_INDEX_VIBRATO => {
-                            set_lfo_center_value(
-                                &module_parameters.lfos[LfoIndex::Vibrato as usize],
-                                center_value,
-                            );
-                        }
-                        LFO_INDEX_LFO1 => {
-                            set_lfo_center_value(
-                                &module_parameters.lfos[LfoIndex::Lfo1 as usize],
-                                center_value,
-                            );
-                        }
-                        LFO_INDEX_LFO2 => {
-                            set_lfo_center_value(
-                                &module_parameters.lfos[LfoIndex::Lfo2 as usize],
-                                center_value,
-                            );
-                        }
+                SynthesizerUpdateEvents::LfoCenterValue(lfo_index, normalized_value) => {
+                    let center_value = match lfo_index {
+                        LFO_INDEX_VIBRATO => set_lfo_center_value(
+                            &module_parameters.lfos[LfoIndex::Vibrato as usize],
+                            normalized_value,
+                        ),
+                        LFO_INDEX_LFO1 => set_lfo_center_value(
+                            &module_parameters.lfos[LfoIndex::Lfo1 as usize],
+                            normalized_value,
+                        ),
+                        LFO_INDEX_LFO2 => set_lfo_center_value(
+                            &module_parameters.lfos[LfoIndex::Lfo2 as usize],
+                            normalized_value,
+                        ),
                         _ => {
                             log::warn!(
                                 target: "synthesizer::events",
                                 "start_ui_event_listener():SynthesizerUpdateEvents::LfoCenterValue: Invalid LFO index: \
                                 {lfo_index}"
                             );
+                            continue;
                         }
-                    }
+                    };
+
                     if let Err(e) =
                         ui_update_sender.send(UIUpdates::LFOCenterValue(lfo_index, center_value))
                     {
@@ -630,26 +626,26 @@ pub fn start_update_event_listener(
                     }
                 }
                 SynthesizerUpdateEvents::LfoRange(lfo_index, nomalized_value) => {
-                   let range = match lfo_index {
-                        LFO_INDEX_VIBRATO => {
-                            set_lfo_range(
-                                &module_parameters.lfos[LfoIndex::Vibrato as usize],
-                                nomalized_value,
-                            )
-                        }
-                        LFO_INDEX_LFO1 => {
-                            set_lfo_range(&module_parameters.lfos[LfoIndex::Lfo1 as usize], nomalized_value)
-                        }
-                        LFO_INDEX_LFO2 => {
-                            set_lfo_range(&module_parameters.lfos[LfoIndex::Lfo2 as usize], nomalized_value)
-                        }
+                    let range = match lfo_index {
+                        LFO_INDEX_VIBRATO => set_lfo_range(
+                            &module_parameters.lfos[LfoIndex::Vibrato as usize],
+                            nomalized_value,
+                        ),
+                        LFO_INDEX_LFO1 => set_lfo_range(
+                            &module_parameters.lfos[LfoIndex::Lfo1 as usize],
+                            nomalized_value,
+                        ),
+                        LFO_INDEX_LFO2 => set_lfo_range(
+                            &module_parameters.lfos[LfoIndex::Lfo2 as usize],
+                            nomalized_value,
+                        ),
                         _ => {
                             log::warn!(
                                 target: "synthesizer::events",
                                 "start_ui_event_listener():SynthesizerUpdateEvents::LfoRange: Invalid LFO index: \
                                 {lfo_index}"
                             );
-                            return;
+                            continue;
                         }
                     };
 

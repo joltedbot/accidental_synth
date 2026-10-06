@@ -399,6 +399,7 @@ pub fn set_module_parameters_from_preset(
 mod tests {
     use super::*;
     use crate::synthesizer::patches::{parse_patch_str, system_patches};
+    use accsyn_core::math::f32s_are_equal;
     use serde_json::Value;
 
     /// Looks up a factory patch by a substring of its name (names carry a trailing `*`, e.g.
@@ -551,6 +552,52 @@ mod tests {
                 expected_before,
                 "effect slot {index} has no counterpart in the historical preset and must be \
                  left untouched"
+            );
+        }
+    }
+
+    #[test]
+    fn set_lfo_center_value_maps_normal_range_to_signed_range_and_returns_stored_value() {
+        let cases = [(0.0, -1.0), (0.5, 0.0), (1.0, 1.0)];
+
+        for (normal_value, expected) in cases {
+            let parameters = LfoParameters::default();
+
+            let result = set_lfo_center_value(&parameters, normal_value);
+
+            assert!(
+                f32s_are_equal(result, expected),
+                "Normal {normal_value}: Expected: {expected}, got: {result:?}"
+            );
+            let stored = parameters.center_value.load();
+            assert!(
+                f32s_are_equal(stored, expected),
+                "Normal {normal_value}: Stored value should match returned. Expected: {expected}, got: {stored:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn set_lfo_range_scales_normal_value_by_max_range_and_returns_stored_value() {
+        let cases = [
+            (0.0, 0.0),
+            (0.5, Defaults::LFO_MAX_RANGE / 2.0),
+            (1.0, Defaults::LFO_MAX_RANGE),
+        ];
+
+        for (normal_value, expected) in cases {
+            let parameters = LfoParameters::default();
+
+            let result = set_lfo_range(&parameters, normal_value);
+
+            assert!(
+                f32s_are_equal(result, expected),
+                "Normal {normal_value}: Expected: {expected}, got: {result:?}"
+            );
+            let stored = parameters.range.load();
+            assert!(
+                f32s_are_equal(stored, expected),
+                "Normal {normal_value}: Stored value should match returned. Expected: {expected}, got: {stored:?}"
             );
         }
     }

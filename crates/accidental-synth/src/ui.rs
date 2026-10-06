@@ -16,7 +16,10 @@ use crate::ui::structs::{
 use crate::ui::update_listener::start_ui_update_listener;
 use accsyn_core::audio_events::AudioDeviceUpdateEvents;
 use accsyn_core::defaults::Defaults;
-use accsyn_core::math::{normal_value_from_exponential_level_curve, normalize_float_range};
+use accsyn_core::math::{
+    lfo_center_value_from_normal_value, lfo_range_value_from_normal_value,
+    normal_value_from_exponential_level_curve, normalize_float_range,
+};
 use accsyn_core::parameter_types::NormalizedValue;
 use accsyn_core::synth_events::{
     EnvelopeIndex, LfoIndex, OscillatorIndex, SynthesizerUpdateEvents,
@@ -201,10 +204,18 @@ pub(super) fn push_values_to_ui(
         ui.set_lfo2_frequency_display(exponential_curve_lfo_frequency_from_normal_value(
             ui_default_values.lfo2.frequency,
         ));
-        ui.set_lfo1_center_value_display((ui_default_values.lfo1.center_value  * 2.0) - 1.0);
-        ui.set_lfo2_center_value_display((ui_default_values.lfo2.center_value  * 2.0) - 1.0);
-        ui.set_lfo1_range_display(ui_default_values.lfo1.range * Defaults::LFO_MAX_RANGE);
-        ui.set_lfo2_range_display(ui_default_values.lfo2.range * Defaults::LFO_MAX_RANGE);
+        ui.set_lfo1_center_value_display(lfo_center_value_from_normal_value(
+            ui_default_values.lfo1.center_value,
+        ));
+        ui.set_lfo2_center_value_display(lfo_center_value_from_normal_value(
+            ui_default_values.lfo2.center_value,
+        ));
+        ui.set_lfo1_range_display(lfo_range_value_from_normal_value(
+            ui_default_values.lfo1.range,
+        ));
+        ui.set_lfo2_range_display(lfo_range_value_from_normal_value(
+            ui_default_values.lfo2.range,
+        ));
 
         ui.set_oscillator_values(slint_oscillators_from_oscillators(
             &ui_default_values.oscillators,

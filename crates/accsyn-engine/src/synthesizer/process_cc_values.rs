@@ -949,10 +949,7 @@ pub fn process_midi_input_cc_values(
                 &module_parameters.lfos[LfoIndex::Lfo1 as usize],
                 normal_value,
             );
-            midi_messages::send_ui_update(
-                ui_update_sender,
-                UIUpdates::FilterModAmount(range),
-            );
+            midi_messages::send_ui_update(ui_update_sender, UIUpdates::FilterModAmount(range));
         }
         CC::LFO1WaveShape(value) => {
             let normal_value = normalize_midi_value(value);
@@ -1115,7 +1112,7 @@ pub fn process_midi_input_cc_values(
 
             midi_messages::send_ui_update(
                 ui_update_sender,
-                UIUpdates::LFORange(LfoIndex::Lfo1 as i32, range),
+                UIUpdates::LFORange(LfoIndex::Lfo2 as i32, range),
             );
         }
         CC::AllNotesOff => {

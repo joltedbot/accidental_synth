@@ -983,7 +983,7 @@ export component AdjustableCenterLFOSection inherits VerticalLayout {
         center := CenteredParameterSlider {
             label: Theme.lfo-label-center-value;
             value: lfo-values.center-value;
-            display-value: floor(lfo-center-value-display*100)/100;
+            display-value: floor(lfo-center-value-display * 10) / 10;
             value-units: Theme.osc-controls-cents;
             show-value: true;
             slider-width: Theme.global-panel-widget-width;
@@ -996,7 +996,7 @@ export component AdjustableCenterLFOSection inherits VerticalLayout {
         range := HorizontalParameterSlider {
             label: Theme.lfo-label-range;
             value: lfo-values.range;
-            display-value: floor(lfo-range-display*100)/100;
+            display-value: floor(lfo-range-display * 10) / 10;
             value-units: Theme.osc-controls-cents;
             show-value: true;
             slider-width: Theme.global-panel-widget-width;

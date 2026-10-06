@@ -1,10 +1,20 @@
 use crate::AccidentalSynth;
 use crate::ui::ParameterValues;
 use crate::ui::constants::MAX_PHASE_VALUE;
-use crate::ui::set_slint_values::{set_audio_device_channel_indexes, set_audio_device_channel_list, set_audio_device_values, set_effect_values, set_envelope_inverted, set_envelope_stage_value, set_filter_cutoff_values, set_filter_options_values, set_global_options_values, set_lfo_center_value_display, set_lfo_frequency_display, set_lfo_phase_display, set_lfo_range_display, set_lfo_values, set_midi_clock_value, set_midi_port_values, set_midi_screen_values, set_mod_matrix_values, set_oscillator_fine_tune_display, set_oscillator_mixer_values, set_oscillator_values, set_output_mixer_values, set_patch_delete_status, set_patch_list, set_patch_save_status, set_user_patch_list};
+use crate::ui::set_slint_values::{
+    set_audio_device_channel_indexes, set_audio_device_channel_list, set_audio_device_values,
+    set_effect_values, set_envelope_inverted, set_envelope_stage_value, set_filter_cutoff_values,
+    set_filter_options_values, set_global_options_values, set_lfo_center_value_display,
+    set_lfo_frequency_display, set_lfo_phase_display, set_lfo_range_display, set_lfo_values,
+    set_midi_clock_value, set_midi_port_values, set_midi_screen_values, set_mod_matrix_values,
+    set_oscillator_fine_tune_display, set_oscillator_mixer_values, set_oscillator_values,
+    set_output_mixer_values, set_patch_delete_status, set_patch_list, set_patch_save_status,
+    set_user_patch_list,
+};
 use crate::ui::{push_values_to_ui, update_ui_values_from_module_parameters};
 use accsyn_core::casting::{f32_to_i32_clamped, u32_to_i32_clamped};
 use accsyn_core::defaults::Defaults;
+use accsyn_core::math::{normalize_lfo_center_value, normalize_lfo_range_value};
 use accsyn_core::synth_events::{EnvelopeIndex, LfoIndex};
 use accsyn_core::ui_events::{EnvelopeStage, UIUpdates};
 use accsyn_engine::synthesizer::midi_value_converters::{
@@ -254,7 +264,7 @@ pub fn start_ui_update_listener(
                     }
                 }
                 UIUpdates::LFOCenterValue(lfo_index, value) => {
-                    let normalized_value = (value + 1.0)/2.0;
+                    let normalized_value = normalize_lfo_center_value(value);
                     if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
                             LfoIndex::Vibrato => &mut values.vibrato_lfo,
@@ -267,7 +277,7 @@ pub fn start_ui_update_listener(
                     }
                 }
                 UIUpdates::LFORange(lfo_index, value) => {
-                    let normalized_value = value/Defaults::LFO_MAX_RANGE;
+                    let normalized_value = normalize_lfo_range_value(value);
                     if let Some(lfo_index) = LfoIndex::from_i32(lfo_index) {
                         let lfo_values = match lfo_index {
                             LfoIndex::Vibrato => &mut values.vibrato_lfo,
