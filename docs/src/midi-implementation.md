@@ -84,7 +84,7 @@ The effects midi CC values are controlled by their own midi channel configuable 
 | Control # | Function                             | Transmitted (Y/N) | Recognized (Y/N) | Remarks                                                     |
 |-----------|--------------------------------------|-------------------|------------------|-------------------------------------------------------------|
 | 0         | Bank Select (MSB)                    | N                 | N                |                                                             |
-| 1         | Modulation Wheel (MSB)               | N                 | Y                | Controls Pitch Modulation LFO depth                         |
+| 1         | Modulation Wheel (MSB)               | N                 | Y                | Mod Wheel source; by default sets Vibrato depth             |
 | 2         | Breath Controller (MSB)              | N                 | N                |                                                             |
 | 3         | Velocity Curve                       | N                 | Y                |                                                             |
 | 4         | Foot Controller (MSB)                | N                 | N                |                                                             |
@@ -104,10 +104,10 @@ The effects midi CC values are controlled by their own midi channel configuable 
 | 18        | Oscillator 3 Shape Parameter 1       | N                 | Y                |                                                             |
 | 19        | Oscillator 3 Shape Parameter 2       | N                 | Y                |                                                             |
 | 20        | Oscillator Key Sync Enabled          | N                 | Y                |                                                             |
-| 21        | Sub Oscillator Pitch Envelope Amount | N                 | Y                |                                                             |
-| 22        | Oscillator 1 Pitch Envelope Amount   | N                 | Y                |                                                             |
-| 23        | Oscillator 2 Pitch Envelope Amount   | N                 | Y                |                                                             |
-| 24        | Oscillator 3 Pitch Envelope Amount   | N                 | Y                |                                                             |
+| 21        | Sub Osc Pitch Modulation Amount      | N                 | Y                |                                                             |
+| 22        | Oscillator 1 Pitch Modulation Amount | N                 | Y                |                                                             |
+| 23        | Oscillator 2 Pitch Modulation Amount | N                 | Y                |                                                             |
+| 24        | Oscillator 3 Pitch Modulation Amount | N                 | Y                |                                                             |
 | 25        | Envelope 1 Attack Time               | N                 | Y                |                                                             |
 | 26        | Envelope 1 Decay Time                | N                 | Y                |                                                             |
 | 27        | Envelope 1 Sustain Level             | N                 | Y                |                                                             |
@@ -159,13 +159,13 @@ The effects midi CC values are controlled by their own midi channel configuable 
 | 73        | Amp Envelope Attack Time             | N                 | Y                |                                                             |
 | 74        | Filter Cutoff                        | N                 | Y                |                                                             |
 | 75        | Amp Envelope Decay Time              | N                 | Y                |                                                             |
-| 76        | Vibrato Modulation Source            | N                 | Y                |                                                             |
-| 77        | Filter Cutoff Modulation Source      | N                 | Y                | Seprate from the filter envelope                            |
-| 78        | Oscillator Pitch Modulation Source   | N                 | Y                | Separate from Vibrato. Defaults to Pitch Envelope           |
+| 76        | Vibrato Modulation Source            | N                 | Y                | Selects the source for the Vibrato destination. See note    |
+| 77        | Filter Cutoff Modulation Source      | N                 | Y                | Selects the Filter Cutoff source. Separate from filter envelope |
+| 78        | Oscillator Pitch Modulation Source   | N                 | Y                | Selects the Oscillator Pitch Mod source. Default Envelope 1 |
 | 79        | Amp Envelope Sustain Level           | N                 | Y                |                                                             |
 | 80        | Amp Envelope Inverted                | N                 | Y                |                                                             |
-| 81        | Osc Clipper Boost Modulation Source  | N                 | Y                |                                                             |
-| 82        | Osc Shape Specific Modulation Source | N                 | Y                | Effect differs depending on the Wave Shape. Pulse gets PWM. |
+| 81        | Osc Clipper Boost Modulation Source  | N                 | Y                | Selects the Oscillator Clipper Boost source. See note       |
+| 82        | Osc Shape Specific Modulation Source | N                 | Y                | Selects the shape specific source. Pulse gets PWM. See note |
 | 83        |                                      | N                 | N                |                                                             |
 | 84        |                                      | N                 | N                |                                                             |
 | 85        | Filter Envelope Attack Time          | N                 | Y                |                                                             |
@@ -175,7 +175,7 @@ The effects midi CC values are controlled by their own midi channel configuable 
 | 89        | Filter Envelope Inverted             | N                 | Y                |                                                             |
 | 90        | Filter Envelope Amount               | N                 | Y                |                                                             |
 | 91        | Key Tracking Amount                  | N                 | Y                |                                                             |
-| 92        | LFO 2 Frequency                      | N                 | N                |                                                             |
+| 92        | LFO 2 Frequency                      | N                 | Y                |                                                             |
 | 93        | LFO 2 Wave Shape                     | N                 | Y                |                                                             |
 | 94        | LFO 2 Phase                          | N                 | Y                |                                                             |
 | 95        | LFO 2 Reset                          | N                 | Y                |                                                             |
@@ -211,3 +211,24 @@ The effects midi CC values are controlled by their own midi channel configuable 
 | 125       | Omni Mode On                         | N                 | N                |                                                             |
 | 126       | Poly Mode Off                        | N                 | N                |                                                             |
 | 127       | Poly Mode On                         | N                 | N                |                                                             |
+
+### Mod Matrix source selection (CC 76, 77, 78, 81, 82)
+
+These five controllers choose which modulation source drives a [Mod Matrix](./controls.md#mod-matrix-tab) destination. The CC value 0–127 is 
+spread evenly across the eleven sources, in this order:
+
+| Source # | Source          |
+|----------|-----------------|
+| 0        | None            |
+| 1        | Velocity        |
+| 2        | Mod Wheel       |
+| 3        | Aftertouch      |
+| 4        | Vibrato LFO     |
+| 5        | LFO 1           |
+| 6        | LFO 2           |
+| 7        | Amp Envelope    |
+| 8        | Filter Envelope |
+| 9        | Envelope 1      |
+| 10       | Envelope 2      |
+
+The source is `floor(value / 127 × 10)`, so for example CC value 0 selects None and 127 selects Envelope 2.

@@ -170,6 +170,7 @@ Vibrato = "VibratoLfo"
 VibratoAmount = "ModWheel"
 OscPitchEG = "Envelope1"
 OscClipperBoost = "Aftertouch"
+OscShapeSpecific = "Lfo2"
 ```
 
 The example above is the default set of routes and is what `init.toml` uses.
@@ -185,6 +186,7 @@ The example above is the default set of routes and is what `init.toml` uses.
 | `VibratoAmount`   | How much of the `Vibrato` source is applied to oscillator pitch                                                   |
 | `OscPitchEG`      | The oscillator pitch envelope, scaled per oscillator by `pitch_envelope_amount`                                   |
 | `OscClipperBoost` | Extra oscillator clipper boost on top of `clipper_boost`                                                          |
+| `OscShapeSpecific`| Wave shape specific modulation, for example pulse width modulation (PWM) for the Pulse shape                      |
 
 ### Sources
 
@@ -598,6 +600,7 @@ Vibrato = "VibratoLfo"
 VibratoAmount = "ModWheel"
 OscPitchEG = "Envelope1"
 OscClipperBoost = "Aftertouch"
+OscShapeSpecific = "Lfo2"
 
 [mixer.output]
 level = 0.8

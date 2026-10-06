@@ -15,9 +15,8 @@
 <text x="590" y="150" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5b6672" text-anchor="middle">Note · Velocity · Pitch Bend · Mod Wheel · Aftertouch · CC · Program Change · Clock</text>
 <path d="M 380 132 L 40 132 L 40 592" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round"/>
 <circle cx="40" cy="178" r="3.2" fill="#2f6fb0"/>
-<circle cx="40" cy="304" r="3.2" fill="#2f6fb0"/>
 <circle cx="40" cy="496" r="3.2" fill="#2f6fb0"/>
-<path d="M 40 178 L 1020 178" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 40 178 L 902.5 178" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round"/>
 <text x="271.5" y="170" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2f6fb0" text-anchor="start">PITCH  ·  Tune · Portamento · Pitch Bend · Key Sync</text>
 <circle cx="277.5" cy="178" r="3.2" fill="#2f6fb0"/>
 <path d="M 277.5 178 L 277.5 206" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
@@ -26,7 +25,7 @@
 <text x="277.5" y="256.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">One Octave Below</text>
 <text x="277.5" y="271" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Wave Shape + Shape Params</text>
 <line x1="200" y1="290" x2="355" y2="290" stroke="#ffffff" stroke-width="1" opacity="0.28"/>
-<text x="277.5" y="308" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.3">BOOST + AFTERTOUCH</text>
+<text x="277.5" y="308" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.3">BOOST + MATRIX MOD</text>
 <circle cx="474.5" cy="178" r="3.2" fill="#2f6fb0"/>
 <path d="M 474.5 178 L 474.5 206" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
 <rect x="387" y="206" width="175" height="112" rx="3" fill="#151a20" stroke="none" stroke-width="1.4"/>
@@ -34,7 +33,7 @@
 <text x="474.5" y="256.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Sync Source</text>
 <text x="474.5" y="271" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Wave Shape + Shape Params</text>
 <line x1="397" y1="290" x2="552" y2="290" stroke="#ffffff" stroke-width="1" opacity="0.28"/>
-<text x="474.5" y="308" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.3">BOOST + AFTERTOUCH</text>
+<text x="474.5" y="308" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.3">BOOST + MATRIX MOD</text>
 <circle cx="705.5" cy="178" r="3.2" fill="#2f6fb0"/>
 <path d="M 705.5 178 L 705.5 206" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
 <rect x="618" y="206" width="175" height="112" rx="3" fill="#151a20" stroke="none" stroke-width="1.4"/>
@@ -42,7 +41,7 @@
 <text x="705.5" y="256.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Sync Target</text>
 <text x="705.5" y="271" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Wave Shape + Shape Params</text>
 <line x1="628" y1="290" x2="783" y2="290" stroke="#ffffff" stroke-width="1" opacity="0.28"/>
-<text x="705.5" y="308" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.3">BOOST + AFTERTOUCH</text>
+<text x="705.5" y="308" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.3">BOOST + MATRIX MOD</text>
 <circle cx="902.5" cy="178" r="3.2" fill="#2f6fb0"/>
 <path d="M 902.5 178 L 902.5 206" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
 <rect x="815" y="206" width="175" height="112" rx="3" fill="#151a20" stroke="none" stroke-width="1.4"/>
@@ -50,14 +49,9 @@
 <text x="902.5" y="256.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Independent</text>
 <text x="902.5" y="271" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Wave Shape + Shape Params</text>
 <line x1="825" y1="290" x2="980" y2="290" stroke="#ffffff" stroke-width="1" opacity="0.28"/>
-<text x="902.5" y="308" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.3">BOOST + AFTERTOUCH</text>
+<text x="902.5" y="308" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.3">BOOST + MATRIX MOD</text>
 <path d="M 562 262 L 618 262" fill="none" stroke="#151a20" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow-audio)"/>
 <text x="590" y="253" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#151a20" text-anchor="middle">SYNC</text>
-<path d="M 40 304 L 190 304" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
-<text x="115" y="296" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2f6fb0" text-anchor="middle">AFTERTOUCH</text>
-<path d="M 365 304 L 387 304" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
-<path d="M 562 304 L 618 304" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
-<path d="M 793 304 L 815 304" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
 <path d="M 277.5 318 L 277.5 360" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-audio)"/>
 <path d="M 474.5 318 L 474.5 360" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-audio)"/>
 <path d="M 705.5 318 L 705.5 360" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-audio)"/>
@@ -92,6 +86,7 @@
 <path d="M 840 813 L 860 813" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-audio)"/>
 <path d="M 320 909 L 340 909" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-audio)"/>
 <path d="M 450 909 L 470 909" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-audio)"/>
+<path d="M 580 909 L 600 909" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-audio)"/>
 <path d="M 840 717 L 984 717 L 984 765 L 199 765 L 199 813 L 210 813" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-audio)"/>
 <path d="M 970 813 L 984 813 L 984 861 L 199 861 L 199 909 L 210 909" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-audio)"/>
 <rect x="210" y="690" width="110" height="54" rx="3" fill="#ffffff" stroke="#151a20" stroke-width="1.3"/>
@@ -135,8 +130,11 @@
 <text x="395" y="913.564" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.12779" font-weight="bold" fill="#151a20" text-anchor="middle" letter-spacing="0.4">Delay</text>
 <rect x="470" y="882" width="110" height="54" rx="3" fill="#ffffff" stroke="#151a20" stroke-width="1.3"/>
 <text x="478" y="896" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#5b6672" text-anchor="start">14</text>
-<text x="525" y="913.564" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.12779" font-weight="bold" fill="#151a20" text-anchor="middle" letter-spacing="0.4">Utility Filter</text>
-<path d="M 525 954 L 525 977 L 590 977 L 590 1000" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-audio)"/>
+<text x="525" y="913.564" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.12779" font-weight="bold" fill="#151a20" text-anchor="middle" letter-spacing="0.4">Reverb</text>
+<rect x="600" y="882" width="110" height="54" rx="3" fill="#ffffff" stroke="#151a20" stroke-width="1.3"/>
+<text x="608" y="896" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#5b6672" text-anchor="start">15</text>
+<text x="655" y="913.564" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.12779" font-weight="bold" fill="#151a20" text-anchor="middle" letter-spacing="0.4">Utility Filter</text>
+<path d="M 655 954 L 655 977 L 590 977 L 590 1000" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-audio)"/>
 <rect x="190" y="1000" width="800" height="64" rx="3" fill="#151a20" stroke="none" stroke-width="1.4"/>
 <text x="590" y="1033.25" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.4">OUTPUT MIXER</text>
 <text x="590" y="1047.75" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Master Level · Balance · Mute · Polarity</text>
@@ -152,42 +150,36 @@
 <rect x="190" y="1184" width="800" height="72" rx="3" fill="#ffffff" stroke="#151a20" stroke-width="1.6"/>
 <text x="590" y="1219.25" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#151a20" text-anchor="middle" letter-spacing="0.4">AUDIO OUTPUT DEVICE</text>
 <text x="590" y="1233.75" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5b6672" text-anchor="middle">Core Audio · Selected Device</text>
-<rect x="1040" y="206" width="230" height="56" rx="3" fill="#151a20" stroke="none" stroke-width="1.4"/>
-<text x="1155" y="232.75" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.4">PITCH ENVELOPE</text>
-<text x="1155" y="247.25" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Per-Oscillator Amount</text>
-<path d="M 1300 234 L 1270 234" fill="none" stroke="#2f6fb0" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
-<text x="1304" y="227" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#2f6fb0" text-anchor="start">GATE</text>
-<path d="M 1040 234 L 1020 234 L 1020 178" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
-<rect x="1040" y="278" width="230" height="56" rx="3" fill="#151a20" stroke="none" stroke-width="1.4"/>
-<text x="1155" y="304.75" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.4">MOD WHEEL LFO</text>
-<text x="1155" y="319.25" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Vibrato — CC 1</text>
-<path d="M 1300 306 L 1270 306" fill="none" stroke="#2f6fb0" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
-<text x="1304" y="299" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#2f6fb0" text-anchor="start">CLOCK</text>
-<path d="M 1040 306 L 1010 306 L 1010 178" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
-<rect x="1040" y="464" width="230" height="56" rx="3" fill="#151a20" stroke="none" stroke-width="1.4"/>
-<text x="1155" y="490.75" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.4">AMP ENVELOPE</text>
-<text x="1155" y="505.25" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Attack Decay Sustain Release</text>
-<path d="M 1300 492 L 1270 492" fill="none" stroke="#2f6fb0" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
-<text x="1304" y="485" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#2f6fb0" text-anchor="start">GATE</text>
-<path d="M 1040 492 L 990 496" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
-<rect x="1040" y="540" width="230" height="56" rx="3" fill="#151a20" stroke="none" stroke-width="1.4"/>
-<text x="1155" y="566.75" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.4">FILTER ENVELOPE</text>
-<text x="1155" y="581.25" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Invertible</text>
-<path d="M 1300 568 L 1270 568" fill="none" stroke="#2f6fb0" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
-<text x="1304" y="561" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#2f6fb0" text-anchor="start">GATE</text>
-<path d="M 1040 568 L 990 578" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
-<rect x="1040" y="612" width="230" height="56" rx="3" fill="#151a20" stroke="none" stroke-width="1.4"/>
-<text x="1155" y="638.75" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.4">FILTER LFO</text>
-<text x="1155" y="653.25" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Clock Syncable</text>
-<path d="M 1300 640 L 1270 640" fill="none" stroke="#2f6fb0" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
-<text x="1304" y="633" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="normal" fill="#2f6fb0" text-anchor="start">CLOCK</text>
-<path d="M 1040 640 L 1000 640 L 1000 606 L 990 606" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
-<rect x="1040" y="716" width="230" height="106" rx="6" fill="#ffffff" stroke="#b6c0ca" stroke-width="1.2"/>
-<text x="1056" y="740" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#151a20" text-anchor="start" letter-spacing="0.6">SIGNAL KEY</text>
-<path d="M 1056 762 L 1096 762" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round"/>
-<text x="1106" y="766" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#151a20" text-anchor="start">Audio</text>
-<path d="M 1056 782 L 1096 782" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<text x="1106" y="786" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#151a20" text-anchor="start">Modulation</text>
-<path d="M 1056 802 L 1096 802" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round"/>
-<text x="1106" y="806" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#151a20" text-anchor="start">MIDI / Note Control</text>
+<rect x="1090" y="60" width="270" height="100" rx="3" fill="#151a20" stroke="none" stroke-width="1.4"/>
+<text x="1225" y="94.25" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.4">MODULATION SOURCES</text>
+<text x="1225" y="108.75" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Velocity · Mod Wheel · Aftertouch</text>
+<text x="1225" y="123.25" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Vibrato LFO · LFO 1 · LFO 2</text>
+<text x="1225" y="137.75" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">Amp Env · Filter Env · Env 1 · Env 2</text>
+<path d="M 800 132 L 1090 132" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-midi)"/>
+<rect x="1090" y="188" width="270" height="448" rx="3" fill="#151a20" stroke="none" stroke-width="1.4"/>
+<text x="1225" y="212" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.4">MOD MATRIX</text>
+<text x="1225" y="228" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#a9b4c0" text-anchor="middle">One source per destination</text>
+<path d="M 1225 160 L 1225 188" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
+<text x="1104" y="248" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#ffffff" text-anchor="start">Oscillators: Vibrato</text>
+<path d="M 1090 244 L 990 244" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
+<text x="1104" y="268" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#ffffff" text-anchor="start">Oscillators: Pitch Mod</text>
+<path d="M 1090 264 L 990 264" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
+<text x="1104" y="288" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#ffffff" text-anchor="start">Oscillators: PWM / Shape</text>
+<path d="M 1090 284 L 990 284" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
+<text x="1104" y="308" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#ffffff" text-anchor="start">Oscillators: Clipper Boost</text>
+<path d="M 1090 304 L 990 304" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
+<text x="1104" y="500" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#ffffff" text-anchor="start">Amplifier</text>
+<path d="M 1090 496 L 990 496" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
+<text x="1104" y="582" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#ffffff" text-anchor="start">Filter Envelope</text>
+<path d="M 1090 578 L 990 578" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
+<text x="1104" y="610" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#ffffff" text-anchor="start">Filter Cutoff</text>
+<path d="M 1090 606 L 990 606" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-mod)"/>
+<rect x="1090" y="716" width="270" height="106" rx="6" fill="#ffffff" stroke="#b6c0ca" stroke-width="1.2"/>
+<text x="1106" y="740" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#151a20" text-anchor="start" letter-spacing="0.6">SIGNAL KEY</text>
+<path d="M 1106 762 L 1146 762" fill="none" stroke="#151a20" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1156" y="766" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#151a20" text-anchor="start">Audio</text>
+<path d="M 1106 782 L 1146 782" fill="none" stroke="#7c8a99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="1156" y="786" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#151a20" text-anchor="start">Modulation</text>
+<path d="M 1106 802 L 1146 802" fill="none" stroke="#2f6fb0" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1156" y="806" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#151a20" text-anchor="start">MIDI / Note Control</text>
 </svg>

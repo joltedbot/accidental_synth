@@ -67,14 +67,19 @@ MAIN_R = MAIN_X + MAIN_W
 
 GUTTER_CX = (RAIL_X + MAIN_X) / 2  # centre line for left-rail branch labels
 
-MOD_X = 1040  # modulator column
-MOD_W = 230
+MOD_X = 1090  # modulation column: sources box above the mod matrix
+MOD_W = 270
 
-# Elbow lanes in the gap between the main column and the modulators, spread so
-# the three upward modulation routes do not overlap.
-LANE_PITCH_ENV = MOD_X - 20
-LANE_MOD_WHEEL = MOD_X - 30
-LANE_FILTER_LFO = MOD_X - 40
+# Modulation column: a sources box fed from the MIDI merge bar, the mod matrix
+# below it, and one labelled matrix row per destination (rows are declared with
+# MATRIX_OSC_DESTINATIONS and in build(); each row's dashed arrow runs left to
+# the block it modulates). The matrix height is derived from its last row.
+Y_SOURCES = 60
+H_SOURCES = 100
+Y_MATRIX = Y_SOURCES + H_SOURCES + 28  # clear gap for the sources -> matrix arrow
+MATRIX_PAD = 30  # below the last destination row
+MATRIX_TITLE_DY = 24
+MATRIX_SUBTITLE_DY = 40
 
 # Vertical bands
 Y_MIDI = 44
@@ -311,29 +316,38 @@ OSCILLATORS = [
 ]
 
 # Each oscillator has its own clipper boost stage, driven by its Boost control
-# and by aftertouch, applied before the signal reaches the mixer. It is a stage
+# and by the source routed to the matrix's clipper boost destination (aftertouch
+# by default), applied before the signal reaches the mixer. It is a stage
 # inside the oscillator, so it is drawn inside the block — not as a shared band,
 # which would wrongly imply one boost across all four.
-OSC_FOOTER = "BOOST + AFTERTOUCH"
+OSC_FOOTER = "BOOST + MATRIX MOD"
 
 # Rows mirror the Effects tab in crates/accidental-synth/ui/effects-panel.slint
 # (row1 / row2 / row3). That reading order is also the DSP processing order.
 EFFECT_ROWS = [
     ["Saturation", "Colour Compressor", "Wave Folder", "Bit Crusher", "Clipper"],
     ["Gate Clipping", "Wave Rectifier", "Chorus", "Flanger", "Phaser", "Auto-Pan"],
-    ["Tremolo", "Delay", "Utility Filter"],
+    ["Tremolo", "Delay", "Reverb", "Utility Filter"],
 ]
 
-# Vertical positions are expressed relative to the band each modulator feeds,
-# so they follow if a band moves.
-MODULATORS = [
-    ("PITCH ENVELOPE", Y_OSC, ["Per-Oscillator Amount"], "GATE"),
-    ("MOD WHEEL LFO", Y_OSC + 72, ["Vibrato — CC 1"], "CLOCK"),
-    ("AMP ENVELOPE", Y_AMP, ["Attack Decay Sustain Release"], "GATE"),
-    ("FILTER ENVELOPE", Y_FILTER - 16, ["Invertible"], "GATE"),
-    ("FILTER LFO", Y_FILTER + 56, ["Clock Syncable"], "CLOCK"),
+# Everything that can drive a matrix destination. Velocity, Mod Wheel and
+# Aftertouch come straight from MIDI; the rest are generators in the matrix.
+MATRIX_SOURCES = [
+    "Velocity · Mod Wheel · Aftertouch",
+    "Vibrato LFO · LFO 1 · LFO 2",
+    "Amp Env · Filter Env · Env 1 · Env 2",
 ]
-H_MOD = 56
+
+# One row per destination: (label, y the arrow lands on). The four oscillator
+# destinations all land on the right edge of the oscillator row — they modulate
+# every oscillator — and the boost one lands at the boost strip's level. Filter
+# rows are placed relative to the filter block in build().
+MATRIX_OSC_DESTINATIONS = [
+    ("Oscillators: Vibrato", Y_OSC + 38),
+    ("Oscillators: Pitch Mod", Y_OSC + 58),
+    ("Oscillators: PWM / Shape", Y_OSC + 78),
+    ("Oscillators: Clipper Boost", Y_OSC + H_OSC - H_FOOTER / 2),
+]
 
 # --------------------------------------------------------------------------
 # Derived layout
@@ -348,7 +362,7 @@ FX_ROW_COUNT = len(EFFECT_ROWS)
 
 # Horizontal reflow. Block width follows from the widest row, so adding an
 # effect to an existing row narrows every block to fit rather than spilling
-# past the group border into the modulator column. Rows are NOT auto-wrapped:
+# past the group border into the modulation column. Rows are NOT auto-wrapped:
 # they mirror the Effects tab, so where the break falls is a deliberate choice
 # that belongs in EFFECT_ROWS, not in this file's arithmetic.
 FX_MAX_COLUMNS = max(len(row) for row in EFFECT_ROWS)
@@ -445,8 +459,6 @@ def build() -> str:
     # ---- MIDI rail down the left ------------------------------------------
     y_velocity = Y_AMP + H_BAR / 2
     y_keytrack = Y_FILTER + H_FILTER / 2
-    # Level of the boost strips, so the aftertouch feed lands on them.
-    y_aftertouch = Y_OSC + H_OSC - H_FOOTER / 2
     parts.append(
         path(
             [(virtual.cx, Y_MERGE), (RAIL_X, Y_MERGE), (RAIL_X, y_keytrack)],
@@ -454,7 +466,7 @@ def build() -> str:
             arrow=False,
         )
     )
-    for y_branch in (Y_PITCH, y_aftertouch, y_velocity):
+    for y_branch in (Y_PITCH, y_velocity):
         parts.append(junction(RAIL_X, y_branch, MIDI))
 
     # ---- Oscillators ------------------------------------------------------
@@ -469,9 +481,9 @@ def build() -> str:
         if index < len(gaps):
             cursor_x += osc_w + gaps[index]
 
-    # Pitch rail: MIDI note pitch, joined by pitch envelope and vibrato
+    # Pitch rail: MIDI note pitch, out to the last oscillator's drop
     parts.append(
-        path([(RAIL_X, Y_PITCH), (LANE_PITCH_ENV, Y_PITCH)], MIDI, arrow=False)
+        path([(RAIL_X, Y_PITCH), (oscillators[-1].cx, Y_PITCH)], MIDI, arrow=False)
     )
     parts.append(
         text(
@@ -507,22 +519,6 @@ def build() -> str:
             weight="bold",
         )
     )
-
-    # ---- Aftertouch into the boost strips ----------------------------------
-    # Aftertouch drives each oscillator's boost, which is unusual enough that a
-    # musician would not guess it — so it is drawn, not just captioned. It runs
-    # in at boost level and hops the gaps between the blocks, reading as one
-    # signal feeding all four.
-    parts.append(
-        path([(RAIL_X, y_aftertouch), (oscillators[0].left, y_aftertouch)], MIDI)
-    )
-    parts.append(
-        text(GUTTER_CX, y_aftertouch - 8, "AFTERTOUCH", size=SIZE_LABEL, fill=MIDI)
-    )
-    for left, right in zip(oscillators, oscillators[1:]):
-        parts.append(
-            path([(left.right, y_aftertouch), (right.left, y_aftertouch)], MIDI)
-        )
 
     # ---- Main chain bars ---------------------------------------------------
     mixer = Box(
@@ -701,53 +697,73 @@ def build() -> str:
         )
     parts.extend(draw_box(device_box))
 
-    # ---- Modulator column --------------------------------------------------
-    targets = {
-        "PITCH ENVELOPE": (LANE_PITCH_ENV, Y_PITCH),
-        "MOD WHEEL LFO": (LANE_MOD_WHEEL, Y_PITCH),
-        "AMP ENVELOPE": (amp.right, amp.cy),
-        "FILTER ENVELOPE": (filt.right, filt.top + 22),
-        "FILTER LFO": (filt.right, filt.bottom - 22),
-    }
-    for title, mod_y, lines, stub in MODULATORS:
-        box = Box(MOD_X, mod_y, MOD_W, H_MOD, title, lines, kind="mod")
-        parts.extend(draw_box(box))
+    # ---- Mod matrix --------------------------------------------------------
+    # Sources -> matrix -> destinations. Velocity, Mod Wheel and Aftertouch
+    # arrive from the MIDI merge bar; the matrix then picks one source per
+    # destination. Velocity also feeds the amplifier directly (drawn above).
+    sources = Box(
+        MOD_X,
+        Y_SOURCES,
+        MOD_W,
+        H_SOURCES,
+        "MODULATION SOURCES",
+        MATRIX_SOURCES,
+        kind="mod",
+    )
+    parts.extend(draw_box(sources))
+    parts.append(path([(device.cx, Y_MERGE), (sources.left, Y_MERGE)], MIDI))
 
-        # Short stub arrow for the gate/clock input, minilogue-style, rather
-        # than routing these all the way back to the MIDI rail.
-        parts.append(
-            path([(box.right + 30, box.cy), (box.right, box.cy)], MIDI, width=1.4)
+    destinations = [
+        *MATRIX_OSC_DESTINATIONS,
+        ("Amplifier", amp.cy),
+        ("Filter Envelope", filt.top + 22),
+        ("Filter Cutoff", filt.bottom - 22),
+    ]
+    matrix_h = max(y for _, y in destinations) + MATRIX_PAD - Y_MATRIX
+    matrix = Box(MOD_X, Y_MATRIX, MOD_W, matrix_h, "MOD MATRIX", kind="mod")
+    parts.append(rect(matrix, INK, radius=3))
+    parts.append(
+        text(
+            matrix.cx,
+            matrix.top + MATRIX_TITLE_DY,
+            matrix.title,
+            size=12,
+            fill=PAPER,
+            weight="bold",
+            spacing=0.4,
         )
+    )
+    parts.append(
+        text(
+            matrix.cx,
+            matrix.top + MATRIX_SUBTITLE_DY,
+            "One source per destination",
+            size=SIZE_SUB,
+            fill="#a9b4c0",
+        )
+    )
+    parts.append(
+        path(
+            [(sources.cx, sources.bottom), (matrix.cx, matrix.top)],
+            MOD,
+            dashed=True,
+        )
+    )
+
+    for label, target_y in destinations:
         parts.append(
             text(
-                box.right + 34,
-                box.cy - 7,
-                stub,
-                size=SIZE_NUMBER,
-                fill=MIDI,
+                matrix.left + 14,
+                target_y + 4,
+                label,
+                size=SIZE_SUB,
+                fill=PAPER,
                 anchor="start",
             )
         )
-
-        target_x, target_y = targets[title]
-        if title in ("PITCH ENVELOPE", "MOD WHEEL LFO"):
-            points = [
-                (box.left, box.cy),
-                (target_x, box.cy),
-                (target_x, target_y),
-            ]
-            parts.append(path(points, MOD, dashed=True))
-        elif title == "FILTER LFO":
-            elbow_x = LANE_FILTER_LFO
-            points = [
-                (box.left, box.cy),
-                (elbow_x, box.cy),
-                (elbow_x, target_y),
-                (target_x, target_y),
-            ]
-            parts.append(path(points, MOD, dashed=True))
-        else:
-            parts.append(path([(box.left, box.cy), (target_x, target_y)], MOD, dashed=True))
+        parts.append(
+            path([(matrix.left, target_y), (MAIN_R, target_y)], MOD, dashed=True)
+        )
 
     # ---- Legend ------------------------------------------------------------
     legend_y = Y_FX + 60

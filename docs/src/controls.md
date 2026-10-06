@@ -1,8 +1,10 @@
 # Controls
 
-There are 3 sections to the UI. The Synth and Effects Tabs and the Settings Menu.
+There are 4 sections to the UI. The Synth, Mod Matrix and Effects Tabs and the Settings Menu.
 
-The main Synth tab contains all controls for the synth voices, the mixer, and the performance controls like Mod Wheel and Pitch Bend parameters. 
+The main Synth tab contains all controls for the synth voices, the mixer, and the performance controls like Vibrato and Pitch Bend parameters. 
+
+The Mod Matrix tab chooses which modulation source drives each modulation destination, and holds the freely assignable LFOs and envelopes. See [Mod Matrix Tab](#mod-matrix-tab).
 
 
 The Effects tab contains all the effects modules and sit in the over all signal chain between everything in the Synth panel, with the exception of 
@@ -25,13 +27,13 @@ oscillator is pitched 1 octave below the played note.
 
 | Control                   | Description                                                                                                     |
 |---------------------------|-----------------------------------------------------------------------------------------------------------------|
-| **Wave Shape**            | Selects the waveform. See the [Waveforms](#waveforms) section below.                                            |
+| **Wave Shape**            | Selects the waveform. See the [Waveforms](#wave-shape) section below.                                            |
 | **Coarse Tune**           | Pitch offset in semitones (−12 to +12).                                                                         |
 | **Fine Tune**             | Pitch offset in cents (−63 to +63).                                                                             |
 | **Boost**                 | Per Osillator Clipper input boost (0–30db). Adds harmonic content and dirt before the signal reaches the mixer. |
-| **Pitch Envelope Amount** | Determines maximum pitch above or below the fundamental that the envelope controls. +/- 1 octave                |
-| **Shape Parameter 1**     | Waveform dependent.See the [Waveforms](#waveforms) section below.                                               |
-| **Shape Parameter 2**     | Waveform dependent. See the [Waveforms](#waveforms) section below.                                              |
+| **Pitch Modulation Amount** | How much the source routed to **Oscillator Pitch Mod** (by default Envelope 1) moves this oscillator's pitch. +/- 1 octave |
+| **Shape Parameter 1**     | Waveform dependent.See the [Waveforms](#wave-shape) section below.                                               |
+| **Shape Parameter 2**     | Waveform dependent. See the [Waveforms](#wave-shape) section below.                                              |
 
 The Oscillator boost is integral to the Oscillator and is totally separate from the Effects section Clipper.
 
@@ -70,7 +72,7 @@ A resonant lowpass filter placed after the oscillator mix.
 | **Poles**        | Filter slope: 1–4 poles (6, 12, 18, or 24 dB/octave). |
 | **Key Tracking** | Positive and negative key tracking. See note.         |
 | **EG Amount**    | How much the Filter Envelope modulates the cutoff.    |
-| **LFO Amount**   | How much the Filter LFO modulates the cutoff.         |
+| **Mod Amount**   | How much the source routed to **Filter Cutoff** in the [Mod Matrix](#mod-matrix-tab) (by default LFO 1) modulates the cutoff. |
 
 __Filter Key Tracking Note__ - The value is bipolar.  The key tracking centers around E4/MIDI note 64 which will always get the filter value you set with cutoff and then notes above or
 below are altered as you change the key tracking. 
@@ -99,20 +101,11 @@ cutoff in the center and tune by ear from there.
 | **Rel**      | Release time in milliseconds. |
 | **Inverted** | Inverts the envelope shape    |
 
-#### Filter LFO
+#### Filter Cutoff Modulation
 
-A dedicated LFO for filter cutoff modulation
-
-The LFO modulates the cutoff around (above and below) the current frequency set by cutoff slider. It also follows the cutoff value produced by the 
-Filter Envelope value so using both can produce some interesting effects. 
-
-| Control        | Description                                                                    |
-|----------------|--------------------------------------------------------------------------------|
-| **Frequency**  | LFO rate in Hz (or in beat intervals when Clock Sync is enabled.               |
-| **Wave Shape** | LFO waveform (same options as oscillators).                                    |
-| **Phase**      | Adjust the phase of the LFO in real time (0 to 360 degrees)                    |
-| **Clock Sync** | Syncs the LFO rate to incoming MIDI clock pulses                               |
-| **Key Sync**   | Syncs the LFO rate to each midi note on event. Can be combined with Clock Sync |
+There is no longer a dedicated filter LFO. Cutoff modulation comes from whichever source is routed to **Filter Cutoff** in the 
+[Mod Matrix](#mod-matrix-tab) (LFO 1 by default), scaled by the **Mod Amount** control above. It modulates the cutoff around (above and below) the 
+current frequency set by the cutoff slider, and layers on top of the Filter Envelope so using both can produce some interesting effects. 
 
 ---
 
@@ -133,7 +126,8 @@ note starts at maximum amplitude and then the envelope lowers the amplitude and 
 
 ### Pitch Envelope
 
-An ADSR envelope that modulates oscillator pitch. Each oscillator has a **Pitch Envelope Amount** control that determines how much it is affected.
+An ADSR envelope that modulates oscillator pitch. This is the same Envelope 1 that appears on the [Mod Matrix tab](#mod-matrix-tab), and it is 
+the source routed to **Oscillator Pitch Mod** by default. Each oscillator has a **Pitch Modulation Amount** control that determines how much it is affected.
 
 | Control | Description                   |
 |---------|-------------------------------|
@@ -183,11 +177,14 @@ Global and per-oscillator performance settings.
 
 ---
 
-### Modulation (Mod) Wheel
+### Vibrato
 
-The midi mod wheel parameter `CC#1` controls the range parameter of a dedicated LFO which controls the depth/amount of the effect on the oscillators.
+The Vibrato section controls a dedicated LFO. The MIDI mod wheel (`CC#1`) sets the depth of its effect on the oscillators: the Mod Wheel is the 
+source routed to the `VibratoAmount` destination. That route is not shown on the Mod Matrix tab; it can be changed in the patch file (see 
+[Patch Format](./patch-format.md#modulation-matrix)). The source that supplies the Vibrato waveform itself is the **Vibrato** drop-down on the 
+[Mod Matrix tab](#mod-matrix-tab).
 
-With some exceptions noted in this table that LFO is applied to the pitch of the oscillator producing a Vibrator effect. Here is the effect it has 
+With some exceptions noted in this table that LFO is applied to the pitch of the oscillator producing a Vibrato effect. Here is the effect it has 
 on each oscillator.
 
 | Waveshape | Target              | Effect Produced                                      | 
@@ -204,7 +201,7 @@ on each oscillator.
 | Noise     | N/A                 | N/A                                                  |
 
 
-The Mod Wheel control section has the following controls for the underlying Mod Wheel LFO
+The Vibrato section has the following controls for the underlying Vibrato LFO
 
 | Control        | Description                                                       |
 |----------------|-------------------------------------------------------------------|
@@ -214,6 +211,71 @@ The Mod Wheel control section has the following controls for the underlying Mod 
 | **Clock Sync** | Syncs LFO rate to MIDI clock                                      |
 | **Key Sync**   | Reset the LFO on each key press. Works with or without Clock Sync |
 
+
+---
+
+## Mod Matrix Tab
+
+The Mod Matrix connects modulation **sources** to **destinations**. Each destination has a drop-down that picks the one source that drives it, 
+and the four freely assignable sources (two LFOs and two envelopes) are edited on the same tab.
+
+### Matrix
+
+| Destination                  | What it controls                                                                                                        | Default source |
+|------------------------------|-------------------------------------------------------------------------------------------------------------------------|----------------|
+| **Vibrato**                  | The waveform used for oscillator pitch vibrato. Its depth comes from the Mod Wheel, see [Vibrato](#vibrato).             | Vibrato LFO    |
+| **Filter Cutoff**            | Cutoff modulation layered on top of the Filter Envelope, scaled by the Filter **Mod Amount**.                           | LFO 1          |
+| **Oscillator Pitch Mod**     | Oscillator pitch modulation, scaled per oscillator by **Pitch Modulation Amount**.                                      | Envelope 1     |
+| **Oscillator Clipper Boost** | Extra boost into each oscillator's clipper, on top of the **Boost** control.                                            | Aftertouch     |
+| **Pulse Width Modulation**   | The shape specific modulation for the oscillators. The Pulse wave shape uses it for PWM; see [Waveforms](#wave-shape).   | LFO 2          |
+
+Choosing **None** leaves the destination with no modulation. The amplifier and filter envelopes, and the Mod Wheel to vibrato depth route, are 
+part of the matrix too but are fixed in the UI; they can be changed in the patch file, see [Patch Format](./patch-format.md#modulation-matrix).
+
+Available sources:
+
+| Source              | Description                                         |
+|---------------------|-----------------------------------------------------|
+| **None**            | No source.                                          |
+| **Velocity**        | MIDI note velocity.                                 |
+| **Mod Wheel**       | The MIDI mod wheel (`CC#1`).                        |
+| **Aftertouch**      | MIDI channel aftertouch.                            |
+| **Vibrato LFO**     | The dedicated Vibrato LFO from the Synth tab.       |
+| **LFO 1**           | Assignable LFO 1.                                   |
+| **LFO 2**           | Assignable LFO 2.                                   |
+| **Amp Envelope**    | The Amp Envelope from the Synth tab.                |
+| **Filter Envelope** | The Filter Envelope from the Synth tab.             |
+| **Envelope 1**      | Assignable Envelope 1 (the Synth tab Pitch Envelope).|
+| **Envelope 2**      | Assignable Envelope 2.                              |
+
+Each destination's source can also be changed over MIDI, see [MIDI Implementation](./midi-implementation.md).
+
+### Modulation Sources
+
+LFO 1 and LFO 2 are identical, and so are Envelope 1 and Envelope 2.
+
+#### LFO 1 and LFO 2
+
+| Control        | Description                                                                                                                                  |
+|----------------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| **Frequency**  | LFO rate in Hz (or in beat intervals when Clock Sync is enabled).                                                                            |
+| **Wave Shape** | LFO waveform (same options as oscillators).                                                                                                  |
+| **Phase**      | Adjust the phase of the LFO in real time (0 to 360 degrees).                                                                                 |
+| **Reset**      | Resets the LFO phase.                                                                                                                        |
+| **Clock Sync** | Syncs the LFO rate to incoming MIDI clock pulses.                                                                                            |
+| **Key Sync**   | Restarts the LFO on each MIDI note on event. Can be combined with Clock Sync.                                                                |
+| **Center**     | The value the LFO swings around. Shifts the whole output up or down (−1.0 to 1.0).                                                           |
+| **Range**      | The peak to peak size of the swing, so the output is the center plus or minus half the range. Near 0 means almost no modulation (up to 2.0). |
+
+#### Envelope 1 and Envelope 2
+
+| Control      | Description                   |
+|--------------|-------------------------------|
+| **Atk**      | Attack time in milliseconds.  |
+| **Dec**      | Decay time in milliseconds.   |
+| **Sus**      | Sustain level (0.0–1.0).      |
+| **Rel**      | Release time in milliseconds. |
+| **Inverted** | Inverts the envelope shape.   |
 
 ---
 
