@@ -376,12 +376,12 @@ pub fn start_ui_update_listener(
                 UIUpdates::FilterCutoff(value) => {
                     let filter_cutoff_values = &mut values.filter_cutoff;
                     filter_cutoff_values.cutoff = value;
-                    set_filter_cutoff_values(&ui_weak_thread, filter_cutoff_values);
+                    set_filter_cutoff_values(&ui_weak_thread, *filter_cutoff_values);
                 }
                 UIUpdates::FilterResonance(value) => {
                     let filter_cutoff_values = &mut values.filter_cutoff;
                     filter_cutoff_values.resonance = value;
-                    set_filter_cutoff_values(&ui_weak_thread, filter_cutoff_values);
+                    set_filter_cutoff_values(&ui_weak_thread, *filter_cutoff_values);
                 }
                 UIUpdates::FilterPoles(value) => {
                     let filter_option_values = &mut values.filter_options;

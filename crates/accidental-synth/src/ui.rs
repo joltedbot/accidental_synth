@@ -113,7 +113,7 @@ impl UI {
 
         register_callbacks(
             &ui_weak.clone(),
-            midi_update_sender,
+            &midi_update_sender,
             audio_output_device_sender,
             synthesizer_update_sender,
             &self.ui_update_sender.clone(),
@@ -233,7 +233,7 @@ pub(super) fn push_values_to_ui(
             &ui_default_values.global_options,
         ));
         ui.set_filter_cutoff_values(slint_filter_cutoff_from_ui_filter_cutoff(
-            &ui_default_values.filter_cutoff,
+            ui_default_values.filter_cutoff,
         ));
         ui.set_filter_options_values(slint_filter_options_from_ui_filter_options(
             &ui_default_values.filter_options,
@@ -432,9 +432,7 @@ fn slint_midi_port_from_ui_midi_port(midi_port_values: &UIMidiPort) -> MidiPort 
     }
 }
 
-fn slint_filter_cutoff_from_ui_filter_cutoff(
-    filter_cutoff_values: &UIFilterCutoff,
-) -> FilterCutoff {
+fn slint_filter_cutoff_from_ui_filter_cutoff(filter_cutoff_values: UIFilterCutoff) -> FilterCutoff {
     FilterCutoff {
         cutoff: normal_value_from_filter_cutoff_exponential_curve(filter_cutoff_values.cutoff),
         resonance: filter_cutoff_values.resonance,

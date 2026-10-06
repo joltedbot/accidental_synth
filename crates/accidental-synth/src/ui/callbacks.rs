@@ -18,7 +18,7 @@ use std::path::PathBuf;
 
 pub fn register_callbacks(
     ui_weak: &Weak<AccidentalSynth>,
-    midi_update_sender: Sender<MidiDeviceUpdateEvents>,
+    midi_update_sender: &Sender<MidiDeviceUpdateEvents>,
     audio_output_device_sender: &Sender<AudioDeviceUpdateEvents>,
     synthesizer_update_sender: &Sender<SynthesizerUpdateEvents>,
     ui_update_sender: &Sender<UIUpdates>,

@@ -926,4 +926,125 @@ mod tests {
 
         assert_eq!(actual, expected);
     }
+
+    #[test]
+    fn normalize_lfo_center_value_maps_signed_range_to_normal_range() {
+        let cases = [
+            (Defaults::MIN_LFO_CENTER_VALUE, 0.0),
+            (Defaults::LFO_CENTER_VALUE, 0.5),
+            (Defaults::MAX_LFO_CENTER_VALUE, 1.0),
+            (-0.5, 0.25),
+            (0.5, 0.75),
+        ];
+
+        for (input_value, expected) in cases {
+            let result = normalize_lfo_center_value(input_value);
+            assert!(
+                f32s_are_equal(result, expected),
+                "For: {input_value}, Expected: {expected}, got: {result}"
+            );
+        }
+    }
+
+    #[test]
+    fn lfo_center_value_from_normal_value_maps_normal_range_to_signed_range() {
+        let cases = [
+            (0.0, Defaults::MIN_LFO_CENTER_VALUE),
+            (0.5, Defaults::LFO_CENTER_VALUE),
+            (1.0, Defaults::MAX_LFO_CENTER_VALUE),
+            (0.25, -0.5),
+            (0.75, 0.5),
+        ];
+
+        for (input_value, expected) in cases {
+            let result = lfo_center_value_from_normal_value(input_value);
+            assert!(
+                f32s_are_equal(result, expected),
+                "For: {input_value}, Expected: {expected}, got: {result}"
+            );
+        }
+    }
+
+    #[test]
+    fn lfo_center_value_conversions_round_trip() {
+        let normal_values = [0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0];
+
+        for normal_value in normal_values {
+            let engine_value = lfo_center_value_from_normal_value(normal_value);
+            let result = normalize_lfo_center_value(engine_value);
+            assert!(
+                f32s_are_equal(result, normal_value),
+                "For: {normal_value}, Expected: {normal_value}, got: {result}"
+            );
+        }
+    }
+
+    #[test]
+    fn normalize_lfo_range_value_maps_engine_range_to_normal_range() {
+        let cases = [
+            (0.0, 0.0),
+            (Defaults::LFO_MAX_RANGE / 2.0, 0.5),
+            (Defaults::LFO_MAX_RANGE, 1.0),
+        ];
+
+        for (input_value, expected) in cases {
+            let result = normalize_lfo_range_value(input_value);
+            assert!(
+                f32s_are_equal(result, expected),
+                "For: {input_value}, Expected: {expected}, got: {result}"
+            );
+        }
+    }
+
+    #[test]
+    fn lfo_range_value_from_normal_value_maps_normal_range_to_engine_range() {
+        let cases = [
+            (0.0, 0.0),
+            (0.5, Defaults::LFO_MAX_RANGE / 2.0),
+            (1.0, Defaults::LFO_MAX_RANGE),
+        ];
+
+        for (input_value, expected) in cases {
+            let result = lfo_range_value_from_normal_value(input_value);
+            assert!(
+                f32s_are_equal(result, expected),
+                "For: {input_value}, Expected: {expected}, got: {result}"
+            );
+        }
+    }
+
+    #[test]
+    fn lfo_range_conversions_round_trip() {
+        let normal_values = [0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0];
+
+        for normal_value in normal_values {
+            let engine_value = lfo_range_value_from_normal_value(normal_value);
+            let result = normalize_lfo_range_value(engine_value);
+            assert!(
+                f32s_are_equal(result, normal_value),
+                "For: {normal_value}, Expected: {normal_value}, got: {result}"
+            );
+        }
+    }
+
+    /// The LFO helpers do not clamp, so out-of-range input passes straight through the maths.
+    /// Callers that need bounds must clamp before or after converting.
+    #[test]
+    fn lfo_helpers_do_not_clamp_out_of_range_input() {
+        let above_normal = 1.5;
+        let expected_center = 2.0;
+        let expected_range = 3.0;
+
+        let center = lfo_center_value_from_normal_value(above_normal);
+        let range = lfo_range_value_from_normal_value(above_normal);
+
+        assert!(
+            f32s_are_equal(center, expected_center),
+            "Expected: {expected_center}, got: {center}"
+        );
+        assert!(
+            f32s_are_equal(range, expected_range),
+            "Expected: {expected_range}, got: {range}"
+        );
+    }
 }

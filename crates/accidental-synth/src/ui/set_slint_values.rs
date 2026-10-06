@@ -227,7 +227,7 @@ pub fn set_lfo_center_value_display(
         ui_weak_thread.upgrade_in_event_loop(move |ui| match lfo_index {
             LfoIndex::Lfo1 => ui.set_lfo1_center_value_display(center_value),
             LfoIndex::Lfo2 => ui.set_lfo2_center_value_display(center_value),
-            _ => {}
+            LfoIndex::Vibrato => {}
         }),
     );
 }
@@ -242,7 +242,7 @@ pub fn set_lfo_range_display(
         ui_weak_thread.upgrade_in_event_loop(move |ui| match lfo_index {
             LfoIndex::Lfo1 => ui.set_lfo1_range_display(range),
             LfoIndex::Lfo2 => ui.set_lfo2_range_display(range),
-            _ => {}
+            LfoIndex::Vibrato => {}
         }),
     );
 }
@@ -313,14 +313,14 @@ fn set_ui_envelope_values(
 
 pub fn set_filter_cutoff_values(
     ui_weak_thread: &Weak<AccidentalSynth>,
-    filter_cutoff_values: &UIFilterCutoff,
+    filter_cutoff_values: UIFilterCutoff,
 ) {
-    let ui_filter_cutoff_values = *filter_cutoff_values;
+    let ui_filter_cutoff_values = filter_cutoff_values;
     log_ui_upgrade_failure(
         "set_filter_cutoff_values",
         ui_weak_thread.upgrade_in_event_loop(move |ui| {
             ui.set_filter_cutoff_values(ui::slint_filter_cutoff_from_ui_filter_cutoff(
-                &ui_filter_cutoff_values,
+                ui_filter_cutoff_values,
             ));
         }),
     );

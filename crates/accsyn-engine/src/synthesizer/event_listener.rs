@@ -933,3 +933,153 @@ pub fn start_update_event_listener(
         }
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::synthesizer::patches::{parse_patch_str, system_patches};
+    use accsyn_core::math::f32s_are_equal;
+    use std::time::Duration;
+
+    const RECEIVE_TIMEOUT: Duration = Duration::from_secs(2);
+
+    /// Starts a real listener thread against factory-patch parameters. `Patches::new()` is the
+    /// only way to build `Patches` from here; the LFO events under test never touch it.
+    fn start_listener() -> (
+        Sender<SynthesizerUpdateEvents>,
+        Receiver<UIUpdates>,
+        Arc<ModuleParameters>,
+    ) {
+        let (_, content) = system_patches()[0];
+        let module_parameters = Arc::new(parse_patch_str(content).expect("factory patch parses"));
+        let patches = Arc::new(Mutex::new(Patches::new().expect("patches initialize")));
+        let (event_sender, event_receiver) = crossbeam_channel::unbounded();
+        let (ui_sender, ui_receiver) = crossbeam_channel::unbounded();
+
+        start_update_event_listener(
+            event_receiver,
+            Arc::clone(&module_parameters),
+            patches,
+            ui_sender,
+        );
+
+        (event_sender, ui_receiver, module_parameters)
+    }
+
+    fn expect_center_value_update(ui_receiver: &Receiver<UIUpdates>, expected_index: i32) -> f32 {
+        match ui_receiver.recv_timeout(RECEIVE_TIMEOUT) {
+            Ok(UIUpdates::LFOCenterValue(index, value)) => {
+                assert_eq!(index, expected_index, "LFO index should be echoed back");
+                value
+            }
+            other => panic!("Expected UIUpdates::LFOCenterValue, got: {other:?}"),
+        }
+    }
+
+    fn expect_range_update(ui_receiver: &Receiver<UIUpdates>, expected_index: i32) -> f32 {
+        match ui_receiver.recv_timeout(RECEIVE_TIMEOUT) {
+            Ok(UIUpdates::LFORange(index, value)) => {
+                assert_eq!(index, expected_index, "LFO index should be echoed back");
+                value
+            }
+            other => panic!("Expected UIUpdates::LFORange, got: {other:?}"),
+        }
+    }
+
+    /// Regression: the listener used to echo the normalized 0–1 slider input back to the UI
+    /// instead of the converted −1..1 engine value, so the UI mis-scaled the center slider.
+    #[test]
+    fn lfo_center_value_event_echoes_converted_engine_value_to_ui() {
+        let (event_sender, ui_receiver, module_parameters) = start_listener();
+        let cases = [
+            (LfoIndex::Vibrato, LFO_INDEX_VIBRATO),
+            (LfoIndex::Lfo1, LFO_INDEX_LFO1),
+            (LfoIndex::Lfo2, LFO_INDEX_LFO2),
+        ];
+        let normal_to_engine = [(0.0, -1.0), (0.5, 0.0), (1.0, 1.0)];
+
+        for (lfo, lfo_index) in cases {
+            for (normal_value, expected) in normal_to_engine {
+                event_sender
+                    .send(SynthesizerUpdateEvents::LfoCenterValue(
+                        lfo_index,
+                        normal_value,
+                    ))
+                    .unwrap();
+
+                let echoed = expect_center_value_update(&ui_receiver, lfo_index);
+                let stored = module_parameters.lfos[lfo as usize].center_value.load();
+
+                assert!(
+                    f32s_are_equal(echoed, expected),
+                    "LFO {lfo_index}, normal {normal_value}: Expected echo: {expected}, got: {echoed:?}"
+                );
+                assert!(
+                    f32s_are_equal(stored, expected),
+                    "LFO {lfo_index}, normal {normal_value}: Expected stored: {expected}, got: {stored:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn lfo_range_event_echoes_converted_engine_value_to_ui() {
+        let (event_sender, ui_receiver, module_parameters) = start_listener();
+        let cases = [
+            (LfoIndex::Vibrato, LFO_INDEX_VIBRATO),
+            (LfoIndex::Lfo1, LFO_INDEX_LFO1),
+            (LfoIndex::Lfo2, LFO_INDEX_LFO2),
+        ];
+        let normal_to_engine = [
+            (0.0, 0.0),
+            (0.5, Defaults::LFO_MAX_RANGE / 2.0),
+            (1.0, Defaults::LFO_MAX_RANGE),
+        ];
+
+        for (lfo, lfo_index) in cases {
+            for (normal_value, expected) in normal_to_engine {
+                event_sender
+                    .send(SynthesizerUpdateEvents::LfoRange(lfo_index, normal_value))
+                    .unwrap();
+
+                let echoed = expect_range_update(&ui_receiver, lfo_index);
+                let stored = module_parameters.lfos[lfo as usize].range.load();
+
+                assert!(
+                    f32s_are_equal(echoed, expected),
+                    "LFO {lfo_index}, normal {normal_value}: Expected echo: {expected}, got: {echoed:?}"
+                );
+                assert!(
+                    f32s_are_equal(stored, expected),
+                    "LFO {lfo_index}, normal {normal_value}: Expected stored: {expected}, got: {stored:?}"
+                );
+            }
+        }
+    }
+
+    /// An invalid LFO index must be ignored without ending the listener thread (the range arm
+    /// once used `return`, which killed it).
+    #[test]
+    fn invalid_lfo_index_is_ignored_and_listener_keeps_running() {
+        let (event_sender, ui_receiver, _) = start_listener();
+        let invalid_index = 99;
+
+        event_sender
+            .send(SynthesizerUpdateEvents::LfoRange(invalid_index, 0.5))
+            .unwrap();
+        event_sender
+            .send(SynthesizerUpdateEvents::LfoCenterValue(invalid_index, 0.5))
+            .unwrap();
+        event_sender
+            .send(SynthesizerUpdateEvents::LfoRange(LFO_INDEX_LFO1, 1.0))
+            .unwrap();
+
+        let range = expect_range_update(&ui_receiver, LFO_INDEX_LFO1);
+
+        assert!(
+            f32s_are_equal(range, Defaults::LFO_MAX_RANGE),
+            "Expected: {}, got: {range:?}",
+            Defaults::LFO_MAX_RANGE
+        );
+    }
+}
