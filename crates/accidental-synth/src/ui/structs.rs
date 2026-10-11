@@ -18,7 +18,7 @@ use accsyn_engine::modules::envelope::{
 };
 use accsyn_engine::modules::filter::FilterParameters;
 use accsyn_engine::modules::lfo::LfoParameters;
-use accsyn_engine::modules::mod_matrix::Destination;
+use accsyn_engine::modules::mod_matrix::{Destination, ModMatrixParameters};
 use accsyn_engine::modules::oscillator::constants::{
     DEFAULT_HARD_SYNC_ENABLED, DEFAULT_KEY_SYNC_ENABLED, DEFAULT_POLARITY_FLIPPED,
     DEFAULT_SUSTAIN_PEDAL_FLIPPED, MAX_CLIP_BOOST, MIN_CLIP_BOOST,
@@ -27,7 +27,7 @@ use accsyn_engine::modules::oscillator::{OscillatorParameters, WaveShape};
 use accsyn_engine::synthesizer::midi_value_converters::{
     normal_value_from_exponential_lfo_frequency, normal_value_from_velocity_curve,
 };
-use accsyn_engine::synthesizer::{KeyboardParameters, MixerParameters, ModMatrixParameters};
+use accsyn_engine::synthesizer::{KeyboardParameters, MixerParameters};
 use std::sync::atomic::Ordering::Relaxed;
 
 #[derive(Clone, Debug)]
@@ -384,6 +384,8 @@ pub struct UIModMatrix {
     pub osc_pitch_mod_source_index: i32,
     pub osc_clipper_boost_source_index: i32,
     pub osc_pwm_source_index: i32,
+    pub sample_and_hold_source_index: i32,
+    pub sample_and_hold_speed: f32,
 }
 
 impl UIModMatrix {
@@ -404,6 +406,10 @@ impl UIModMatrix {
             osc_pwm_source_index: parameters
                 .source_from_destination(Destination::OscShapeSpecific)
                 .load(Relaxed),
+            sample_and_hold_source_index: parameters
+                .source_from_destination(Destination::SampleAndHold)
+                .load(Relaxed),
+            sample_and_hold_speed: parameters.sandh_speed.load(),
         }
     }
 }

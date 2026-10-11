@@ -929,6 +929,15 @@ pub fn start_update_event_listener(
                         log::error!(target: "synthesizer::event_listener", "Failed to send mod matrix routes to the UI: {e}");
                     }
                 }
+                SynthesizerUpdateEvents::ModMatrixSAndHSpeed(speed) => {
+                    module_parameters.mod_matrix.sandh_speed.store(speed);
+
+                    if let Err(e) = ui_update_sender.send(UIUpdates::ModMatrixSAndHSpeed(speed)) {
+                        log::error!(target: "synthesizer::event_listener", "Failed to send mod matrix sample and hold\
+                         speed to the UI: \
+                        {e}");
+                    }
+                }
             }
         }
     });

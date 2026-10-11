@@ -164,6 +164,21 @@ range = 2.0
 phase = 0.0
 wave_shape = 0
 
+[mod_matrix]
+sandh_speed = 0.5
+
+[mod_matrix.routes]
+Amplifier = "AmpEnvelope"
+FilterCutoffEG = "FilterEnvelope"
+FilterCutoff = "Lfo1"
+Vibrato = "VibratoLfo"
+VibratoAmount = "ModWheel"
+OscPitchEG = "Envelope1"
+OscClipperBoost = "Aftertouch"
+OscShapeSpecific = "Lfo2"
+SampleAndHold = "Lfo2"
+
+
 [effect.saturation]
 is_enabled = false
 parameters = [
@@ -298,14 +313,3 @@ parameters = [
     0.0,
     0.0,
 ]
-
-[mod_matrix.routes]
-Amplifier = "AmpEnvelope"
-FilterCutoffEG = "FilterEnvelope"
-FilterCutoff = "Lfo1"
-Vibrato = "VibratoLfo"
-VibratoAmount = "ModWheel"
-OscPitchEG = "Envelope1"
-OscClipperBoost = "Aftertouch"
-OscShapeSpecific = "Lfo2"
-

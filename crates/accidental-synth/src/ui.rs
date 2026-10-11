@@ -495,6 +495,8 @@ fn slint_mod_matrix_values_from_ui_mod_matrix_parameters(
         osc_pitch_mod_source_index: mod_matrix_values.osc_pitch_mod_source_index,
         osc_clipper_boost_source_index: mod_matrix_values.osc_clipper_boost_source_index,
         osc_pwm_source_index: mod_matrix_values.osc_pwm_source_index,
+        sample_and_hold_source_index: mod_matrix_values.sample_and_hold_source_index,
+        sample_and_hold_speed: mod_matrix_values.sample_and_hold_speed,
     }
 }
 

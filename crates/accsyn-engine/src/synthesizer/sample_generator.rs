@@ -146,6 +146,9 @@ fn generate_audio_samples(
             .set_parameters(&module_parameters.lfos[LfoIndex::Lfo2 as usize]);
         modules.filter.set_parameters(&module_parameters.filter);
         modules.effects.set_parameters(&module_parameters.effects);
+        modules
+            .mod_matrix
+            .set_parameters(&module_parameters.mod_matrix);
 
         modules
             .mod_matrix
@@ -195,6 +198,13 @@ fn generate_audio_samples(
             .mod_matrix
             .source_from_destination(Destination::FilterCutoff)
             .load(Relaxed);
+        let sample_and_hold_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::SampleAndHold)
+            .load(Relaxed);
+        modules
+            .mod_matrix
+            .set_sample_and_hold_source(sample_and_hold_source);
 
         let output_level = module_parameters.mixer.level.load();
         let output_balance = module_parameters.mixer.balance.load();

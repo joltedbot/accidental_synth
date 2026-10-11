@@ -5,11 +5,52 @@
 
 use crate::modules::envelope::Envelope;
 use crate::modules::lfo::Lfo;
+use crate::modules::sample_and_hold::SampleAndHold;
+use accsyn_core::parameter_types::NormalizedValue;
 use serde::{Deserialize, Serialize};
 use std::cmp::PartialEq;
 use std::sync::atomic::AtomicI32;
+use std::sync::atomic::Ordering::Relaxed;
 use strum::IntoEnumIterator;
 use strum_macros::{EnumCount, EnumIter, FromRepr};
+
+/// Parameters for the modulation matrix
+#[derive(Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ModMatrixParameters {
+    pub(crate) routes: Vec<Route>,
+    /// The speed of the sample and hold noise clock source
+    pub sandh_speed: NormalizedValue,
+}
+
+impl ModMatrixParameters {
+    /// Connect a modulation source to modulation destination.
+    /// Destinations can only have one source but sources can be applied to multiple destinations
+    pub fn update_route(&self, destination: i32, source: i32) {
+        if let Some(route) = self
+            .routes
+            .iter()
+            .find(|route| route.destination.load(Relaxed) == destination)
+        {
+            route.source.store(source, Relaxed);
+        }
+    }
+
+    /// Return the source mapped to this destination if any
+    #[must_use]
+    pub fn source_from_destination(&self, destination: Destination) -> AtomicI32 {
+        let route = self
+            .routes
+            .iter()
+            .find(|route| route.destination.load(Relaxed) == destination as i32);
+
+        if let Some(route) = route {
+            AtomicI32::from(route.source.load(Relaxed))
+        } else {
+            AtomicI32::from(Source::default() as i32)
+        }
+    }
+}
 
 /// The available modulation sources for the mod mad matrix. A destination can have 0 or 1 sources
 #[derive(
@@ -40,6 +81,10 @@ pub enum Source {
     Envelope1,
     /// Freely Assignable Envelope Generator modulation source 2
     Envelope2,
+    /// Sample And Hold Modulation Source
+    SampleAndHold,
+    /// White Noise Modulation Source
+    Noise,
 }
 
 /// The available modulation destination for the mod mad matrix. A destination can have 0 or 1 sources
@@ -78,6 +123,8 @@ pub enum Destination {
     OscClipperBoost,
     /// Modulate the shape specific modulation destination (ie. Pulse gets PWM)
     OscShapeSpecific,
+    /// Sample And Hold modulation destination
+    SampleAndHold,
 }
 
 /// A single mapping of a modulation source to a destination
@@ -100,6 +147,7 @@ struct SourceValues {
     filter_envelope: f32,
     envelope1: f32,
     envelope2: f32,
+    sample_and_hold: f32,
 }
 
 /// A modulation matrix for the accidental synthesizer
@@ -112,6 +160,8 @@ pub(crate) struct ModMatrix {
     pub(crate) filter_envelope: Envelope,
     pub(crate) envelope1: Envelope,
     pub(crate) envelope2: Envelope,
+    pub(crate) sample_and_hold: SampleAndHold,
+    sample_and_hold_source_id: i32,
 }
 
 impl ModMatrix {
@@ -119,6 +169,7 @@ impl ModMatrix {
     #[must_use]
     pub fn new(sample_rate: u32) -> Self {
         ModMatrix {
+            sample_and_hold_source_id: Default::default(),
             source_values: SourceValues::default(),
             vibrato_lfo: Lfo::new(sample_rate),
             lfo1: Lfo::new(sample_rate),
@@ -127,6 +178,7 @@ impl ModMatrix {
             filter_envelope: Envelope::new(sample_rate),
             envelope1: Envelope::new(sample_rate),
             envelope2: Envelope::new(sample_rate),
+            sample_and_hold: SampleAndHold::new(),
         }
     }
 
@@ -134,7 +186,11 @@ impl ModMatrix {
     pub fn generate(&mut self) {
         for source in Source::iter() {
             match source {
-                Source::None | Source::ModWheel | Source::Aftertouch | Source::Velocity => {}
+                Source::None
+                | Source::ModWheel
+                | Source::Aftertouch
+                | Source::Velocity
+                | Source::Noise => {}
                 Source::VibratoLfo => {
                     self.source_values.vibrato_lfo = self.vibrato_lfo.generate(None);
                 }
@@ -155,6 +211,12 @@ impl ModMatrix {
                 }
                 Source::Envelope2 => {
                     self.source_values.envelope2 = self.envelope2.generate();
+                }
+                Source::SampleAndHold => {
+                    let sample_and_hold_source_value =
+                        self.modulate(self.sample_and_hold_source_id);
+                    self.source_values.sample_and_hold =
+                        self.sample_and_hold.generate(sample_and_hold_source_value);
                 }
             }
         }
@@ -178,6 +240,8 @@ impl ModMatrix {
             Source::FilterEnvelope => self.source_values.filter_envelope,
             Source::Envelope1 => self.source_values.envelope1,
             Source::Envelope2 => self.source_values.envelope2,
+            Source::SampleAndHold => self.source_values.sample_and_hold,
+            Source::Noise => rand::random_range(-1.0..=1.0),
         }
     }
 
@@ -194,5 +258,14 @@ impl ModMatrix {
     /// Set the current normalized mod wheel value
     pub fn set_velocity(&mut self, velocity: f32) {
         self.source_values.velocity = velocity;
+    }
+
+    pub fn set_parameters(&mut self, parameters: &ModMatrixParameters) {
+        self.sample_and_hold
+            .set_speed(parameters.sandh_speed.load());
+    }
+
+    pub(crate) fn set_sample_and_hold_source(&mut self, source_id: i32) {
+        self.sample_and_hold_source_id = source_id;
     }
 }

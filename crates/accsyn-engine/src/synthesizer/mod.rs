@@ -44,7 +44,7 @@ use crate::synthesizer::process_cc_values::{
 };
 use crate::synthesizer::sample_generator::sample_generator;
 
-use crate::modules::mod_matrix::{Destination, Route, Source};
+use crate::modules::mod_matrix::ModMatrixParameters;
 use crate::synthesizer::clock::{Clock, ClockParameters};
 use crate::synthesizer::patches::Patches;
 use accsyn_core::parameter_types::{Balance, NormalizedValue, VelocityCurve};
@@ -163,43 +163,6 @@ impl Default for QuadMixerInput {
             level: NormalizedValue::new(Defaults::QUAD_MIXER_LEVEL),
             balance: Balance::new(Defaults::QUAD_MIXER_BALANCE),
             is_muted: AtomicBool::new(false),
-        }
-    }
-}
-
-/// Parameters for the modulation matrix
-#[derive(Debug, Default, Serialize, Deserialize)]
-#[serde(default)]
-pub struct ModMatrixParameters {
-    routes: Vec<Route>,
-    #[serde(skip_serializing)]
-    gate_flag: AtomicU8,
-}
-
-impl ModMatrixParameters {
-    /// Connect a modulation source to modulation destination.
-    /// Destinations can only have one source but sources can be applied to multiple destinations
-    pub fn update_route(&self, destination: i32, source: i32) {
-        if let Some(route) = self
-            .routes
-            .iter()
-            .find(|route| route.destination.load(Relaxed) == destination)
-        {
-            route.source.store(source, Relaxed);
-        }
-    }
-
-    /// Return the source mapped to this destination if any
-    pub fn source_from_destination(&self, destination: Destination) -> AtomicI32 {
-        let route = self
-            .routes
-            .iter()
-            .find(|route| route.destination.load(Relaxed) == destination as i32);
-
-        if let Some(route) = route {
-            AtomicI32::from(route.source.load(Relaxed))
-        } else {
-            AtomicI32::from(Source::default() as i32)
         }
     }
 }

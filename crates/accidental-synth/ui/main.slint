@@ -12,7 +12,10 @@ import { HeaderPanel } from "header-panel.slint";
 import { AudioDevice, MidiPort, PatchStatus } from "settings-panel.slint";
 import { FilterPanel, FilterCutoff, FilterOptions } from "filter-panel.slint";
 import { OscillatorsPanel, Oscillator } from "oscillator-panel.slint";
-import { ModMatrixPanel, ModMatrixValues } from "mod-matrix-panel.slint";
+import {
+    ModMatrixPanel,
+    ModMatrixValues,
+} from "mod-matrix-panel.slint";
 import { Mixer } from "global-panel.slint";
 import { EffectsPanel } from "effects-panel.slint";
 import { EffectsValues } from "effects.slint";
@@ -138,6 +141,7 @@ export component AccidentalSynth inherits Window {
     callback mod_matrix_route_updated(int, int);
     callback lfo-center-value-changed(int, float);
     callback lfo-range-changed(int, float);
+    callback sandh-speed-changed(float);
 
     // Effects Panel Properties & Callbacks
     callback effect_enabled(int, bool);
@@ -492,6 +496,9 @@ export component AccidentalSynth inherits Window {
                         }
                         lfo-range-changed(lfo_index, range) => {
                             lfo-range-changed(lfo_index, range);
+                        }
+                        sandh-speed-changed(float) => {
+                            sandh-speed-changed(float);
                         }
                     }
                 }

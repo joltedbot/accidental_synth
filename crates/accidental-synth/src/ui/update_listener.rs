@@ -508,8 +508,17 @@ pub fn start_ui_update_listener(
                         8 => {
                             mod_matrix_values.osc_pwm_source_index = source;
                         }
+                        9 => {
+                            mod_matrix_values.sample_and_hold_source_index = source;
+                        }
                         _ => continue,
                     }
+
+                    set_mod_matrix_values(&ui_weak_thread, mod_matrix_values);
+                }
+                UIUpdates::ModMatrixSAndHSpeed(speed) => {
+                    let mod_matrix_values = &mut values.mod_matrix;
+                    mod_matrix_values.sample_and_hold_speed = speed;
 
                     set_mod_matrix_values(&ui_weak_thread, mod_matrix_values);
                 }

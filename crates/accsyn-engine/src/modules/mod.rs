@@ -16,3 +16,5 @@ pub mod mod_matrix;
 pub mod oscillator;
 /// All pass filter for use in various other effects
 pub mod phase_shift_all_pass;
+/// Sample and Hold modulation source
+pub mod sample_and_hold;

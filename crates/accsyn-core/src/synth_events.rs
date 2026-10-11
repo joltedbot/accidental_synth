@@ -103,6 +103,8 @@ pub enum SynthesizerUpdateEvents {
     ThirtySecondNote,
     /// Update a mod matrix route
     ModMatrixUpdateRoute(i32, i32),
+    /// Update the speed of the sample and hold clock
+    ModMatrixSAndHSpeed(f32),
 }
 
 /// Index identifying each oscillator in the synthesizer.

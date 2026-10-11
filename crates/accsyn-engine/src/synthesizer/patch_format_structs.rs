@@ -5,15 +5,13 @@ use crate::modules::envelope::{
 };
 use crate::modules::filter::FilterParameters;
 use crate::modules::lfo::LfoParameters;
-use crate::modules::mod_matrix::{Destination, Route, Source};
+use crate::modules::mod_matrix::{Destination, ModMatrixParameters, Route, Source};
 use crate::modules::oscillator::constants::{
     DEFAULT_HARD_SYNC_ENABLED, DEFAULT_KEY_SYNC_ENABLED, DEFAULT_PORTAMENTO_ENABLED,
     DEFAULT_PORTAMENTO_TIME_IN_BUFFERS,
 };
 use crate::modules::oscillator::{OscillatorParameters, WaveShape};
-use crate::synthesizer::{
-    KeyboardParameters, MixerParameters, ModMatrixParameters, QuadMixerInput,
-};
+use crate::synthesizer::{KeyboardParameters, MixerParameters, QuadMixerInput};
 use accsyn_core::defaults::Defaults;
 use accsyn_core::parameter_types::{Balance, FilterPoles, Hertz, NormalizedValue, VelocityCurve};
 use accsyn_core::synth_events::OscillatorIndex;
@@ -86,6 +84,7 @@ impl Default for PatchOscillator {
 #[serde(default)]
 pub(crate) struct PatchModMatrix {
     routes: IndexMap<Destination, Source>,
+    sandh_speed: f32,
 }
 
 impl PatchModMatrix {
@@ -103,7 +102,10 @@ impl PatchModMatrix {
             routes.insert(destination, source);
         }
 
-        Self { routes }
+        Self {
+            routes,
+            sandh_speed: mod_matrix.sandh_speed.load(),
+        }
     }
 
     pub(crate) fn assign_to(&self) -> ModMatrixParameters {
@@ -123,7 +125,7 @@ impl PatchModMatrix {
 
         ModMatrixParameters {
             routes,
-            gate_flag: AtomicU8::new(0),
+            sandh_speed: NormalizedValue::new(self.sandh_speed),
         }
     }
 }

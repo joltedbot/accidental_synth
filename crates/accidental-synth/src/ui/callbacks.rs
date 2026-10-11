@@ -99,4 +99,5 @@ pub fn register_callbacks(
     effects::callback_effect_parameter_changed(ui_weak, synthesizer_update_sender.clone());
 
     mod_matrix::callback_mod_matrix_route_updated(ui_weak, synthesizer_update_sender.clone());
+    mod_matrix::callback_mod_matrix_sandh_speed_changed(ui_weak, synthesizer_update_sender.clone());
 }

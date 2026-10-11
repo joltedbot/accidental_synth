@@ -23,3 +23,23 @@ pub fn callback_mod_matrix_route_updated(
         });
     }
 }
+
+pub fn callback_mod_matrix_sandh_speed_changed(
+    ui_weak: &Weak<AccidentalSynth>,
+    synthesizer_update_sender: Sender<SynthesizerUpdateEvents>,
+) {
+    if let Some(ui) = ui_weak.upgrade() {
+        ui.on_sandh_speed_changed(move | speed| {
+            log::trace!(target: "ui::mod_matrix", "callback_mod_matrix_sandh_speed_changed(): Sending \
+            SynthesizerUpdateEvents::ModMatrixUpdateRoute : ({speed})");
+            synthesizer_update_sender
+                .send(SynthesizerUpdateEvents::ModMatrixSAndHSpeed(
+                    speed
+                ))
+                .expect(
+                    "callback_mod_matrix_route_updated(): Could not send new \
+            mod matrix route to the synthesizer module. Exiting.",
+                );
+        });
+    }
+}

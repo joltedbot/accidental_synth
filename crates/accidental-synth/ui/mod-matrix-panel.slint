@@ -11,10 +11,10 @@ import {
     EnvelopeSection,
     EnvelopeValues,
     AdjustableCenterLFOSection,
+    HorizontalParameterSlider,
 } from "components.slint";
 import { PatchState, Constant } from "constants.slint";
 import { HorizontalBox, ScrollView, RadioGroup } from "std-widgets.slint";
-
 
 export struct ModMatrixValues {
     vibrato-source-index: int,
@@ -22,6 +22,8 @@ export struct ModMatrixValues {
     osc-pitch-mod-source-index: int,
     osc-clipper-boost-source-index: int,
     osc-pwm-source-index: int,
+    sample-and-hold-source-index: int,
+    sample-and-hold-speed: float
 }
 
 export component ModMatrixPanel inherits Panel {
@@ -53,6 +55,7 @@ export component ModMatrixPanel inherits Panel {
     callback envelope-invert-changed(int, bool);
     callback lfo-center-value-changed(int, float);
     callback lfo-range-changed(int, float);
+    callback sandh-speed-changed(float);
 
     property <int> patch_gen: PatchState.generation;
 
@@ -137,6 +140,18 @@ export component ModMatrixPanel inherits Panel {
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTINATION_OSC_PWM_INDEX, source-index)
                         }
                     }
+
+                    VerticalSpacer { }
+
+                    sample-and-hold := DropDownMenu {
+                        label: Theme.mod-matrix-dest-sandh;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: mod-matrix-values.sample-and-hold-source-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_SAMPLE_AND_HOLD_INDEX, source-index)
+                        }
+                    }
                 }
 
                 HorizontalSpacer { }
@@ -146,7 +161,7 @@ export component ModMatrixPanel inherits Panel {
                     label: Theme.mod-matrix-modulation-title;
                 }
 
-                modulation := HorizontalLayout {
+                modulation-row-1 := HorizontalLayout {
                     alignment: space-evenly;
 
                     lfo1 := VerticalLayout {
@@ -306,6 +321,31 @@ export component ModMatrixPanel inherits Panel {
                             }
                         }
                     }
+
+                    VerticalSpacer { }
+
+                    sandh := VerticalLayout {
+                        padding: Theme.modmatrix-panel-padding;
+                        spacing: Theme.modmatrix-panel-spacing;
+                        alignment: start;
+
+                        HorizontalLayout {
+                            SectionLabel {
+                                label: Theme.mod-matrix-section-sandh;
+                            }
+                        }
+
+                        speed := HorizontalParameterSlider {
+                            slider-width: Theme.mod-matrix-panel-widget-width;
+                            value: mod-matrix-values.sample-and-hold-speed;
+                            label: Theme.sand-speed-label;
+                            horizontal-parameter-slider-changed(speed) => {
+                                sandh-speed-changed(speed);
+                            }
+                        }
+                    }
+
+                    VerticalSpacer { }
                 }
 
                 HorizontalSpacer { }
