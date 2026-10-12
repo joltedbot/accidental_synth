@@ -50,7 +50,7 @@ impl SampleAndHold {
 
     /// Set the range of speed (range of threshold values) of the random noise based clock source
     pub fn set_speed(&mut self, speed: f32) {
-        self.range = (1.0 - speed) * NOISE_TRIGGER_RANGE;
+        self.range = speed * NOISE_TRIGGER_RANGE;
     }
 
     /// Enabled Noise Clock Mode
