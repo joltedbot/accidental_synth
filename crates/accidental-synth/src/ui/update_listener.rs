@@ -18,6 +18,7 @@ use accsyn_core::math::{normalize_lfo_center_value, normalize_lfo_range_value};
 use accsyn_core::synth_events::{EnvelopeIndex, LfoIndex};
 use accsyn_core::ui_events::{EnvelopeStage, UIUpdates};
 use accsyn_engine::synthesizer::midi_value_converters::{
+    exponential_curve_filter_cutoff_from_normal_value,
     exponential_curve_lfo_frequency_from_normal_value, normal_value_to_bool,
     normal_value_to_number_of_filter_poles, normal_value_to_unsigned_integer_range,
     normal_value_to_wave_shape_index,
@@ -375,7 +376,8 @@ pub fn start_ui_update_listener(
                 }
                 UIUpdates::FilterCutoff(value) => {
                     let filter_cutoff_values = &mut values.filter_cutoff;
-                    filter_cutoff_values.cutoff = value;
+                    filter_cutoff_values.cutoff =
+                        exponential_curve_filter_cutoff_from_normal_value(value);
                     set_filter_cutoff_values(&ui_weak_thread, *filter_cutoff_values);
                 }
                 UIUpdates::FilterResonance(value) => {

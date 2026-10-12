@@ -108,7 +108,9 @@ pub fn normal_value_to_wave_shape_index(normal_value: f32) -> u8 {
     .clamp(FIRST_WAVE_SHAPE_INDEX, LAST_WAVE_SHAPE_INDEX) as u8
 }
 
-pub(crate) fn exponential_curve_filter_cutoff_from_normal_value(normal_value: f32) -> f32 {
+/// Converts a filter frequency to a normalized value using the filter frequency exponential coefficient.
+#[must_use]
+pub fn exponential_curve_filter_cutoff_from_normal_value(normal_value: f32) -> f32 {
     if normal_value == 0.0 {
         return Defaults::MIN_FILTER_CUTOFF;
     }
