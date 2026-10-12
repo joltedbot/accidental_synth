@@ -1,5 +1,7 @@
 /// Final gain stage with velocity sensitivity.
 pub mod amplifier;
+/// Schmidt Trigger Edge Detection
+pub mod edge_detector;
 /// Audio effects processing chain (wavefolder, clipper, delay, etc.).
 pub mod effects;
 /// ADSR envelope generators for amplitude and filter modulation.

@@ -198,13 +198,20 @@ fn generate_audio_samples(
             .mod_matrix
             .source_from_destination(Destination::FilterCutoff)
             .load(Relaxed);
-        let sample_and_hold_source = module_parameters
+        let sample_and_hold_input_source = module_parameters
             .mod_matrix
-            .source_from_destination(Destination::SampleAndHold)
+            .source_from_destination(Destination::SampleAndHoldInput)
             .load(Relaxed);
         modules
             .mod_matrix
-            .set_sample_and_hold_source(sample_and_hold_source);
+            .set_sample_and_hold_input_source(sample_and_hold_input_source);
+        let sample_and_hold_clock_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::SampleAndHoldClock)
+            .load(Relaxed);
+        modules
+            .mod_matrix
+            .set_sample_and_hold_clock_source(sample_and_hold_clock_source);
 
         let output_level = module_parameters.mixer.level.load();
         let output_balance = module_parameters.mixer.balance.load();

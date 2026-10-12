@@ -384,7 +384,8 @@ pub struct UIModMatrix {
     pub osc_pitch_mod_source_index: i32,
     pub osc_clipper_boost_source_index: i32,
     pub osc_pwm_source_index: i32,
-    pub sample_and_hold_source_index: i32,
+    pub sample_and_hold_input_source_index: i32,
+    pub sample_and_hold_clock_source_index: i32,
     pub sample_and_hold_speed: f32,
 }
 
@@ -406,8 +407,11 @@ impl UIModMatrix {
             osc_pwm_source_index: parameters
                 .source_from_destination(Destination::OscShapeSpecific)
                 .load(Relaxed),
-            sample_and_hold_source_index: parameters
-                .source_from_destination(Destination::SampleAndHold)
+            sample_and_hold_input_source_index: parameters
+                .source_from_destination(Destination::SampleAndHoldInput)
+                .load(Relaxed),
+            sample_and_hold_clock_source_index: parameters
+                .source_from_destination(Destination::SampleAndHoldClock)
                 .load(Relaxed),
             sample_and_hold_speed: parameters.sandh_speed.load(),
         }

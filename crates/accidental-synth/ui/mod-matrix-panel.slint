@@ -22,7 +22,8 @@ export struct ModMatrixValues {
     osc-pitch-mod-source-index: int,
     osc-clipper-boost-source-index: int,
     osc-pwm-source-index: int,
-    sample-and-hold-source-index: int,
+    sample-and-hold-input-source-index: int,
+    sample-and-hold-clock-source-index: int,
     sample-and-hold-speed: float
 }
 
@@ -78,10 +79,10 @@ export component ModMatrixPanel inherits Panel {
                     label: Theme.mod-matrix-title;
                 }
 
-                matrix := HorizontalLayout {
+                matrix1 := HorizontalLayout {
                     padding: Theme.modmatrix-panel-padding;
                     spacing: Theme.modmatrix-panel-spacing;
-                    alignment: space-evenly;
+                    alignment: start;
 
                     vibrato-range := DropDownMenu {
                         label: Theme.mod-matrix-dest-vibrato;
@@ -142,16 +143,39 @@ export component ModMatrixPanel inherits Panel {
                     }
 
                     VerticalSpacer { }
+                }
 
-                    sample-and-hold := DropDownMenu {
-                        label: Theme.mod-matrix-dest-sandh;
+                HorizontalSpacer { }
+
+                matrix2 := HorizontalLayout {
+                    padding: Theme.modmatrix-panel-padding;
+                    spacing: Theme.modmatrix-panel-spacing;
+                    alignment: start;
+
+                    sample-and-hold-input := DropDownMenu {
+                        label: Theme.mod-matrix-dest-sandh-input;
                         value-list: Constant.MOD_MATRIX_SOURCES;
-                        value-index: mod-matrix-values.sample-and-hold-source-index;
+                        value-index: mod-matrix-values.sample-and-hold-input-source-index;
                         dropdown-width: Theme.mod-matrix-panel-widget-width;
                         drop-down-changed(source-index, name) => {
-                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_SAMPLE_AND_HOLD_INDEX, source-index)
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_SAMPLE_AND_HOLD_INPUT_INDEX, source-index)
                         }
                     }
+
+                    VerticalSpacer { }
+
+                    sample-and-hold-clock := DropDownMenu {
+                        label: Theme.mod-matrix-dest-sandh-clock;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: mod-matrix-values.sample-and-hold-clock-source-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            speed.enabled = name == "Noise";
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_SAMPLE_AND_HOLD_CLOCK_INDEX, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
                 }
 
                 HorizontalSpacer { }
@@ -336,6 +360,7 @@ export component ModMatrixPanel inherits Panel {
                         }
 
                         speed := HorizontalParameterSlider {
+                            enabled: false;
                             slider-width: Theme.mod-matrix-panel-widget-width;
                             value: mod-matrix-values.sample-and-hold-speed;
                             label: Theme.sand-speed-label;

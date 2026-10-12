@@ -176,7 +176,8 @@ VibratoAmount = "ModWheel"
 OscPitchEG = "Envelope1"
 OscClipperBoost = "Aftertouch"
 OscShapeSpecific = "Lfo2"
-SampleAndHold = "Lfo2"
+SampleAndHoldInput = "Lfo1"
+SampleAndHoldClock = "Lfo2"
 
 
 [effect.saturation]

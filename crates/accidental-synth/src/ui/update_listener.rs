@@ -509,7 +509,7 @@ pub fn start_ui_update_listener(
                             mod_matrix_values.osc_pwm_source_index = source;
                         }
                         9 => {
-                            mod_matrix_values.sample_and_hold_source_index = source;
+                            mod_matrix_values.sample_and_hold_input_source_index = source;
                         }
                         _ => continue,
                     }

@@ -123,8 +123,10 @@ pub enum Destination {
     OscClipperBoost,
     /// Modulate the shape specific modulation destination (ie. Pulse gets PWM)
     OscShapeSpecific,
-    /// Sample And Hold modulation destination
-    SampleAndHold,
+    /// Sample And Hold modulation input destination
+    SampleAndHoldInput,
+    /// Sample And Hold modulation clock destination
+    SampleAndHoldClock,
 }
 
 /// A single mapping of a modulation source to a destination
@@ -161,7 +163,8 @@ pub(crate) struct ModMatrix {
     pub(crate) envelope1: Envelope,
     pub(crate) envelope2: Envelope,
     pub(crate) sample_and_hold: SampleAndHold,
-    sample_and_hold_source_id: i32,
+    sample_and_hold_input_source_id: i32,
+    sample_and_hold_clock_source_id: i32,
 }
 
 impl ModMatrix {
@@ -169,7 +172,8 @@ impl ModMatrix {
     #[must_use]
     pub fn new(sample_rate: u32) -> Self {
         ModMatrix {
-            sample_and_hold_source_id: Default::default(),
+            sample_and_hold_input_source_id: Default::default(),
+            sample_and_hold_clock_source_id: Default::default(),
             source_values: SourceValues::default(),
             vibrato_lfo: Lfo::new(sample_rate),
             lfo1: Lfo::new(sample_rate),
@@ -213,10 +217,10 @@ impl ModMatrix {
                     self.source_values.envelope2 = self.envelope2.generate();
                 }
                 Source::SampleAndHold => {
-                    let sample_and_hold_source_value =
-                        self.modulate(self.sample_and_hold_source_id);
+                    let input_value = self.modulate(self.sample_and_hold_input_source_id);
+                    let clock_value = self.modulate(self.sample_and_hold_clock_source_id);
                     self.source_values.sample_and_hold =
-                        self.sample_and_hold.generate(sample_and_hold_source_value);
+                        self.sample_and_hold.generate(input_value, clock_value);
                 }
             }
         }
@@ -265,7 +269,13 @@ impl ModMatrix {
             .set_speed(parameters.sandh_speed.load());
     }
 
-    pub(crate) fn set_sample_and_hold_source(&mut self, source_id: i32) {
-        self.sample_and_hold_source_id = source_id;
+    pub(crate) fn set_sample_and_hold_input_source(&mut self, source_id: i32) {
+        self.sample_and_hold_input_source_id = source_id;
+    }
+
+    pub(crate) fn set_sample_and_hold_clock_source(&mut self, source_id: i32) {
+        let is_noise_mode = source_id == Source::Noise as i32;
+        self.sample_and_hold.enable_noise_clock_mode(is_noise_mode);
+        self.sample_and_hold_clock_source_id = source_id;
     }
 }
