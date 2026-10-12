@@ -155,7 +155,7 @@ phase = 0.0
 wave_shape = 0
 
 [lfo.lfo2]
-frequency = 0.1
+frequency = 6.0
 thirty_second_notes = 32
 clock_synced = false
 key_synced = false
@@ -176,8 +176,8 @@ VibratoAmount = "ModWheel"
 OscPitchEG = "Envelope1"
 OscClipperBoost = "Aftertouch"
 OscShapeSpecific = "Lfo2"
-SampleAndHoldInput = "Lfo1"
-SampleAndHoldClock = "Lfo2"
+SampleAndHoldInput = "Lfo2"
+SampleAndHoldClock = "Noise"
 
 
 [effect.saturation]
