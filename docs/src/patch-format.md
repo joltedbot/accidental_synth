@@ -171,22 +171,33 @@ VibratoAmount = "ModWheel"
 OscPitchEG = "Envelope1"
 OscClipperBoost = "Aftertouch"
 OscShapeSpecific = "Lfo2"
+SampleAndHoldInput = "Lfo2"
+SampleAndHoldClock = "Noise"
 ```
 
 The example above is the default set of routes and is what `init.toml` uses.
+
+The `[mod_matrix]` table itself also holds `sandh_speed`, the Sample and Hold **Noise Clock Speed** (normalized 0.0–1.0, shipped patches use `0.5`). It only has an effect when the `SampleAndHoldClock` source is `"Noise"`.
+
+```toml
+[mod_matrix]
+sandh_speed = 0.5
+```
 
 ### Destinations
 
 | Destination       | What it controls                                                                                                  |
 |-------------------|-------------------------------------------------------------------------------------------------------------------|
-| `Amplifier`       | The output amplifier level. Normally an envelope such as `AmpEnvelope`                                            |
-| `FilterCutoffEG`  | The filter cutoff envelope. Normally `FilterEnvelope`                                                             |
+| `Amplifier`       | The output amplifier level. Fixed in the UI to `AmpEnvelope`                                          |
+| `FilterCutoffEG`  | The filter cutoff envelope. Fixed in the UI to `FilterEnvelope`                                                             |
 | `FilterCutoff`    | Cutoff modulation, layered on top of the cutoff envelope and scaled by `filter.cutoff_modulation_amount`          |
-| `Vibrato`         | Oscillator pitch modulation (the vibrato waveform)                                                                |
+| `Vibrato`         | Oscillator pitch modulation Fixed in the UI to `VibratoLfo`                                                              |
 | `VibratoAmount`   | How much of the `Vibrato` source is applied to oscillator pitch                                                   |
 | `OscPitchEG`      | The oscillator pitch envelope, scaled per oscillator by `pitch_envelope_amount`                                   |
 | `OscClipperBoost` | Extra oscillator clipper boost on top of `clipper_boost`                                                          |
 | `OscShapeSpecific`| Wave shape specific modulation, for example pulse width modulation (PWM) for the Pulse shape                      |
+| `SampleAndHoldInput` | The source whose value the Sample and Hold samples                                                             |
+| `SampleAndHoldClock` | The source that triggers each sample. `Noise` uses its own speed (`sandh_speed`); other sources trigger on the leading edge of their wave |
 
 ### Sources
 
@@ -203,6 +214,8 @@ The example above is the default set of routes and is what `init.toml` uses.
 | `FilterEnvelope` | The filter envelope (`[envelope.filter]`)             |
 | `Envelope1`      | Assignable envelope 1 (`[envelope.envelope1]`)        |
 | `Envelope2`      | Assignable envelope 2 (`[envelope.envelope2]`)        |
+| `SampleAndHold`  | The Sample and Hold output: random with a `Noise` clock, stepped with other clocks |
+| `Noise`          | White noise                                           |
 
 Source and destination names are case sensitive.
 

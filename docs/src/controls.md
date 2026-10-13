@@ -217,42 +217,70 @@ The Vibrato section has the following controls for the underlying Vibrato LFO
 ## Mod Matrix Tab
 
 The Mod Matrix connects modulation **sources** to **destinations**. Each destination has a drop-down that picks the one source that drives it, 
-and the four freely assignable sources (two LFOs and two envelopes) are edited on the same tab.
+and the five freely assignable sources (two LFOs, two envelopes, and the Sample and Hold) are edited on the same tab.
+
+It is important to keep in mind the polarity and range of the modulation sources and destinations. Not that creating wild ranges that the source 
+doesn't expect is a problem, it might sound great, but you might not get what you expect. The goal is not to stop you in some pre-determined 
+musical "sweet spot" and let you experiment inappropriate values to create new sounds.  Manual modification of patch files can give you an even 
+wider range of options. see [Patch Format](./patch-format.md#modulation-matrix).
+
+### Sources
+
+Sources can be continuous like LFOs, one shot like envelopes, or can be manually controlled at performance time like mod wheel, aftertouch,
+or velocity.  If you don't get any sound or it doesn't seem like it is modulating check the source and destination for a mismatch.
+
+Some sources can provide either uni-polar (0 to 1 or 0% to 100%) like an envelope or bi-polar (-1 to 1 or -100% to +100%) like an LFO. LFO 1 and LFO 2 have center value and range controls that let you fine tune this. For example the default is center 
+value of 0 and range of 2. This means it swings from -1 to +1 around that 0 center point. To get a uni-polar lfo set the center value to 0.5 and 
+the range to 1.  Or play with asymmetrical combination to get more interesting modulation.
+
+### Destinations
+
+Some of the destination expect uni-polar modulation and other bi-polar. If you send a bi-polar source to a uni-polar destination it will just 
+saturate at 0 and you will get either silence or no modulation for the negative half of the swing. If you send a uni-polar source to a bi-polar 
+destination you will just get what ever effect the positive half of the modulation would do. This can create some interesting sounds or unusable 
+noise so experiment with it and see what works.
+
+Some destinations aren't ends in them selves. Vibrato being a prime example. There is a Vibrato LFO you can control on the Synthemsizer tab and 
+the Modulation Destination on the Mod Matrix tab just controls the amount of the Vibrato not the speed etc. But the 2 interact so play with 
+different combination of mod source and configuration of each source..
+
+
 
 ### Matrix
 
-| Destination                  | What it controls                                                                                                        | Default source |
-|------------------------------|-------------------------------------------------------------------------------------------------------------------------|----------------|
-| **Vibrato**                  | The waveform used for oscillator pitch vibrato. Its depth comes from the Mod Wheel, see [Vibrato](#vibrato).             | Vibrato LFO    |
-| **Filter Cutoff**            | Cutoff modulation layered on top of the Filter Envelope, scaled by the Filter **Mod Amount**.                           | LFO 1          |
-| **Oscillator Pitch Mod**     | Oscillator pitch modulation, scaled per oscillator by **Pitch Modulation Amount**.                                      | Envelope 1     |
-| **Oscillator Clipper Boost** | Extra boost into each oscillator's clipper, on top of the **Boost** control.                                            | Aftertouch     |
-| **Pulse Width Modulation**   | The shape specific modulation for the oscillators. The Pulse wave shape uses it for PWM; see [Waveforms](#wave-shape).   | LFO 2          |
+| Destination                  | What it controls                                                                                                                       | Default source |
+|------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|----------------|
+| **Vibrato**                  | The waveform used for oscillator pitch vibrato. Its depth comes from the Mod Wheel, see [Vibrato](#vibrato).                           | Vibrato LFO    |
+| **Filter Cutoff**            | Cutoff modulation layered on top of the Filter Envelope, scaled by the Filter **Mod Amount**.                                          | LFO 1          |
+| **Oscillator Pitch Mod**     | Oscillator pitch modulation, scaled per oscillator by **Pitch Modulation Amount**.                                                     | Envelope 1     |
+| **Oscillator Clipper Boost** | Extra boost into each oscillator's clipper, on top of the **Boost** control.                                                           | Aftertouch     |
+| **Pulse Width Modulation**   | The shape specific modulation for the oscillators. The Pulse wave shape uses it for PWM; see [Waveforms](#wave-shape).                 | LFO 2          |
+| **Sample and Hold Input**    | The modulation source that will be sampled to set the output modululation value                                                        | LFO 2          |
+| **Sample and Hold Clock**    | The clock source to trigger sampling the input. Noise has its own speed control. Others sample on the leading edge of their wave form. | Noise          |
 
-Choosing **None** leaves the destination with no modulation. The amplifier and filter envelopes, and the Mod Wheel to vibrato depth route, are 
-part of the matrix too but are fixed in the UI; they can be changed in the patch file, see [Patch Format](./patch-format.md#modulation-matrix).
+The amplifier and filter envelopes, and the vibrato lfo, are handled as part of the matrix internally but with fixed sources in the UI.
+They can be changed in the patch file, see [Patch Format](./patch-format.md#modulation-matrix).
 
 Available sources:
 
-| Source              | Description                                         |
-|---------------------|-----------------------------------------------------|
-| **None**            | No source.                                          |
-| **Velocity**        | MIDI note velocity.                                 |
-| **Mod Wheel**       | The MIDI mod wheel (`CC#1`).                        |
-| **Aftertouch**      | MIDI channel aftertouch.                            |
-| **Vibrato LFO**     | The dedicated Vibrato LFO from the Synth tab.       |
-| **LFO 1**           | Assignable LFO 1.                                   |
-| **LFO 2**           | Assignable LFO 2.                                   |
-| **Amp Envelope**    | The Amp Envelope from the Synth tab.                |
-| **Filter Envelope** | The Filter Envelope from the Synth tab.             |
-| **Envelope 1**      | Assignable Envelope 1 (the Synth tab Pitch Envelope).|
-| **Envelope 2**      | Assignable Envelope 2.                              |
-
+| Source              | Description                                                                       |
+|---------------------|-----------------------------------------------------------------------------------|
+| **None**            | No source.                                                                        |
+| **Velocity**        | MIDI note velocity.                                                               |
+| **Mod Wheel**       | The MIDI mod wheel (`CC#1`).                                                      |
+| **Aftertouch**      | MIDI channel aftertouch.                                                          |
+| **Vibrato LFO**     | The dedicated Vibrato LFO from the Synth tab.                                     |
+| **LFO 1**           | Assignable LFO 1.                                                                 |
+| **LFO 2**           | Assignable LFO 2.                                                                 |
+| **Amp Envelope**    | The Amp Envelope from the Synth tab.                                              |
+| **Filter Envelope** | The Filter Envelope from the Synth tab.                                           |
+| **Envelope 1**      | Assignable Envelope 1 (the Synth tab Pitch Envelope).                             |
+| **Envelope 2**      | Assignable Envelope 2.                                                            |
+| **Sample and Hold** | Provides Random (noise clock) or cyclical (other clock sources) modulation values |
+| **Noise**           | Random White Noise                                                                |
 Each destination's source can also be changed over MIDI, see [MIDI Implementation](./midi-implementation.md).
 
 ### Modulation Sources
-
-LFO 1 and LFO 2 are identical, and so are Envelope 1 and Envelope 2.
 
 #### LFO 1 and LFO 2
 
@@ -276,6 +304,12 @@ LFO 1 and LFO 2 are identical, and so are Envelope 1 and Envelope 2.
 | **Sus**      | Sustain level (0.0–1.0).      |
 | **Rel**      | Release time in milliseconds. |
 | **Inverted** | Inverts the envelope shape.   |
+
+#### Sample and Hold
+
+| Control               | Description                                                                     |
+|-----------------------|---------------------------------------------------------------------------------|
+| **Noise Clock Speed** | This attenuates the noise clocks trigger rate to bringing into an audible range |
 
 ---
 
