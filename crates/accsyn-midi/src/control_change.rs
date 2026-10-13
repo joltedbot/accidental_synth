@@ -77,6 +77,8 @@ pub(crate) fn get_supported_input_cc_from_cc_number(cc_number: u8, cc_value: u8)
         80 => Some(CC::AmpEGInverted(cc_value)),
         81 => Some(CC::OscClipperBoostModSource(cc_value)),
         82 => Some(CC::OscShapeSpecificModSource(cc_value)),
+        83 => Some(CC::SampleAndHoldInputModSource(cc_value)),
+        84 => Some(CC::SampleAndHoldClockModSource(cc_value)),
         85 => Some(CC::FilterEnvelopeAttackTime(cc_value)),
         86 => Some(CC::FilterEnvelopeDecayTime(cc_value)),
         87 => Some(CC::FilterEnvelopeSustainLevel(cc_value)),

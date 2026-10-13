@@ -176,6 +176,10 @@ pub enum CC {
     OscClipperBoostModSource(u8),
     /// Osc Shape Specific Modulation Source.
     OscShapeSpecificModSource(u8),
+    /// Sample and Hold input Modulation Source
+    SampleAndHoldInputModSource(u8),
+    /// Sample and Hold clock Modulation Source
+    SampleAndHoldClockModSource(u8),
     /// Filter envelope attack time.
     FilterEnvelopeAttackTime(u8),
     /// Filter envelope decay time.

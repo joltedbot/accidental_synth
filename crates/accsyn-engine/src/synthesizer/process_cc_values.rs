@@ -765,6 +765,42 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::ModMatrixRoute(destination, source),
             );
         }
+        CC::SampleAndHoldInputModSource(value) => {
+            let normal_value = normalize_midi_value(value);
+            // Source count is a small fixed number that fits well within an f32
+            #[allow(clippy::cast_precision_loss)]
+            let source_index = normal_value * (Source::COUNT as f32 - 1.0);
+            #[allow(clippy::cast_possible_truncation)]
+            let source = Source::from_repr(source_index as i32).unwrap_or_default() as i32;
+            let destination = Destination::SampleAndHoldInput as i32;
+
+            module_parameters
+                .mod_matrix
+                .update_route(destination, source);
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::ModMatrixRoute(destination, source),
+            );
+        }
+        CC::SampleAndHoldClockModSource(value) => {
+            let normal_value = normalize_midi_value(value);
+            // Source count is a small fixed number that fits well within an f32
+            #[allow(clippy::cast_precision_loss)]
+            let source_index = normal_value * (Source::COUNT as f32 - 1.0);
+            #[allow(clippy::cast_possible_truncation)]
+            let source = Source::from_repr(source_index as i32).unwrap_or_default() as i32;
+            let destination = Destination::SampleAndHoldClock as i32;
+
+            module_parameters
+                .mod_matrix
+                .update_route(destination, source);
+
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::ModMatrixRoute(destination, source),
+            );
+        }
         CC::FilterEnvelopeAttackTime(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_attack_time(

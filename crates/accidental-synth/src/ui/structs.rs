@@ -379,11 +379,11 @@ impl Default for UIGlobalOptions {
 
 #[derive(Default, Debug, Clone, Copy)]
 pub struct UIModMatrix {
-    pub vibrato_source_index: i32,
+    pub vibrato_amount_source_index: i32,
     pub filter_cutoff_source_index: i32,
     pub osc_pitch_mod_source_index: i32,
     pub osc_clipper_boost_source_index: i32,
-    pub osc_pwm_source_index: i32,
+    pub osc_shape_specific_source_index: i32,
     pub sample_and_hold_input_source_index: i32,
     pub sample_and_hold_clock_source_index: i32,
     pub sample_and_hold_speed: f32,
@@ -392,7 +392,7 @@ pub struct UIModMatrix {
 impl UIModMatrix {
     pub fn from_synth_parameters(parameters: &ModMatrixParameters) -> Self {
         Self {
-            vibrato_source_index: parameters
+            vibrato_amount_source_index: parameters
                 .source_from_destination(Destination::VibratoAmount)
                 .load(Relaxed),
             filter_cutoff_source_index: parameters
@@ -404,7 +404,7 @@ impl UIModMatrix {
             osc_clipper_boost_source_index: parameters
                 .source_from_destination(Destination::OscClipperBoost)
                 .load(Relaxed),
-            osc_pwm_source_index: parameters
+            osc_shape_specific_source_index: parameters
                 .source_from_destination(Destination::OscShapeSpecific)
                 .load(Relaxed),
             sample_and_hold_input_source_index: parameters

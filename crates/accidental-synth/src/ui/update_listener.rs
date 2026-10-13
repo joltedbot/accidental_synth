@@ -17,6 +17,7 @@ use accsyn_core::defaults::Defaults;
 use accsyn_core::math::{normalize_lfo_center_value, normalize_lfo_range_value};
 use accsyn_core::synth_events::{EnvelopeIndex, LfoIndex};
 use accsyn_core::ui_events::{EnvelopeStage, UIUpdates};
+use accsyn_engine::modules::mod_matrix::Destination;
 use accsyn_engine::synthesizer::midi_value_converters::{
     exponential_curve_filter_cutoff_from_normal_value,
     exponential_curve_lfo_frequency_from_normal_value, normal_value_to_bool,
@@ -492,28 +493,35 @@ pub fn start_ui_update_listener(
                     global_options_values.sustain_is_enabled = normal_value_to_bool(is_enabled);
                     set_global_options_values(&ui_weak_thread, global_options_values);
                 }
-                UIUpdates::ModMatrixRoute(destination, source) => {
+                UIUpdates::ModMatrixRoute(destination_index, source_index) => {
                     let mod_matrix_values = &mut values.mod_matrix;
+                    let destination = Destination::from_repr(destination_index).unwrap_or_default();
                     match destination {
-                        3 => {
-                            mod_matrix_values.filter_cutoff_source_index = source;
+                        Destination::FilterCutoff => {
+                            mod_matrix_values.filter_cutoff_source_index = source_index;
                         }
-                        5 => {
-                            mod_matrix_values.vibrato_source_index = source;
+                        Destination::VibratoAmount => {
+                            mod_matrix_values.vibrato_amount_source_index = source_index;
                         }
-                        6 => {
-                            mod_matrix_values.osc_pitch_mod_source_index = source;
+                        Destination::OscPitchEG => {
+                            mod_matrix_values.osc_pitch_mod_source_index = source_index;
                         }
-                        7 => {
-                            mod_matrix_values.osc_clipper_boost_source_index = source;
+                        Destination::OscClipperBoost => {
+                            mod_matrix_values.osc_clipper_boost_source_index = source_index;
                         }
-                        8 => {
-                            mod_matrix_values.osc_pwm_source_index = source;
+                        Destination::OscShapeSpecific => {
+                            mod_matrix_values.osc_shape_specific_source_index = source_index;
                         }
-                        9 => {
-                            mod_matrix_values.sample_and_hold_input_source_index = source;
+                        Destination::SampleAndHoldInput => {
+                            mod_matrix_values.sample_and_hold_input_source_index = source_index;
                         }
-                        _ => continue,
+                        Destination::SampleAndHoldClock => {
+                            mod_matrix_values.sample_and_hold_clock_source_index = source_index;
+                        }
+                        Destination::None
+                        | Destination::Amplifier
+                        | Destination::FilterCutoffEG
+                        | Destination::Vibrato => {}
                     }
 
                     set_mod_matrix_values(&ui_weak_thread, mod_matrix_values);
