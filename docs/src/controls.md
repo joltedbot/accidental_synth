@@ -100,6 +100,15 @@ cutoff in the center and tune by ear from there.
 | **Sus**      | Sustain level (0.0–1.0).      |
 | **Rel**      | Release time in milliseconds. |
 | **Inverted** | Inverts the envelope shape    |
+| **Legato**   | Legato mode (see [Legato Mode](#legato-mode)) |
+
+#### Legato Mode
+
+Every envelope (Amp, Filter, Envelope 1 and Envelope 2) has its own **Legato** switch, off by default. Normally each new note restarts the envelope
+from its attack stage. With Legato on, a note played while the envelope is already running (for example while holding a previous note, or during its
+release) does not retrigger it: the envelope carries on from wherever it is. This gives smooth, connected lines for leads and basses, since the
+attack is only heard when you start playing after a gap. Each envelope is set independently, so you can, for example, keep the Amp envelope
+retriggering while the Filter envelope plays legato.
 
 #### Filter Cutoff Modulation
 
@@ -121,6 +130,7 @@ note starts at maximum amplitude and then the envelope lowers the amplitude and 
 | **Sus**      | Sustain level (0.0–1.0).                                                                                                   |
 | **Rel**      | Release time in milliseconds.                                                                                              |
 | **Inverted** | Inverts the envelope — amplitude starts at full and decreases on attack.                                                   |
+| **Legato**   | Legato mode — a new note played while another is still sounding does not restart the envelope.                             |
 
 ---
 
@@ -304,6 +314,7 @@ Each destination's source can also be changed over MIDI, see [MIDI Implementatio
 | **Sus**      | Sustain level (0.0–1.0).      |
 | **Rel**      | Release time in milliseconds. |
 | **Inverted** | Inverts the envelope shape.   |
+| **Legato**   | Legato mode (see [Legato Mode](#legato-mode)) |
 
 #### Sample and Hold
 

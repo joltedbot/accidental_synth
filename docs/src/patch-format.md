@@ -99,7 +99,7 @@ One table per envelope, keyed by name: `[envelope.amp]`, `[envelope.filter]`, `[
 
 Each envelope is an ADSR (Attack, Decay, Sustain, Release) generator.
 
-`amp` and `filter` are the dedicated amplifier and filter envelopes. `envelope1` and `envelope2` are freely assignable modulation sources; by default `envelope1` is routed to oscillator pitch (`OscPitchEG`), where each oscillator's `pitch_envelope_amount` controls how much it is affected. `envelope2` is not routed anywhere by default. The `amount` and `is_inverted` fields apply to every envelope, including when it drives pitch.
+`amp` and `filter` are the dedicated amplifier and filter envelopes. `envelope1` and `envelope2` are freely assignable modulation sources; by default `envelope1` is routed to oscillator pitch (`OscPitchEG`), where each oscillator's `pitch_envelope_amount` controls how much it is affected. `envelope2` is not routed anywhere by default. The `amount`, `is_inverted` and `legato_is_enabled` fields apply to every envelope, including when it drives pitch.
 
 | Field | Type | Range | Description |
 |-------|------|-------|-------------|
@@ -109,6 +109,7 @@ Each envelope is an ADSR (Attack, Decay, Sustain, Release) generator.
 | `sustain_level` | number | 0.0-1.0 | Sustain level after decay |
 | `release_ms` | integer | 10-10000 | Release time in milliseconds |
 | `is_inverted` | boolean | | Invert the envelope output |
+| `legato_is_enabled` | boolean | | Legato mode: a note played while the envelope is already running does not retrigger it. Defaults to false if omitted |
 | `sustain_pedal` | boolean | | [Performance state](#performance-state-fields) — leave as false |
 
 ### Example Envelope
@@ -122,6 +123,7 @@ sustain_level = 0.8
 amount = 1.0
 sustain_pedal = false
 is_inverted = false
+legato_is_enabled = false
 ```
 
 ## LFOs
@@ -544,6 +546,7 @@ sustain_level = 0.7
 amount = 1
 sustain_pedal = false
 is_inverted = false
+legato_is_enabled = false
 
 [envelope.filter]
 attack_ms = 10
@@ -553,6 +556,7 @@ sustain_level = 0.5
 amount = 1
 sustain_pedal = false
 is_inverted = false
+legato_is_enabled = false
 
 [envelope.envelope1]
 attack_ms = 1
@@ -562,6 +566,7 @@ sustain_level = 0
 amount = 1
 sustain_pedal = false
 is_inverted = false
+legato_is_enabled = false
 
 [envelope.envelope2]
 attack_ms = 1
@@ -571,6 +576,7 @@ sustain_level = 0
 amount = 1
 sustain_pedal = false
 is_inverted = false
+legato_is_enabled = false
 
 [lfo.vibrato]
 frequency = 5
