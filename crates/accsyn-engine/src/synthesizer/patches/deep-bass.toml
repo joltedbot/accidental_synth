@@ -106,6 +106,7 @@ sustain_level = 0.70876735
 amount = 1.0
 sustain_pedal = false
 is_inverted = false
+legato_is_enabled = false
 
 [envelope.filter]
 attack_ms = 1
@@ -115,6 +116,7 @@ sustain_level = 0.2
 amount = 0.36111778
 sustain_pedal = false
 is_inverted = false
+legato_is_enabled = false
 
 [envelope.envelope1]
 attack_ms = 1
@@ -124,6 +126,7 @@ sustain_level = 0.0
 amount = 1.0
 sustain_pedal = false
 is_inverted = false
+legato_is_enabled = false
 
 [envelope.envelope2]
 attack_ms = 1
@@ -133,6 +136,7 @@ sustain_level = 0.0
 amount = 1.0
 sustain_pedal = false
 is_inverted = false
+legato_is_enabled = false
 
 [lfo.vibrato]
 frequency = 0.0
