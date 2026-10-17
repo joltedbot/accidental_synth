@@ -190,6 +190,7 @@ export component FilterEnvelopeSection inherits VerticalLayout {
     callback envelope-sustain-changed(float);
     callback envelope-release-changed(float);
     callback envelope-invert-changed(bool);
+    callback envelope-legato-changed(bool);
 
     alignment: start;
     spacing: 5px;
@@ -217,6 +218,9 @@ export component FilterEnvelopeSection inherits VerticalLayout {
         envelope-invert-changed(is_active) => {
             envelope-invert-changed(is_active);
         }
+        envelope-legato-changed(is_active) => {
+            envelope-legato-changed(is_active);
+        }
     }
 }
 
@@ -237,6 +241,7 @@ export component FilterPanel inherits Panel {
     callback envelope-sustain-changed(int, float);
     callback envelope-release-changed(int, float);
     callback envelope-invert-changed(int, bool);
+    callback envelope-legato-changed(int, bool);
     callback lfo-frequency-changed(int, float);
     callback lfo-shape-changed(int, int);
     callback lfo-phase-changed(int, float);
@@ -301,6 +306,9 @@ export component FilterPanel inherits Panel {
             }
             envelope-invert-changed(is_active) => {
                 envelope-invert-changed(Constant.ENVELOPE_FILTER_INDEX, is_active);
+            }
+            envelope-legato-changed(is_enabled) => {
+                envelope-legato-changed(Constant.ENVELOPE_FILTER_INDEX, is_enabled)
             }
         }
 

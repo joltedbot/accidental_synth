@@ -16,7 +16,7 @@ pub fn callback_envelope_attack_changed(
                     milliseconds,
                 ))
                 .expect(
-                    "callback_filter_lfo_amount_changed(): Could not send new \
+                    "callback_envelope_attack_changed(): Could not send new \
             envelope attack to the synthesizer module.Exiting.",
                 );
         });
@@ -36,7 +36,7 @@ pub fn callback_envelope_decay_changed(
                     milliseconds,
                 ))
                 .expect(
-                    "callback_filter_lfo_amount_changed(): Could not send new \
+                    "callback_envelope_decay_changed(): Could not send new \
             envelope decay to the synthesizer module.Exiting.",
                 );
         });
@@ -56,7 +56,7 @@ pub fn callback_envelope_sustain_changed(
                     level,
                 ))
                 .expect(
-                    "callback_filter_lfo_amount_changed(): Could not send new \
+                    "callback_envelope_sustain_changed(): Could not send new \
             envelope sustain to the synthesizer module.Exiting.",
                 );
         });
@@ -76,7 +76,7 @@ pub fn callback_envelope_release_changed(
                     milliseconds,
                 ))
                 .expect(
-                    "callback_filter_lfo_amount_changed(): Could not send new \
+                    "callback_envelope_release_changed(): Could not send new \
             envelope release to the synthesizer module.Exiting.",
                 );
         });
@@ -88,16 +88,37 @@ pub fn callback_envelope_invert_changed(
     synthesizer_update_sender: Sender<SynthesizerUpdateEvents>,
 ) {
     if let Some(ui) = ui_weak.upgrade() {
-        ui.on_envelope_invert_changed(move |filter_index, is_inverted| {
-            log::trace!(target: "ui::modulation", "callback_envelope_invert_changed(): Sending SynthesizerUpdateEvents::FilterEnvelopeInvert : ({filter_index}, {is_inverted})");
+        ui.on_envelope_invert_changed(move |envelope_index, is_inverted| {
+            log::trace!(target: "ui::modulation", "callback_envelope_invert_changed(): Sending SynthesizerUpdateEvents::FilterEnvelopeInvert : ({envelope_index}, {is_inverted})");
             synthesizer_update_sender
                 .send(SynthesizerUpdateEvents::FilterEnvelopeInvert(
-                    filter_index,
+                    envelope_index,
                     is_inverted,
                 ))
                 .expect(
-                    "callback_filter_lfo_amount_changed(): Could not send new \
+                    "callback_envelope_invert_changed(): Could not send new \
             envelope inverted state to the synthesizer module.Exiting.",
+                );
+        });
+    }
+}
+
+pub fn callback_envelope_legato_changed(
+    ui_weak: &Weak<AccidentalSynth>,
+    synthesizer_update_sender: Sender<SynthesizerUpdateEvents>,
+) {
+    if let Some(ui) = ui_weak.upgrade() {
+        ui.on_envelope_legato_changed(move |envelope_index, is_enabled| {
+            log::trace!(target: "ui::modulation", "callback_envelope_legato_changed(): Sending \
+            SynthesizerUpdateEvents::FilterEnvelopeLEgato : ({envelope_index}, {is_enabled})");
+            synthesizer_update_sender
+                .send(SynthesizerUpdateEvents::FilterEnvelopeLegato(
+                    envelope_index,
+                    is_enabled,
+                ))
+                .expect(
+                    "callback_envelope_legato_amount_changed(): Could not send new \
+            envelope legato state to the synthesizer module.Exiting.",
                 );
         });
     }

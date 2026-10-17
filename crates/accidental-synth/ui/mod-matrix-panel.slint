@@ -54,6 +54,7 @@ export component ModMatrixPanel inherits Panel {
     callback envelope-sustain-changed(int, float);
     callback envelope-release-changed(int, float);
     callback envelope-invert-changed(int, bool);
+    callback envelope-legato-changed(int, bool);
     callback lfo-center-value-changed(int, float);
     callback lfo-range-changed(int, float);
     callback sandh-speed-changed(float);
@@ -310,6 +311,9 @@ export component ModMatrixPanel inherits Panel {
                             envelope-invert-changed(is_active) => {
                                 envelope-invert-changed(Constant.ENVELOPE_ENV1_INDEX, is_active);
                             }
+                            envelope-legato-changed(is_enabled) => {
+                                envelope-legato-changed(Constant.ENVELOPE_ENV1_INDEX, is_enabled)
+                            }
                         }
                     }
 
@@ -342,6 +346,9 @@ export component ModMatrixPanel inherits Panel {
                             }
                             envelope-invert-changed(is_active) => {
                                 envelope-invert-changed(Constant.ENVELOPE_ENV2_INDEX, is_active);
+                            }
+                            envelope-legato-changed(is_enabled) => {
+                                envelope-legato-changed(Constant.ENVELOPE_ENV2_INDEX, is_enabled)
                             }
                         }
                     }

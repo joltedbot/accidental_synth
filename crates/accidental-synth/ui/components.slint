@@ -34,6 +34,7 @@ export struct EnvelopeValues {
     sustain: float,
     release: float,
     inverted: bool,
+    legato: bool,
 }
 
 export component Panel inherits Rectangle {
@@ -743,6 +744,7 @@ export component EnvelopeSection inherits VerticalLayout {
     callback envelope-sustain-changed(float);
     callback envelope-release-changed(float);
     callback envelope-invert-changed(bool);
+    callback envelope-legato-changed(bool);
 
     alignment: start;
     spacing: 5px;
@@ -823,11 +825,22 @@ export component EnvelopeSection inherits VerticalLayout {
             }
         }
 
-        ToggleSwitch {
-            label: Theme.envelope-label-inverted;
-            checked: envelope-values.inverted;
-            toggle-switch-updated(is-active) => {
-                envelope-invert-changed(is-active);
+        VerticalLayout {
+
+            ToggleSwitch {
+                label: Theme.envelope-label-inverted;
+                checked: envelope-values.inverted;
+                toggle-switch-updated(is-active) => {
+                    envelope-invert-changed(is-active);
+                }
+            }
+
+            ToggleSwitch {
+                label: Theme.envelope-label-legato;
+                checked: envelope-values.legato;
+                toggle-switch-updated(is-active) => {
+                    envelope-legato-changed(is-active);
+                }
             }
         }
     }

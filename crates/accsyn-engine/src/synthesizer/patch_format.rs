@@ -275,6 +275,7 @@ fn create_envelope_parameters(
         amount: NormalizedValue::new(parameters.amount),
         sustain_pedal: AtomicBool::new(parameters.sustain_pedal),
         is_inverted: AtomicBool::new(parameters.is_inverted),
+        legato_is_enabled: AtomicBool::new(parameters.legato_is_enabled),
         gate_flag: AtomicU8::default(),
     }
 }

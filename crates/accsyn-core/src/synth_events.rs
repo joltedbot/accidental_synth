@@ -43,6 +43,8 @@ pub enum SynthesizerUpdateEvents {
     FilterEnvelopeRelease(i32, f32),
     /// Toggle filter envelope inversion (envelope index, inverted).
     FilterEnvelopeInvert(i32, bool),
+    /// Toggle envelope legato mode on and off
+    FilterEnvelopeLegato(i32, bool),
     /// Change LFO frequency (LFO index, normalized value).
     LfoFrequency(i32, f32),
     /// Change LFO waveform shape (LFO index, shape index).

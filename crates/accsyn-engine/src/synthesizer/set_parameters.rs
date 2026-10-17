@@ -135,6 +135,13 @@ pub fn set_envelope_inverted(envelope_parameters: &EnvelopeParameters, normal_va
     envelope_parameters.is_inverted.store(is_inverted, Relaxed);
 }
 
+pub fn set_envelope_legato(envelope_parameters: &EnvelopeParameters, normal_value: f32) {
+    let is_legato = normal_value_to_bool(normal_value);
+    envelope_parameters
+        .legato_is_enabled
+        .store(is_legato, Relaxed);
+}
+
 pub fn set_filter_resonance(filter_parameters: &FilterParameters, normal_value: f32) {
     let resonance = normal_value_to_f32_range(
         normal_value,

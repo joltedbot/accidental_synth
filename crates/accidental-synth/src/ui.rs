@@ -406,6 +406,7 @@ fn slint_envelope_from_ui_envelope(envelope_values: &UIEnvelope) -> EnvelopeValu
         sustain: envelope_values.sustain,
         release: envelope_values.release,
         inverted: envelope_values.inverted,
+        legato: envelope_values.legato,
     }
 }
 fn slint_lfo_from_ui_lfo(lfo_values: &UILfo) -> LFOValues {

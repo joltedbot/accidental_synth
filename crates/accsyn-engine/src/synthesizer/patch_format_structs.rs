@@ -1,7 +1,7 @@
 use crate::modules::effects::{EffectParameters, PARAMETERS_PER_EFFECT};
 use crate::modules::envelope::{
     DEFAULT_ENVELOPE_AMOUNT, DEFAULT_ENVELOPE_MILLISECONDS, DEFAULT_ENVELOPE_SUSTAIN_LEVEL,
-    EnvelopeParameters,
+    DEFAULT_IS_INVERTED, DEFAULT_LEGATO_IS_ENABLED, DEFAULT_SUSTAIN_PEDAL, EnvelopeParameters,
 };
 use crate::modules::filter::FilterParameters;
 use crate::modules::lfo::LfoParameters;
@@ -363,6 +363,7 @@ pub(crate) struct PatchEnvelope {
     pub(crate) amount: f32,
     pub(crate) sustain_pedal: bool,
     pub(crate) is_inverted: bool,
+    pub(crate) legato_is_enabled: bool,
 }
 
 impl PatchEnvelope {
@@ -376,6 +377,7 @@ impl PatchEnvelope {
             amount: envelopes.amount.load(),
             sustain_pedal: envelopes.sustain_pedal.load(Relaxed),
             is_inverted: envelopes.is_inverted.load(Relaxed),
+            legato_is_enabled: envelopes.legato_is_enabled.load(Relaxed),
         }
     }
 }
@@ -388,8 +390,9 @@ impl Default for PatchEnvelope {
             sustain_level: DEFAULT_ENVELOPE_SUSTAIN_LEVEL,
             release_ms: DEFAULT_ENVELOPE_MILLISECONDS,
             amount: DEFAULT_ENVELOPE_AMOUNT,
-            is_inverted: false,
-            sustain_pedal: false,
+            is_inverted: DEFAULT_IS_INVERTED,
+            sustain_pedal: DEFAULT_SUSTAIN_PEDAL,
+            legato_is_enabled: DEFAULT_LEGATO_IS_ENABLED,
         }
     }
 }

@@ -72,6 +72,7 @@ pub fn register_callbacks(
     modulation::callback_envelope_sustain_changed(ui_weak, synthesizer_update_sender.clone());
     modulation::callback_envelope_release_changed(ui_weak, synthesizer_update_sender.clone());
     modulation::callback_envelope_invert_changed(ui_weak, synthesizer_update_sender.clone());
+    modulation::callback_envelope_legato_changed(ui_weak, synthesizer_update_sender.clone());
     modulation::callback_lfo_frequency_changed(ui_weak, synthesizer_update_sender.clone());
     modulation::callback_lfo_shape_changed(ui_weak, synthesizer_update_sender.clone());
     modulation::callback_lfo_phase_changed(ui_weak, synthesizer_update_sender.clone());

@@ -18,6 +18,12 @@ pub const DEFAULT_DECAY_MILLISECONDS: f32 = 200.0;
 pub const DEFAULT_RELEASE_LEVEL_INCREMENT: f32 = 0.0001;
 /// Default envelope modulation amount (1.0 = full).
 pub const DEFAULT_ENVELOPE_AMOUNT: f32 = 1.0;
+/// Sustain pedal default state
+pub const DEFAULT_SUSTAIN_PEDAL: bool = false;
+/// Envelope inversion default state
+pub const DEFAULT_IS_INVERTED: bool = false;
+/// Envelope legato mode default state
+pub const DEFAULT_LEGATO_IS_ENABLED: bool = false;
 /// Default sustain level as a normalized value.
 pub const DEFAULT_ENVELOPE_SUSTAIN_LEVEL: f32 = 0.8;
 /// Default time in milliseconds for attack, decay, and release stages.
@@ -55,6 +61,8 @@ pub struct EnvelopeParameters {
     pub sustain_pedal: AtomicBool,
     /// Whether the envelope output is inverted.
     pub is_inverted: AtomicBool,
+    /// Whether notes are played legato or trigger every time
+    pub legato_is_enabled: AtomicBool,
     /// Gate state flag: 0 = waiting, 1 = gate on, 2 = gate off, 3 = gate reset
     #[serde(skip_serializing)]
     pub gate_flag: AtomicU8,
@@ -102,9 +110,10 @@ impl Default for EnvelopeParameters {
             sustain_level: NormalizedValue::new(DEFAULT_ENVELOPE_SUSTAIN_LEVEL),
             release_ms: Milliseconds::new(DEFAULT_ENVELOPE_MILLISECONDS),
             amount: NormalizedValue::new(DEFAULT_ENVELOPE_AMOUNT),
-            is_inverted: AtomicBool::new(false),
+            is_inverted: AtomicBool::new(DEFAULT_IS_INVERTED),
+            legato_is_enabled: AtomicBool::new(DEFAULT_LEGATO_IS_ENABLED),
             gate_flag: AtomicU8::new(0),
-            sustain_pedal: AtomicBool::new(false),
+            sustain_pedal: AtomicBool::new(DEFAULT_SUSTAIN_PEDAL),
         }
     }
 }
@@ -142,6 +151,7 @@ pub struct Envelope {
     sustain_pedal: bool,
     gate_hold: bool,
     release_level_increment: f32,
+    legato_is_enabled: bool,
 }
 
 impl Envelope {
@@ -169,6 +179,7 @@ impl Envelope {
             stage: Stage::Off,
             gate_hold: false,
             sustain_pedal: false,
+            legato_is_enabled: false,
         }
     }
 
@@ -181,6 +192,7 @@ impl Envelope {
         self.set_sustain_pedal(parameters.sustain_pedal.load(Relaxed));
         self.set_amount(parameters.amount.load());
         self.set_is_inverted(parameters.is_inverted.load(Relaxed));
+        self.set_legato_is_enabled(parameters.legato_is_enabled.load(Relaxed));
     }
 
     /// Generates the next envelope output sample, advancing the stage state machine.
@@ -219,6 +231,10 @@ impl Envelope {
     }
 
     fn gate_on(&mut self) {
+        if self.legato_is_enabled && self.stage != Stage::Off {
+            return;
+        }
+
         self.state_action(StageAction::Start);
     }
 
@@ -342,6 +358,10 @@ impl Envelope {
             self.level = 1.0 - self.level;
         }
         self.is_inverted = is_inverted;
+    }
+
+    fn set_legato_is_enabled(&mut self, is_enabled: bool) {
+        self.legato_is_enabled = is_enabled;
     }
 
     /// Returns whether the envelope is currently inverted.

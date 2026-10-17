@@ -12,9 +12,10 @@ use accsyn_core::math::{
 };
 use accsyn_core::synth_events::LfoSyncInterval;
 use accsyn_engine::modules::envelope::{
-    DEFAULT_ENVELOPE_MILLISECONDS, DEFAULT_ENVELOPE_SUSTAIN_LEVEL, EnvelopeParameters,
-    MAX_ATTACK_MILLISECONDS, MAX_DECAY_MILLISECONDS, MAX_RELEASE_MILLISECONDS,
-    MIN_ATTACK_MILLISECONDS, MIN_DECAY_MILLISECONDS, MIN_RELEASE_MILLISECONDS,
+    DEFAULT_ENVELOPE_MILLISECONDS, DEFAULT_ENVELOPE_SUSTAIN_LEVEL, DEFAULT_IS_INVERTED,
+    DEFAULT_LEGATO_IS_ENABLED, EnvelopeParameters, MAX_ATTACK_MILLISECONDS, MAX_DECAY_MILLISECONDS,
+    MAX_RELEASE_MILLISECONDS, MIN_ATTACK_MILLISECONDS, MIN_DECAY_MILLISECONDS,
+    MIN_RELEASE_MILLISECONDS,
 };
 use accsyn_engine::modules::filter::FilterParameters;
 use accsyn_engine::modules::lfo::LfoParameters;
@@ -241,6 +242,7 @@ pub struct UIEnvelope {
     pub sustain: f32,
     pub release: f32,
     pub inverted: bool,
+    pub legato: bool,
 }
 
 impl Default for UIEnvelope {
@@ -269,7 +271,8 @@ impl Default for UIEnvelope {
             decay,
             sustain: DEFAULT_ENVELOPE_SUSTAIN_LEVEL,
             release,
-            inverted: false,
+            inverted: DEFAULT_IS_INVERTED,
+            legato: DEFAULT_LEGATO_IS_ENABLED,
         }
     }
 }
@@ -297,6 +300,7 @@ impl UIEnvelope {
                 MAX_RELEASE_MILLISECONDS,
             ),
             inverted: parameters.is_inverted.load(Relaxed),
+            legato: parameters.legato_is_enabled.load(Relaxed),
         }
     }
 }

@@ -94,6 +94,7 @@ export component AccidentalSynth inherits Window {
     callback envelope-sustain-changed(int, float);
     callback envelope-release-changed(int, float);
     callback envelope-invert-changed(int, bool);
+    callback envelope-legato-changed(int, bool);
     callback lfo-frequency-changed(int, float);
     callback lfo-shape-changed(int, int);
     callback lfo-phase-changed(int, float);
@@ -317,6 +318,9 @@ export component AccidentalSynth inherits Window {
                                 envelope-invert-changed(envelope_index, is_active) => {
                                     envelope-invert-changed(envelope_index, is_active);
                                 }
+                                envelope-legato-changed(envelope_index, is_enabled) => {
+                                    envelope-legato-changed(envelope_index, is_enabled);
+                                }
                                 lfo-frequency-changed(lfo_index, frequency) => {
                                     lfo-frequency-changed(lfo_index, frequency);
                                 }
@@ -416,6 +420,9 @@ export component AccidentalSynth inherits Window {
                             envelope-invert-changed(envelope_index, is_active) => {
                                 envelope-invert-changed(envelope_index, is_active);
                             }
+                            envelope-legato-changed(envelope_index, is_enabled) => {
+                                envelope-legato-changed(envelope_index, is_enabled);
+                            }
                             lfo-frequency-changed(lfo_index, frequency) => {
                                 lfo-frequency-changed(lfo_index, frequency);
                             }
@@ -472,6 +479,9 @@ export component AccidentalSynth inherits Window {
                         }
                         envelope-invert-changed(envelope_index, is_active) => {
                             envelope-invert-changed(envelope_index, is_active);
+                        }
+                        envelope-legato-changed(envelope_index, is_enabled) => {
+                            envelope-legato-changed(envelope_index, is_enabled);
                         }
                         lfo-frequency-changed(lfo_index, frequency) => {
                             lfo-frequency-changed(lfo_index, frequency);

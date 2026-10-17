@@ -12,7 +12,7 @@ use crate::synthesizer::midi_value_converters::bool_to_normal_value;
 use crate::synthesizer::patches::{Patches, PatchesError, get_module_parameters_from_patch_index};
 use crate::synthesizer::set_parameters::{
     set_effect_is_enabled, set_effect_parameter, set_envelope_amount, set_envelope_attack_time,
-    set_envelope_decay_time, set_envelope_inverted, set_envelope_release_time,
+    set_envelope_decay_time, set_envelope_inverted, set_envelope_legato, set_envelope_release_time,
     set_envelope_sustain_level, set_envelope_sustain_pedal, set_filter_cutoff,
     set_filter_mod_amount, set_filter_poles, set_filter_resonance, set_key_tracking_amount,
     set_lfo_center_value, set_lfo_clock_sync, set_lfo_frequency, set_lfo_key_sync, set_lfo_phase,
@@ -418,6 +418,33 @@ pub fn start_update_event_listener(
                             log::warn!(
                                 target: "synthesizer::events",
                                 "start_ui_event_listener():SynthesizerUpdateEvents::FilterEnvelopeInvert: Invalid \
+                                Envelope index: {envelope_index}"
+                            );
+                        }
+                    }
+                }
+                SynthesizerUpdateEvents::FilterEnvelopeLegato(envelope_index, is_enabled) => {
+                    match envelope_index {
+                        ENVELOPE_INDEX_AMP => set_envelope_legato(
+                            &module_parameters.envelopes[EnvelopeIndex::Amp as usize],
+                            f32::from(is_enabled),
+                        ),
+                        ENVELOPE_INDEX_FILTER => set_envelope_legato(
+                            &module_parameters.envelopes[EnvelopeIndex::Filter as usize],
+                            f32::from(is_enabled),
+                        ),
+                        ENVELOPE_INDEX_ENVELOPE1 => set_envelope_legato(
+                            &module_parameters.envelopes[EnvelopeIndex::Envelope1 as usize],
+                            f32::from(is_enabled),
+                        ),
+                        ENVELOPE_INDEX_ENVELOPE2 => set_envelope_legato(
+                            &module_parameters.envelopes[EnvelopeIndex::Envelope2 as usize],
+                            f32::from(is_enabled),
+                        ),
+                        _ => {
+                            log::warn!(
+                                target: "synthesizer::events",
+                                "start_ui_event_listener():SynthesizerUpdateEvents::FilterEnvelopeLegato: Invalid \
                                 Envelope index: {envelope_index}"
                             );
                         }
