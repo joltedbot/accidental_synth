@@ -74,6 +74,8 @@ pub enum UIUpdates {
     EnvelopeReleaseTime(i32, f32),
     /// Envelope inversion toggled (envelope index, normalized value).
     EnvelopeInverted(i32, f32),
+    /// Envelope legato toggled (envelope index, normalized value).
+    EnvelopeLegato(i32, f32),
     /// Filter cutoff frequency changed (normalized value).
     FilterCutoff(f32),
     /// Filter resonance changed (normalized value).

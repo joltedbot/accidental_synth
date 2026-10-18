@@ -86,6 +86,10 @@ pub enum CC {
     Envelope2ReleaseTime(u8),
     /// Envelope 2 inversion toggle
     Envelope2Inverted(u8),
+    /// Envelope 2 Legato toggle
+    Envelope2Legato(u8),
+    /// Envelope 1 Legato toggle
+    Envelope1Legato(u8),
     /// Portamento glide time.
     PortamentoTime(u8),
     /// Toggle oscillator hard sync.
@@ -157,9 +161,9 @@ pub enum CC {
     /// Filter cutoff frequency.
     FilterCutoff(u8),
     /// Amplitude envelope release time.
-    AmpEGReleaseTime(u8),
+    AmpEnvelopeReleaseTime(u8),
     /// Amplitude envelope attack time.
-    AmpEGAttackTime(u8),
+    AmpEnvelopeAttackTime(u8),
     /// Vibrato Modulation Source
     VibratoModSource(u8),
     /// Filter Cutoff Modulation Source
@@ -167,11 +171,11 @@ pub enum CC {
     /// Oscillator Pitch Modulation Source
     OscPitchModSource(u8),
     /// Amplitude envelope attack time.
-    AmpEGDecayTime(u8),
+    AmpEnvelopeDecayTime(u8),
     /// Amplitude envelope sustain level.
-    AmpEGSustainLevel(u8),
+    AmpEnvelopeSustainLevel(u8),
     /// Amplitude envelope inversion toggle.
-    AmpEGInverted(u8),
+    AmpEnvelopeInverted(u8),
     /// Osc Clipper Boost Modulation Source
     OscClipperBoostModSource(u8),
     /// Osc Shape Specific Modulation Source.
@@ -244,6 +248,10 @@ pub enum CC {
     LFO1Range(u8),
     ///  LFO1 center value.
     LFO1CenterValue(u8),
+    /// Amp Envelope Legato toggle
+    AmpEnvelopeLegato(u8),
+    /// Filter Cutoff Envelope Legato toggle
+    FilterEnvelopeLegato(u8),
     /// Turn off all currently sounding notes.
     AllNotesOff,
 }

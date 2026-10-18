@@ -118,8 +118,8 @@ The effects midi CC values are controlled by their own midi channel configuable 
 | 32        | Envelope 2 Sustain Level                | N                 | Y                |                                                 |
 | 33        | Envelope 2 Release Time                 | N                 | Y                |                                                 |
 | 34        | Envelope 2 Inverted                     | N                 | Y                |                                                 |
-| 35        |                                         | N                 | N                |                                                 |
-| 36        |                                         | N                 | N                |                                                 |
+| 35        | Envelope 2 Legto                        | N                 | Y                |                                                 |
+| 36        | Envelope 1 Legato                       | N                 | Y                |                                                 |
 | 37        | Portamento Time                         | N                 | Y                |                                                 |
 | 38        | Oscillator Hard Sync                    | N                 | Y                |                                                 |
 | 39        |                                         | N                 | N                |                                                 |
@@ -200,8 +200,8 @@ The effects midi CC values are controlled by their own midi channel configuable 
 | 114       | LFO 1 Key Sync                          | N                 | Y                |                                                 |
 | 115       | LFO 1 Range                             | N                 | Y                |                                                 |
 | 116       | LFO 1 CenterValue                       | N                 | Y                |                                                 |
-| 117       |                                         | N                 | N                |                                                 |
-| 118       |                                         | N                 | N                |                                                 |
+| 117       | Amp Envelope Legato                     | N                 | Y                |                                                 |
+| 118       | Filter CutOff Envelope Legato           | N                 | Y                |                                                 |
 | 119       |                                         | N                 | N                |                                                 |
 | 120       | All Sound Off                           | N                 | N                |                                                 |
 | 121       | Reset All Controllers                   | N                 | N                |                                                 |

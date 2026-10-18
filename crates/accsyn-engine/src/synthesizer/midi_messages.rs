@@ -1,9 +1,9 @@
 use crate::modules::oscillator::OscillatorParameters;
 use crate::synthesizer::midi_value_converters::scaled_velocity_from_normal_value;
 use crate::synthesizer::set_parameters::{
-    set_envelope_inverted, set_oscillator_course_tune, set_oscillator_fine_tune,
-    set_oscillator_pitch_envelope_amount, set_oscillator_shape_parameter1,
-    set_oscillator_shape_parameter2, set_oscillator_wave_shape,
+    set_envelope_inverted, set_envelope_legato, set_oscillator_course_tune,
+    set_oscillator_fine_tune, set_oscillator_pitch_envelope_amount,
+    set_oscillator_shape_parameter1, set_oscillator_shape_parameter2, set_oscillator_wave_shape,
 };
 use crate::synthesizer::{
     CurrentNote, KeyboardParameters, MidiGateEvent, MidiNoteEvent, ModuleParameters,
@@ -136,6 +136,23 @@ pub(crate) fn update_envelope_inverted(
     send_ui_update(
         ui_update_sender,
         UIUpdates::EnvelopeInverted(envelope_index as i32, normal_value),
+    );
+}
+
+pub(crate) fn update_envelope_legato(
+    module_parameters: &Arc<ModuleParameters>,
+    ui_update_sender: &Sender<UIUpdates>,
+    envelope_index: EnvelopeIndex,
+    normal_value: f32,
+) {
+    set_envelope_legato(
+        &module_parameters.envelopes[envelope_index as usize],
+        normal_value,
+    );
+
+    send_ui_update(
+        ui_update_sender,
+        UIUpdates::EnvelopeLegato(envelope_index as i32, normal_value),
     );
 }
 

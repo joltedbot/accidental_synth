@@ -305,6 +305,24 @@ pub fn process_midi_input_cc_values(
                 normal_value,
             );
         }
+        CC::Envelope2Legato(value) => {
+            let normal_value = normalize_midi_value(value);
+            midi_messages::update_envelope_legato(
+                module_parameters,
+                ui_update_sender,
+                EnvelopeIndex::Envelope2,
+                normal_value,
+            );
+        }
+        CC::Envelope1Legato(value) => {
+            let normal_value = normalize_midi_value(value);
+            midi_messages::update_envelope_legato(
+                module_parameters,
+                ui_update_sender,
+                EnvelopeIndex::Envelope1,
+                normal_value,
+            );
+        }
         CC::PortamentoTime(value) => {
             let normal_value = normalize_midi_value(value);
             set_portamento_time(&module_parameters.oscillators, normal_value);
@@ -616,7 +634,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::FilterResonance(normal_value),
             );
         }
-        CC::AmpEGReleaseTime(value) => {
+        CC::AmpEnvelopeReleaseTime(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_release_time(
                 &module_parameters.envelopes[EnvelopeIndex::Amp as usize],
@@ -627,7 +645,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::EnvelopeReleaseTime(EnvelopeIndex::Amp as i32, normal_value),
             );
         }
-        CC::AmpEGAttackTime(value) => {
+        CC::AmpEnvelopeAttackTime(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_attack_time(
                 &module_parameters.envelopes[EnvelopeIndex::Amp as usize],
@@ -643,7 +661,7 @@ pub fn process_midi_input_cc_values(
             set_filter_cutoff(&module_parameters.filter, normal_value);
             midi_messages::send_ui_update(ui_update_sender, UIUpdates::FilterCutoff(normal_value));
         }
-        CC::AmpEGDecayTime(value) => {
+        CC::AmpEnvelopeDecayTime(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_decay_time(
                 &module_parameters.envelopes[EnvelopeIndex::Amp as usize],
@@ -708,7 +726,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::ModMatrixRoute(destination, source),
             );
         }
-        CC::AmpEGSustainLevel(value) => {
+        CC::AmpEnvelopeSustainLevel(value) => {
             let normal_value = normalize_midi_value(value);
             set_envelope_sustain_level(
                 &module_parameters.envelopes[EnvelopeIndex::Amp as usize],
@@ -720,7 +738,7 @@ pub fn process_midi_input_cc_values(
                 UIUpdates::EnvelopeSustainLevel(EnvelopeIndex::Amp as i32, normal_value),
             );
         }
-        CC::AmpEGInverted(value) => {
+        CC::AmpEnvelopeInverted(value) => {
             let normal_value = normalize_midi_value(value);
             midi_messages::update_envelope_inverted(
                 module_parameters,
@@ -1149,6 +1167,24 @@ pub fn process_midi_input_cc_values(
             midi_messages::send_ui_update(
                 ui_update_sender,
                 UIUpdates::LFORange(LfoIndex::Lfo2 as i32, range),
+            );
+        }
+        CC::AmpEnvelopeLegato(value) => {
+            let normal_value = normalize_midi_value(value);
+            midi_messages::update_envelope_legato(
+                module_parameters,
+                ui_update_sender,
+                EnvelopeIndex::Amp,
+                normal_value,
+            );
+        }
+        CC::FilterEnvelopeLegato(value) => {
+            let normal_value = normalize_midi_value(value);
+            midi_messages::update_envelope_legato(
+                module_parameters,
+                ui_update_sender,
+                EnvelopeIndex::Filter,
+                normal_value,
             );
         }
         CC::AllNotesOff => {

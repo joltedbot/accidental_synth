@@ -282,6 +282,16 @@ pub fn set_envelope_inverted(
     set_ui_envelope_values(ui_weak_thread, envelope_index, envelope_values);
 }
 
+pub fn set_envelope_legato(
+    ui_weak_thread: &Weak<AccidentalSynth>,
+    envelope_index: EnvelopeIndex,
+    envelope_values: &mut UIEnvelope,
+    normal_value: f32,
+) {
+    envelope_values.legato = normal_value_to_bool(normal_value);
+    set_ui_envelope_values(ui_weak_thread, envelope_index, envelope_values);
+}
+
 fn set_ui_envelope_values(
     ui_weak_thread: &Weak<AccidentalSynth>,
     envelope_index: EnvelopeIndex,
