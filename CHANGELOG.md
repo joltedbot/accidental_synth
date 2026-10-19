@@ -2,6 +2,39 @@
 
 This project has switched from Semantic Versioning to Calendar Versioning.
 
+## 2026.XX.XX.XXX (Unreleased)
+
+### Added
+- New **Modulation Matrix** tab. Each modulation destination (Vibrato, Filter Cutoff, Oscillator Pitch, Oscillator Clipper Boost, Oscillator Shape Specific, Sample and Hold Input and Clock) has a drop-down that picks the one source that drives it. The sources are None, Velocity, Mod Wheel, Aftertouch, Vibrato LFO, LFO 1, LFO 2, Amp Envelope, Filter Envelope, Envelope 1, Envelope 2, Sample and Hold, and Noise
+- Two freely assignable LFOs (LFO 1 and LFO 2) and two freely assignable envelopes (Envelope 1 and Envelope 2) as modulation sources. The LFOs have **Center Value** and **Range** controls for building uni-polar, bi-polar or asymmetric modulation
+- New **Sample and Hold** modulation source with selectable input and clock sources, and a new white **Noise** modulation source. When the clock source is Noise, the **Noise Clock Speed** slider sets the rate; it is disabled for any other clock source
+- Pulse width modulation (PWM) for the Pulse wave shape as an Oscillator Shape Specific modulation destination
+- **Legato mode** for all four envelopes (Amp, Filter, Envelope 1 and Envelope 2). When enabled, a note played while the envelope is already running does not retrigger it
+- MIDI CC control of the modulation source selection (CC 76, 77, 78, 81, 82, 83, 84), the second LFO (CC 92–99), Envelope 2 (CC 30–34), LFO 1 Range and Center Value (CC 115, 116), and legato for each envelope (CC 35, 36, 117, 118)
+- `legato_is_enabled` field on every `[envelope.*]` patch table, and `[mod_matrix]` / `[mod_matrix.routes]` patch tables for the new matrix
+- Seven new presets: `Ancient Tape Keys`, `Big Unison Bass`, `Dusty Mod Lead`, `Funk Horn Lead`, `Fuzz Drift Bass`, `On`, `Resonant Ringmod Lead`
+- Mod matrix documentation in the user manual, README and the docs site
+
+### Changed
+- The filter cutoff modulation, vibrato amount, oscillator pitch and clipper boost are now driven by whichever source is routed to them in the Mod Matrix rather than fixed sources
+- Reworked how the Pulse wave shape's manual pulse width works so that it is compatible with the mod matrix; the Pulse shape can still receive vibrato modulation
+- The Sample and Hold noise clock speed slider now runs in the intuitive direction, faster is to the right
+- The Sample and Hold now works with uni-polar sources as well as bi-polar ones
+- Renamed the **Arpable Dirty FM** preset to `Dirty FM`
+- Normalized the output levels of the factory presets to a more standard level
+- Updated all factory presets for the mod matrix, the new Sample and Hold defaults, and envelope legato mode
+- Updated the Oxi One instrument definition for all of the new MIDI CCs, and renamed the stale LFO entries for CC 100–114 to match their current functions
+- Updated the MIDI implementation chart, patch format, controls and signal flow documentation
+- Updated dependencies
+
+### Fixed
+- The filter cutoff slider in the UI now properly tracks the value set by MIDI
+- Selecting Envelope 2 and changing its parameters now properly updates the values in the module parameters
+- Fixed a regression where the Pulse wave shape did not handle receiving no modulation
+- Fixed missed parameter updates for the vibrato amount in the oscillator module
+- Added the missing Reverb block to the `Dusty Mod Lead` preset
+- Corrected the Oxi One definition's "Filter Resolution" parameter name to "Filter Resonance"
+
 ## 2026.09.18.681
 
 ### Fixed

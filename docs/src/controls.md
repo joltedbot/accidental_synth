@@ -104,17 +104,17 @@ cutoff in the center and tune by ear from there.
 
 #### Legato Mode
 
-Every envelope (Amp, Filter, Envelope 1 and Envelope 2) has its own **Legato** switch, off by default. Normally each new note restarts the envelope
-from its attack stage. With Legato on, a note played while the envelope is already running (for example while holding a previous note, or during its
-release) does not retrigger it: the envelope carries on from wherever it is. This gives smooth, connected lines for leads and basses, since the
-attack is only heard when you start playing after a gap. Each envelope is set independently, so you can, for example, keep the Amp envelope
+Every envelope has its own **Legato** switch which is off by default. Normally each new note restarts the envelope from its attack stage. With Legato on however, a note played while the envelope is already running doesn't retrigger the envelope it just changes the note and keeps the current envelope cycle going. 
+
+Each envelope is set independently, so you can, for example, keep the Amp envelope
 retriggering while the Filter envelope plays legato.
 
 #### Filter Cutoff Modulation
 
-There is no longer a dedicated filter LFO. Cutoff modulation comes from whichever source is routed to **Filter Cutoff** in the 
-[Mod Matrix](#mod-matrix-tab) (LFO 1 by default), scaled by the **Mod Amount** control above. It modulates the cutoff around (above and below) the 
-current frequency set by the cutoff slider, and layers on top of the Filter Envelope so using both can produce some interesting effects. 
+The filter modulation amount in the filter section attenuates the modulation source applied in the modulation matrix to the **Filter Cutoff** destination.
+[Mod Matrix](#mod-matrix-tab) (LFO 1 by default)
+
+This modulates the cutoff frequency around (above and below) the current frequency set by the cutoff slider, and layers on top of the Filter Envelope so using both can produce some interesting effects. 
 
 ---
 
@@ -130,21 +130,15 @@ note starts at maximum amplitude and then the envelope lowers the amplitude and 
 | **Sus**      | Sustain level (0.0–1.0).                                                                                                   |
 | **Rel**      | Release time in milliseconds.                                                                                              |
 | **Inverted** | Inverts the envelope — amplitude starts at full and decreases on attack.                                                   |
-| **Legato**   | Legato mode — a new note played while another is still sounding does not restart the envelope.                             |
+| **Legato**   | Legato mode (see [Legato Mode](#legato-mode))      |
 
 ---
 
-### Pitch Envelope
+### Pitch Modulation
 
-An ADSR envelope that modulates oscillator pitch. This is the same Envelope 1 that appears on the [Mod Matrix tab](#mod-matrix-tab), and it is 
-the source routed to **Oscillator Pitch Mod** by default. Each oscillator has a **Pitch Modulation Amount** control that determines how much it is affected.
+Bi-polar pitch modulation around the played not frequency. The modulation destination  **Oscillator Pitch Mod** defaults to source Envelope 1 in the [Mod Matrix tab](#mod-matrix-tab). Each oscillator has a **Pitch Modulation Amount** control that determines how much it is affected by the applied modulation source. This work along side the vibrato pitch modulation.
 
-| Control | Description                   |
-|---------|-------------------------------|
-| **Atk** | Attack time in milliseconds.  |
-| **Dec** | Decay time in milliseconds.   |
-| **Sus** | Sustain level (0.0–1.0).      |
-| **Rel** | Release time in milliseconds. |
+By default this provides classic pitch envelope effects either up or down. You can however apply other sources such as the sample and hold. You can set the source as an LFO and while this is largely redundant, given the vibrato, they can combined in various ways so get creative.
 
 ---
 

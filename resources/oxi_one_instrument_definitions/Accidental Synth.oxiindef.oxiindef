@@ -468,7 +468,7 @@
     },
     {
       "type": "cc",
-      "name": "Filter Resolutio",
+      "name": "Filter Resonance",
       "abbr": "FRes",
       "minimum": 0,
       "maximum": 127,
@@ -1200,6 +1200,50 @@
       "maximum": 127,
       "default_value": 64,
       "nr1": 116,
+      "nr2": 0,
+      "value_labels": []
+    },
+    {
+      "type": "cc",
+      "name": "Env 2 Legato",
+      "abbr": "E2Le",
+      "minimum": 0,
+      "maximum": 127,
+      "default_value": 0,
+      "nr1": 35,
+      "nr2": 0,
+      "value_labels": []
+    },
+    {
+      "type": "cc",
+      "name": "Pitch EG Legato",
+      "abbr": "PEGL",
+      "minimum": 0,
+      "maximum": 127,
+      "default_value": 0,
+      "nr1": 36,
+      "nr2": 0,
+      "value_labels": []
+    },
+    {
+      "type": "cc",
+      "name": "Amp EG Legato",
+      "abbr": "ALeg",
+      "minimum": 0,
+      "maximum": 127,
+      "default_value": 0,
+      "nr1": 117,
+      "nr2": 0,
+      "value_labels": []
+    },
+    {
+      "type": "cc",
+      "name": "Filter EG Legato",
+      "abbr": "FLeg",
+      "minimum": 0,
+      "maximum": 127,
+      "default_value": 0,
+      "nr1": 118,
       "nr2": 0,
       "value_labels": []
     }
