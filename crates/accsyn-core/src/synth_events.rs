@@ -101,8 +101,14 @@ pub enum SynthesizerUpdateEvents {
     PatchSaved(String),
     /// Delete the patch at the given index
     PatchDeleted(String),
-    /// Clock ticks mark a 32nd note
-    ThirtySecondNote,
+    /// Toggle the clock midi source mode on or off
+    ClockSourceMidi(bool),
+    /// Set the internal clocks beats per minute
+    InternalClockBPM(f32),
+    /// Midi Clock ticks mark a 32nd note
+    MidiThirtySecondNote,
+    /// Internal Clock ticks mark a 32nd note
+    InternalThirtySecondNote,
     /// Update a mod matrix route
     ModMatrixUpdateRoute(i32, i32),
     /// Update the speed of the sample and hold clock

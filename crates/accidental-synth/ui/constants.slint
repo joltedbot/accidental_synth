@@ -43,6 +43,11 @@ export global Constant {
     out property <int> MOD_MATRIX_DESTIMATION_SAMPLE_AND_HOLD_INPUT_INDEX: 9;
     out property <int> MOD_MATRIX_DESTIMATION_SAMPLE_AND_HOLD_CLOCK_INDEX: 10;
 
+    // Clock BPM range limits
+    out property <int> CLOCK_BPM_DEFAULT: 155;
+    out property <int> CLOCK_BPM_MINIMUM: 20;
+    out property <int> CLOCK_BPM_MAXIMUM: 400;
+
     out property <[string]> MOD_MATRIX_SOURCES: [
         "None",
         "Velocity",

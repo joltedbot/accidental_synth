@@ -1,4 +1,5 @@
-mod clock;
+/// Internal Clock and related function
+pub mod clock;
 mod constants;
 mod event_listener;
 mod midi_messages;
@@ -242,15 +243,14 @@ pub struct ModuleParameters {
     /// Parameters for the modulation matrix.
     #[serde(default)]
     pub mod_matrix: ModMatrixParameters,
-    /// Parameters for clock and clock synchronization
-    #[serde(default, skip_serializing)]
-    pub clock: ClockParameters,
 }
 
 /// Top-level synthesizer coordinating MIDI input, DSP processing, and audio output.
 pub struct Synthesizer {
     output_stream_parameters: OutputStreamParameters,
     current_note: Arc<CurrentNote>,
+    /// Parameters for clock and clock synchronization
+    clock_parameters: Arc<ClockParameters>,
     module_parameters: Arc<ModuleParameters>,
     ui_update_sender: Sender<SynthesizerUpdateEvents>,
     ui_update_receiver: Receiver<SynthesizerUpdateEvents>,
@@ -275,6 +275,7 @@ impl Synthesizer {
         Ok(Self {
             output_stream_parameters,
             current_note: Arc::new(CurrentNote::default()),
+            clock_parameters: Arc::new(ClockParameters::default()),
             module_parameters: Arc::new(module_parameters),
             ui_update_sender,
             ui_update_receiver,
@@ -294,6 +295,12 @@ impl Synthesizer {
         self.module_parameters.clone()
     }
 
+    /// Returns a shared reference to the synthesizer clock parameters.
+    #[must_use]
+    pub fn get_clock_parameters(&self) -> Arc<ClockParameters> {
+        self.clock_parameters.clone()
+    }
+
     /// Starts the synthesizer's MIDI listener, event handler, and sample generation threads.
     ///
     /// # Errors
@@ -308,6 +315,9 @@ impl Synthesizer {
         log::debug!(target: "synthesizer", "Start the midi event listener thread");
 
         let synthesizer_update_sender = self.ui_update_sender.clone();
+
+        self.start_internal_clock_listener(&synthesizer_update_sender.clone());
+
         self.start_midi_event_listener(
             midi_message_receiver,
             ui_update_sender.clone(),
@@ -318,6 +328,7 @@ impl Synthesizer {
         start_update_event_listener(
             self.ui_update_receiver.clone(),
             self.module_parameters.clone(),
+            self.clock_parameters.clone(),
             self.patches.clone(),
             ui_update_sender,
         );
@@ -333,6 +344,38 @@ impl Synthesizer {
         Ok(())
     }
 
+    fn start_internal_clock_listener(
+        &self,
+        synthesizer_update_sender: &Sender<SynthesizerUpdateEvents>,
+    ) {
+        let clock_parameters = self.clock_parameters.clone();
+        let update_sender = synthesizer_update_sender.clone();
+        let mut clock = Clock::new();
+        let clock_update_receiver = clock.get_tick_receiver();
+        clock.start_internal_clock(&clock_parameters);
+
+        thread::spawn(move || {
+            log::debug!(target: "synthesizer", "start_internal_clock_listener(): spawned thread to receive clock \
+            events");
+
+            while let Ok(_ticked) = clock_update_receiver.recv() {
+                if clock_parameters.source_is_midi.load(Relaxed) {
+                    continue;
+                }
+
+                if clock.tick_is_32nd_note() {
+                    log::trace!(target: "synthesizer", "Internal Clock tick is 32nd note");
+                    if let Err(e) =
+                        update_sender.send(SynthesizerUpdateEvents::InternalThirtySecondNote)
+                    {
+                        log::error!(target: "synthesizer", "Failed to send internal clock tick 32nd note to \
+                                synthesizer: {e}");
+                    }
+                }
+            }
+        });
+    }
+
     fn start_midi_event_listener(
         &self,
         midi_message_receiver: Receiver<MidiEvent>,
@@ -341,6 +384,7 @@ impl Synthesizer {
     ) {
         let current_note = self.current_note.clone();
         let module_parameters = self.module_parameters.clone();
+        let clock_parameters = self.clock_parameters.clone();
         let mut clock = Clock::new();
 
         thread::spawn(move || {
@@ -349,6 +393,8 @@ impl Synthesizer {
             while let Ok(event) = midi_message_receiver.recv() {
                 match event {
                     MidiEvent::NoteOn(midi_note, velocity) => {
+                        log::trace!(target: "synthesizer::midievent", "Midi Note On: {midi_note} - velocity \
+                        {velocity}");
                         process_midi_note_on_message(
                             &module_parameters,
                             &current_note,
@@ -358,9 +404,11 @@ impl Synthesizer {
                         );
                     }
                     MidiEvent::NoteOff => {
+                        log::trace!(target: "synthesizer::midievent", "Midi Note Off");
                         process_midi_note_off_message(&module_parameters);
                     }
                     MidiEvent::PitchBend(bend_amount) => {
+                        log::trace!(target: "synthesizer::midievent", "Midi Pitch Bend ({bend_amount})");
                         process_midi_pitch_bend_message(
                             &module_parameters.oscillators,
                             module_parameters.keyboard.pitch_bend_range.load(Relaxed),
@@ -368,12 +416,15 @@ impl Synthesizer {
                         );
                     }
                     MidiEvent::ChannelPressure(pressure_value) => {
+                        log::trace!(target: "synthesizer::midievent", "Midi Channel Pressure ({pressure_value})");
+
                         process_midi_channel_pressure_message(
                             &module_parameters.keyboard,
                             pressure_value,
                         );
                     }
                     MidiEvent::ProgramChange(program_number) => {
+                        log::trace!(target: "synthesizer::midievent", "Midi Program Change ({program_number})");
                         process_midi_program_change_message(
                             &ui_update_sender,
                             &synthesizer_update_sender,
@@ -381,23 +432,31 @@ impl Synthesizer {
                         );
                     }
                     MidiEvent::Stop => {
-                        log::trace!(target: "synthesizer", "Midi Transport Stop Event");
-                        module_parameters
-                            .clock
-                            .bpm
+                        log::trace!(target: "synthesizer::midievent", "Midi Transport Stop Event");
+
+                        if clock_parameters.source_is_midi.load(Relaxed) {
+                            continue;
+                        }
+
+                        clock_parameters
+                            .midi_bpm
                             .store(MIDI_CLOCK_OFF_BPM_VALUE, Relaxed);
                         if let Err(e) = ui_update_sender
-                            .send(UIUpdates::MidiClock(i32::from(MIDI_CLOCK_OFF_BPM_VALUE)))
+                            .send(UIUpdates::ClockBPM(i32::from(MIDI_CLOCK_OFF_BPM_VALUE)))
                         {
                             log::error!(target: "synthesizer", "Failed to send midi transport stop update to the \
                                 UI: {e}");
                         }
                     }
                     MidiEvent::Clock => {
+                        if !clock_parameters.source_is_midi.load(Relaxed) {
+                            continue;
+                        }
+
                         if clock.tick_is_32nd_note() {
-                            log::trace!(target: "synthesizer", "Clock tick is 32nd note");
+                            log::trace!(target: "synthesizer", "Midi Clock tick is 32nd note");
                             if let Err(e) = synthesizer_update_sender
-                                .send(SynthesizerUpdateEvents::ThirtySecondNote)
+                                .send(SynthesizerUpdateEvents::MidiThirtySecondNote)
                             {
                                 log::error!(target: "synthesizer", "Failed to send midi clock tick 32nd note to \
                                 synthesizer: {e}");
@@ -405,9 +464,11 @@ impl Synthesizer {
                         }
                     }
                     MidiEvent::ControlChange(value) => {
+                        log::trace!(target: "synthesizer::midievent", "Midi CC ({value})");
                         process_midi_input_cc_values(value, &module_parameters, &ui_update_sender);
                     }
                     MidiEvent::EffectsControlChange(value) => {
+                        log::trace!(target: "synthesizer::midievent", "Midi Effects CC ({value})");
                         process_midi_effects_cc_values(
                             value,
                             &module_parameters,
@@ -415,14 +476,18 @@ impl Synthesizer {
                         );
                     }
                     MidiEvent::Reset => {
+                        log::trace!(target: "synthesizer::midievent", "Midi Transport Reset Event");
                         process_midi_reset_message(&module_parameters);
 
-                        module_parameters
-                            .clock
-                            .bpm
+                        if !clock_parameters.source_is_midi.load(Relaxed) {
+                            continue;
+                        }
+
+                        clock_parameters
+                            .midi_bpm
                             .store(MIDI_CLOCK_OFF_BPM_VALUE, Relaxed);
                         if let Err(e) = ui_update_sender
-                            .send(UIUpdates::MidiClock(i32::from(MIDI_CLOCK_OFF_BPM_VALUE)))
+                            .send(UIUpdates::ClockBPM(i32::from(MIDI_CLOCK_OFF_BPM_VALUE)))
                         {
                             log::error!(target: "synthesizer", "Failed to send midi transport stop update to the \
                                 UI: {e}");

@@ -22,6 +22,7 @@ sanitize-filename = { workspace = true }
 dirs = { workspace = true }
 toml = { workspace = true }
 indexmap = { workspace = true }
+spin_sleep = { workspace = true }
 
 [dev-dependencies]
 # Test-only: whole-struct deep-equality comparison of ModuleParameters in

@@ -8,10 +8,11 @@ use super::{
     AccidentalSynth, AudioDevice, EffectsValues, EnvelopeValues, FilterCutoff, FilterOptions,
     GlobalOptions, LFOValues, MidiPort, Mixer, ModMatrixValues, Oscillator, PatchStatus,
 };
+
 use crate::ui::callbacks::register_callbacks;
 use crate::ui::structs::{
-    UIAudioDevice, UIEffect, UIEnvelope, UIFilterCutoff, UIFilterOptions, UILfo, UIMidiPort,
-    UIMixer, UIModMatrix, UIOscillator,
+    UIAudioDevice, UIClockOptions, UIEffect, UIEnvelope, UIFilterCutoff, UIFilterOptions, UILfo,
+    UIMidiPort, UIMixer, UIModMatrix, UIOscillator,
 };
 use crate::ui::update_listener::start_ui_update_listener;
 use accsyn_core::audio_events::AudioDeviceUpdateEvents;
@@ -27,6 +28,7 @@ use accsyn_core::synth_events::{
 use accsyn_core::ui_events::UIUpdates;
 use accsyn_engine::modules::effects::EffectParameters;
 use accsyn_engine::modules::oscillator::OscillatorParameters;
+use accsyn_engine::synthesizer::clock::ClockParameters;
 use accsyn_engine::synthesizer::midi_value_converters::{
     exponential_curve_lfo_frequency_from_normal_value,
     normal_value_from_filter_cutoff_exponential_curve,
@@ -66,6 +68,7 @@ pub(super) struct ParameterValues {
     midi_screen: Vec<String>,
     mod_matrix: UIModMatrix,
     effects: Vec<UIEffect>,
+    clock_options: UIClockOptions,
     selected_patch_index: Option<i32>,
 }
 
@@ -76,7 +79,10 @@ pub struct UI {
 }
 
 impl UI {
-    pub fn new(parameters: &Arc<ModuleParameters>) -> Self {
+    pub fn new(
+        module_parameters: &Arc<ModuleParameters>,
+        clock_parameters: &Arc<ClockParameters>,
+    ) -> Self {
         log::info!(target: "ui", "Constructing UI Module");
 
         let (ui_update_sender, ui_update_receiver) = bounded(UI_UPDATE_CHANNEL_CAPACITY);
@@ -84,7 +90,8 @@ impl UI {
         let parameter_values = update_ui_values_from_module_parameters(
             UIAudioDevice::default(),
             UIMidiPort::default(),
-            parameters,
+            module_parameters,
+            clock_parameters,
             None,
         );
 
@@ -102,9 +109,10 @@ impl UI {
     pub fn run(
         &self,
         ui_weak: &Weak<AccidentalSynth>,
-        midi_update_sender: Sender<MidiDeviceUpdateEvents>,
+        midi_update_sender: &Sender<MidiDeviceUpdateEvents>,
         audio_output_device_sender: &Sender<AudioDeviceUpdateEvents>,
         synthesizer_update_sender: &Sender<SynthesizerUpdateEvents>,
+        clock_parameters: &Arc<ClockParameters>,
         patches: Arc<Mutex<Patches>>,
     ) -> Result<()> {
         let ui_update_receiver = self.ui_update_receiver.clone();
@@ -113,7 +121,7 @@ impl UI {
 
         register_callbacks(
             &ui_weak.clone(),
-            &midi_update_sender,
+            midi_update_sender,
             audio_output_device_sender,
             synthesizer_update_sender,
             &self.ui_update_sender.clone(),
@@ -130,7 +138,13 @@ impl UI {
             &patch_list,
             user_patch_list,
         )?;
-        start_ui_update_listener(ui_update_receiver, ui_weak, &self.parameter_values, patches);
+        start_ui_update_listener(
+            ui_update_receiver,
+            ui_weak,
+            &self.parameter_values,
+            clock_parameters,
+            patches,
+        );
 
         Ok(())
     }
@@ -239,6 +253,8 @@ pub(super) fn push_values_to_ui(
             &ui_default_values.filter_options,
         ));
         ui.set_patch_generation(ui.get_patch_generation().wrapping_add(1));
+        ui.set_midi_clock_value(ui_default_values.clock_options.midi_bpm);
+        ui.set_internal_clock_bpm(ui_default_values.clock_options.internal_bpm);
     })?;
 
     Ok(())
@@ -248,6 +264,7 @@ pub(super) fn update_ui_values_from_module_parameters(
     audio_device: UIAudioDevice,
     midi_port: UIMidiPort,
     parameters: &Arc<ModuleParameters>,
+    clock_parameters: &ClockParameters,
     selected_patch_index: Option<i32>,
 ) -> ParameterValues {
     ParameterValues {
@@ -291,6 +308,7 @@ pub(super) fn update_ui_values_from_module_parameters(
         midi_screen: Vec::new(),
         mod_matrix: UIModMatrix::from_synth_parameters(&parameters.mod_matrix),
         effects: synthesizer_effects_to_ui_effects(&parameters.effects),
+        clock_options: UIClockOptions::from_clock_parameters(clock_parameters),
     }
 }
 
@@ -541,7 +559,8 @@ mod tests {
     #[test]
     fn new_returns_correct_object_contents() {
         let synth_parameters = Arc::new(ModuleParameters::default());
-        let ui = UI::new(&synth_parameters);
+        let clock_parameters = Arc::new(ClockParameters::default());
+        let ui = UI::new(&synth_parameters, &clock_parameters);
         let ui_update_sender = ui.get_ui_update_sender();
         assert!(ui_update_sender.is_ready());
     }

@@ -1,5 +1,7 @@
 use crate::modules::oscillator::constants::DEFAULT_PHASE;
 use crate::modules::oscillator::{Oscillator, WaveShape};
+use crate::synthesizer::clock::thirty_second_note_duration_from_bpm;
+use accsyn_core::casting::f64_to_f32_clamped;
 use accsyn_core::defaults::Defaults;
 use accsyn_core::math::f32s_are_equal;
 use accsyn_core::parameter_types::{Balance, Hertz, LfoRange, NormalizedValue};
@@ -7,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use std::default::Default;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8, AtomicU16};
+use std::time::Duration;
 
 /// Shared atomic parameters for controlling an LFO from the UI thread.
 #[derive(Debug, Serialize, Deserialize)]
@@ -63,6 +66,32 @@ impl LfoParameters {
         self.wave_shape
             .store(parameters.wave_shape.load(Relaxed), Relaxed);
         self.reset.store(parameters.reset.load(Relaxed), Relaxed);
+    }
+
+    /// Calculated the clock synced lfo frequency represented by the passed duration of a 32nd note and the current
+    /// number of thirty-second notes per interval for this lfo
+    pub fn set_synced_frequency_from_thirty_second_notes_duration(
+        &self,
+        thirty_second_note_duration: &Duration,
+    ) {
+        let thirty_second_notes_per_interval = self.thirty_second_notes.load(Relaxed);
+        let new_period =
+            f64::from(thirty_second_notes_per_interval) * thirty_second_note_duration.as_secs_f64();
+        let new_frequency = 1.0 / new_period;
+        self.synced_frequency
+            .store(f64_to_f32_clamped(new_frequency));
+    }
+
+    /// Calculated the clock synced lfo frequency represented by the passed bpm and the current
+    /// number of thirty-second notes per interval for this lfo
+    pub fn set_synced_frequency_from_bpm(&self, bpm: u16) {
+        let thirty_second_note_duration = thirty_second_note_duration_from_bpm(bpm);
+        let thirty_second_notes_per_interval = self.thirty_second_notes.load(Relaxed);
+        let new_period =
+            f64::from(thirty_second_notes_per_interval) * thirty_second_note_duration.as_secs_f64();
+        let new_frequency = 1.0 / new_period;
+        self.synced_frequency
+            .store(f64_to_f32_clamped(new_frequency));
     }
 }
 

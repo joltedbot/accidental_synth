@@ -25,10 +25,12 @@ use accsyn_engine::modules::oscillator::constants::{
     DEFAULT_SUSTAIN_PEDAL_FLIPPED, MAX_CLIP_BOOST, MIN_CLIP_BOOST,
 };
 use accsyn_engine::modules::oscillator::{OscillatorParameters, WaveShape};
+use accsyn_engine::synthesizer::clock::ClockParameters;
 use accsyn_engine::synthesizer::midi_value_converters::{
     normal_value_from_exponential_lfo_frequency, normal_value_from_velocity_curve,
 };
 use accsyn_engine::synthesizer::{KeyboardParameters, MixerParameters};
+
 use std::sync::atomic::Ordering::Relaxed;
 
 #[derive(Clone, Debug)]
@@ -185,6 +187,21 @@ impl UIFilterOptions {
             key_track: parameters.key_tracking_amount.load(),
             envelope_amount: envelope.amount.load(),
             modulation_amount: parameters.cutoff_modulation_amount.load(),
+        }
+    }
+}
+
+#[derive(Clone, Default, Debug, Copy)]
+pub(crate) struct UIClockOptions {
+    pub(crate) midi_bpm: i32,
+    pub(crate) internal_bpm: i32,
+}
+
+impl UIClockOptions {
+    pub fn from_clock_parameters(parameters: &ClockParameters) -> Self {
+        Self {
+            midi_bpm: parameters.midi_bpm.load(Relaxed) as i32,
+            internal_bpm: parameters.internal_bpm.load(Relaxed) as i32,
         }
     }
 }

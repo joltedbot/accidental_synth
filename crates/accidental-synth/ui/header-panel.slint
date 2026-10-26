@@ -172,6 +172,8 @@ export component HeaderPanel inherits Panel {
     in property <int> midi-clock-value;
     in property <bool> polarity-is-flipped;
     in property <bool> soft-clip-is-enabled;
+    in-out property <int> internal-clock-bpm;
+    in-out property <bool> clock-source-is-midi;
 
     callback audio-output-device-changed(string);
     callback audio-output-left-channel-changed(string);
@@ -186,6 +188,8 @@ export component HeaderPanel inherits Panel {
     callback patch-deleted(string);
     callback polarity-flipped(bool);
     callback soft-clip-enabled(bool);
+    callback clock-source-changed(bool);
+    callback internal-bpm-changed(float);
 
     height: Theme.header-panel-height;
     background: Theme.header-panel-background;
@@ -198,6 +202,8 @@ export component HeaderPanel inherits Panel {
         user-patch-list: user-patch-list;
         polarity-is-flipped: polarity-is-flipped;
         soft-clip-is-enabled: soft-clip-is-enabled;
+        clock-source-is-midi: clock-source-is-midi;
+        internal-clock-bpm: internal-clock-bpm;
 
         audio-output-device-changed(device) => {
             audio-output-device-changed(device);
@@ -234,6 +240,12 @@ export component HeaderPanel inherits Panel {
         }
         soft-clip-enabled(is_flipped) => {
             soft-clip-enabled(is_flipped);
+        }
+        clock-source-changed(is_midi) => {
+            clock-source-changed(is_midi);
+        }
+        internal-bpm-changed(bpm) => {
+            internal-bpm-changed(bpm);
         }
     }
 

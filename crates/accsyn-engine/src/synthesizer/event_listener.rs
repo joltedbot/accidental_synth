@@ -1,14 +1,16 @@
 use crate::modules::effects::EffectIndex;
 use crate::modules::oscillator::WaveShape;
 use crate::synthesizer::ModuleParameters;
-use crate::synthesizer::clock::bpm_from_thirty_second_note_duration;
+use crate::synthesizer::clock::{ClockParameters, bpm_from_thirty_second_note_duration};
 use crate::synthesizer::constants::{
     ENVELOPE_INDEX_AMP, ENVELOPE_INDEX_ENVELOPE1, ENVELOPE_INDEX_ENVELOPE2, ENVELOPE_INDEX_FILTER,
     LFO_INDEX_LFO1, LFO_INDEX_LFO2, LFO_INDEX_VIBRATO, PATCH_DELETE_FAILURE,
     PATCH_DELETE_FILE_DOES_NOT_EXIST, PATCH_DELETE_SUCCESS, PATCH_SAVE_ALREADY_EXISTS,
     PATCH_SAVE_FAILURE, PATCH_SAVE_SUCCESS,
 };
-use crate::synthesizer::midi_value_converters::bool_to_normal_value;
+use crate::synthesizer::midi_value_converters::{
+    bool_to_normal_value, normal_value_to_signed_integer_range,
+};
 use crate::synthesizer::patches::{Patches, PatchesError, get_module_parameters_from_patch_index};
 use crate::synthesizer::set_parameters::{
     set_effect_is_enabled, set_effect_parameter, set_envelope_amount, set_envelope_attack_time,
@@ -24,7 +26,7 @@ use crate::synthesizer::set_parameters::{
     set_output_level, set_output_mute, set_pitch_bend_range, set_portamento_enabled,
     set_portamento_time, set_velocity_curve,
 };
-use accsyn_core::casting::{f64_to_f32_clamped, i32_to_u8_clamped};
+use accsyn_core::casting::i32_to_u8_clamped;
 use accsyn_core::defaults::Defaults;
 use accsyn_core::synth_events::{
     EnvelopeIndex, LFO_SYNC_INTERVAL_NAMES, LfoIndex, LfoSyncInterval, OscillatorIndex,
@@ -42,6 +44,7 @@ use strum::EnumCount;
 pub fn start_update_event_listener(
     ui_update_receiver: Receiver<SynthesizerUpdateEvents>,
     module_parameters: Arc<ModuleParameters>,
+    clock_parameters: Arc<ClockParameters>,
     patches: Arc<Mutex<Patches>>,
     ui_update_sender: Sender<UIUpdates>,
 ) {
@@ -475,6 +478,10 @@ pub fn start_update_event_listener(
                         .thirty_second_notes
                         .store(lfo_sync_interval_index.to_thirty_second_notes(), Relaxed);
 
+                    let bpm = clock_parameters.bpm_from_current_source();
+                    module_parameters.lfos[lfo_index.unsigned_abs() as usize]
+                        .set_synced_frequency_from_bpm(bpm);
+
                     let display_frequency = set_lfo_frequency(
                         &module_parameters.lfos[lfo_index.unsigned_abs() as usize],
                         normal_value,
@@ -707,9 +714,20 @@ pub fn start_update_event_listener(
                 }
                 SynthesizerUpdateEvents::PolarityFlipped(is_flipped) => {
                     set_oscillator_polarity(&module_parameters.keyboard, is_flipped);
+
+                    if let Err(e) = ui_update_sender.send(UIUpdates::PolarityIsFlipped(is_flipped))
+                    {
+                        log::error!(target: "synthesizer::event_listener", "Failed to send the polarity state update \
+                        to the UI: {is_flipped} - {e}");
+                    }
                 }
                 SynthesizerUpdateEvents::SoftClipEnabled(is_enabled) => {
                     set_oscillator_soft_clip(&module_parameters.mixer, is_enabled);
+
+                    if let Err(e) = ui_update_sender.send(UIUpdates::SoftClipEnabled(is_enabled)) {
+                        log::error!(target: "synthesizer::event_listener", "Failed to send the output soft clipping \
+                        state update to the UI: is enabled == {is_enabled} - {e}");
+                    }
                 }
                 SynthesizerUpdateEvents::OutputBalance(balance) => {
                     set_output_balance(&module_parameters.mixer, balance);
@@ -909,7 +927,66 @@ pub fn start_update_event_listener(
                         log::error!(target: "synthesizer::event_listener", "Failed to send new patch list to the UI: {e}");
                     }
                 }
-                SynthesizerUpdateEvents::ThirtySecondNote => {
+                SynthesizerUpdateEvents::ClockSourceMidi(is_midi) => {
+                    clock_parameters.source_is_midi.store(is_midi, Relaxed);
+
+                    if let Err(e) = ui_update_sender.send(UIUpdates::ClockSourceIsMidi(is_midi)) {
+                        log::error!(target: "synthesizer::event_listener", "Failed to send the clock source state \
+                        update to the UI: is_midi == {is_midi} - {e}");
+                    }
+
+                    let bpm = clock_parameters.bpm_from_current_source();
+
+                    module_parameters
+                        .lfos
+                        .iter()
+                        .filter(|lfo| lfo.clock_synced.load(Relaxed))
+                        .for_each(|lfo| {
+                            // Clamped to positive values < u16::MAX before casting
+                            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                            lfo.set_synced_frequency_from_bpm(bpm);
+                        });
+                }
+                SynthesizerUpdateEvents::InternalClockBPM(normal_value) => {
+                    let new_bpm = normal_value_to_signed_integer_range(
+                        normal_value,
+                        i32::from(Defaults::MIN_BEATS_PER_MINUTE),
+                        i32::from(Defaults::MAX_BEATS_PER_MINUTE),
+                    );
+
+                    // Clamped to positive values < u16::MAX before casting
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    clock_parameters.internal_bpm.store(new_bpm as u16, Relaxed);
+
+                    if let Err(e) = ui_update_sender.send(UIUpdates::InternalClockBPM(new_bpm)) {
+                        log::error!(target: "synthesizer::event_listener", "Failed to send internal \
+                            clock bpm update to the UI: {e}");
+                    }
+
+                    if clock_parameters.source_is_midi.load(Relaxed) {
+                        continue;
+                    }
+
+                    if let Err(e) = ui_update_sender.send(UIUpdates::ClockBPM(new_bpm)) {
+                        log::error!(target: "synthesizer::event_listener", "Failed to send midi \
+                            clock display bpm update to the UI: {e}");
+                    }
+
+                    module_parameters
+                        .lfos
+                        .iter()
+                        .filter(|lfo| lfo.clock_synced.load(Relaxed))
+                        .for_each(|lfo| {
+                            // Clamped to positive values < u16::MAX before casting
+                            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                            lfo.set_synced_frequency_from_bpm(new_bpm as u16);
+                        });
+                }
+                SynthesizerUpdateEvents::MidiThirtySecondNote => {
+                    if !clock_parameters.source_is_midi.load(Relaxed) {
+                        continue;
+                    }
+
                     let Some(last_thirty_second_note) = last_thirty_second_note_time_now else {
                         last_thirty_second_note_time_now = Some(Instant::now());
                         continue;
@@ -920,12 +997,11 @@ pub fn start_update_event_listener(
                     let thirty_second_note_duration = current_note_time - last_thirty_second_note;
 
                     let new_bpm = bpm_from_thirty_second_note_duration(thirty_second_note_duration);
-                    module_parameters.clock.bpm.store(new_bpm, Relaxed);
+                    clock_parameters.midi_bpm.store(new_bpm, Relaxed);
 
-                    if let Err(e) = ui_update_sender.send(UIUpdates::MidiClock(i32::from(new_bpm)))
-                    {
+                    if let Err(e) = ui_update_sender.send(UIUpdates::ClockBPM(i32::from(new_bpm))) {
                         log::error!(target: "synthesizer::event_listener", "Failed to send midi \
-                                clock bpm update to the UI: {e}");
+                            clock bpm update to the UI: {e}");
                     }
 
                     module_parameters
@@ -933,18 +1009,26 @@ pub fn start_update_event_listener(
                         .iter()
                         .filter(|lfo| lfo.clock_synced.load(Relaxed))
                         .for_each(|lfo| {
-                            let thirty_second_notes_per_interval =
-                                lfo.thirty_second_notes.load(Relaxed);
-                            let new_period = f64::from(thirty_second_notes_per_interval)
-                                * thirty_second_note_duration.as_secs_f64();
-                            let new_frequency = 1.0 / new_period;
-
-                            // LFO frequencies live in roughly 0.1–50 Hz, which fits will within an f32
-                            lfo.synced_frequency
-                                .store(f64_to_f32_clamped(new_frequency));
+                            lfo.set_synced_frequency_from_bpm(new_bpm);
                             lfo.sync_triggered.store(true, Relaxed);
                         });
                 }
+                SynthesizerUpdateEvents::InternalThirtySecondNote => {
+                    if !clock_parameters.source_is_midi.load(Relaxed) {
+                        continue;
+                    }
+
+                    let bpm = clock_parameters.internal_bpm.load(Relaxed);
+                    module_parameters
+                        .lfos
+                        .iter()
+                        .filter(|lfo| lfo.clock_synced.load(Relaxed))
+                        .for_each(|lfo| {
+                            lfo.set_synced_frequency_from_bpm(bpm);
+                            lfo.sync_triggered.store(true, Relaxed);
+                        });
+                }
+
                 SynthesizerUpdateEvents::ModMatrixUpdateRoute(destination_index, source_index) => {
                     module_parameters
                         .mod_matrix
@@ -988,6 +1072,7 @@ mod tests {
     ) {
         let (_, content) = system_patches()[0];
         let module_parameters = Arc::new(parse_patch_str(content).expect("factory patch parses"));
+        let clock_parameters = Arc::new(ClockParameters::default());
         let patches = Arc::new(Mutex::new(Patches::new().expect("patches initialize")));
         let (event_sender, event_receiver) = crossbeam_channel::unbounded();
         let (ui_sender, ui_receiver) = crossbeam_channel::unbounded();
@@ -995,6 +1080,7 @@ mod tests {
         start_update_event_listener(
             event_receiver,
             Arc::clone(&module_parameters),
+            Arc::clone(&clock_parameters),
             patches,
             ui_sender,
         );

@@ -164,6 +164,7 @@ pub fn callback_patch_saved(
         });
     }
 }
+
 pub fn callback_patch_deleted(
     ui_weak: &Weak<AccidentalSynth>,
     synthesizer_update_sender: Sender<SynthesizerUpdateEvents>,
@@ -173,6 +174,36 @@ pub fn callback_patch_deleted(
             log::trace!(target: "ui::settings", "callback_patch_deleted(): Sending SynthesizerUpdateEvents::PatchDeleted : {patch_name}");
             synthesizer_update_sender.send(SynthesizerUpdateEvents::PatchDeleted(patch_name.to_string())).expect(
                 "callback_preset_changed(): Could not send deleted preset update to the synthesizer module. Exiting.",
+            );
+        });
+    }
+}
+
+pub fn callback_clock_source_changed(
+    ui_weak: &Weak<AccidentalSynth>,
+    synthesizer_update_sender: Sender<SynthesizerUpdateEvents>,
+) {
+    if let Some(ui) = ui_weak.upgrade() {
+        ui.on_clock_source_changed(move |is_midi| {
+            log::trace!(target: "ui::settings", "callback_clock_mode_changed(): Sending SynthesizerUpdateEvents::ClockModeisMidi: {is_midi}");
+            synthesizer_update_sender.send(SynthesizerUpdateEvents::ClockSourceMidi(is_midi)).expect(
+                "callback_preset_changed(): Could not send clock source update to the synthesizer module. Exiting.",
+            );
+        });
+    }
+}
+
+pub fn callback_internal_bpm_changed(
+    ui_weak: &Weak<AccidentalSynth>,
+    synthesizer_update_sender: Sender<SynthesizerUpdateEvents>,
+) {
+    if let Some(ui) = ui_weak.upgrade() {
+        ui.on_internal_bpm_changed(move |bpm| {
+            log::trace!(target: "ui::settings", "callback_internal_bpm_changed(): Sending \
+            SynthesizerUpdateEvents::InternalClockBPM : {bpm}");
+            synthesizer_update_sender.send(SynthesizerUpdateEvents::InternalClockBPM(bpm)).expect(
+                "callback_internal_bpm_changed(): Could not send internal clock bpm update to the synthesizer module. \
+                Exiting.",
             );
         });
     }

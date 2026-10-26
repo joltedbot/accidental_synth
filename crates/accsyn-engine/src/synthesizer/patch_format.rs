@@ -6,7 +6,6 @@ use crate::modules::envelope::{
 use crate::modules::lfo::LfoParameters;
 use crate::modules::oscillator::OscillatorParameters;
 use crate::synthesizer::ModuleParameters;
-use crate::synthesizer::clock::ClockParameters;
 use crate::synthesizer::patch_format_structs::{
     PatchEffect, PatchEnvelope, PatchFilter, PatchKeyboard, PatchLfo, PatchMixer, PatchModMatrix,
     PatchOscillator,
@@ -74,15 +73,14 @@ pub fn create_module_parameters(patch: &PatchSnapShot) -> ModuleParameters {
     let effects = patch_effects_to_module_effects(&patch.effect);
 
     ModuleParameters {
-        oscillators,
-        keyboard,
-        mixer,
         filter,
-        envelopes,
+        mixer,
+        keyboard,
         lfos,
-        mod_matrix,
+        envelopes,
+        oscillators,
         effects,
-        clock: ClockParameters::default(),
+        mod_matrix,
     }
 }
 
@@ -342,7 +340,6 @@ mod tests {
     use super::*;
     use crate::modules::filter::FilterParameters;
     use crate::modules::lfo::LfoParameters;
-    use crate::synthesizer::clock::ClockParameters;
     use crate::synthesizer::patches::parse_patch_str;
     use crate::synthesizer::{KeyboardParameters, MixerParameters};
     use accsyn_core::math::f32s_are_equal;
@@ -661,16 +658,6 @@ mod tests {
         assert!(
             cutoff.is_finite() && cutoff <= Defaults::MAX_HERTZ_VALUE,
             "cutoff sanitized through Hertz::new, got {cutoff}",
-        );
-    }
-
-    #[test]
-    fn clock_is_never_taken_from_a_patch() {
-        // ClockParameters is live MIDI-clock state; a loaded patch always gets the default.
-        let parameters = create_module_parameters(&PatchSnapShot::default());
-        assert_eq!(
-            parameters.clock.bpm.load(Relaxed),
-            ClockParameters::default().bpm.load(Relaxed),
         );
     }
 }

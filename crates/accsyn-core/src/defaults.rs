@@ -78,6 +78,7 @@ impl Defaults {
     /// Maximum Pitch Bend in Cents
     pub const MAX_PITCH_BEND_CENTS: i16 =
         Self::MAX_PITCH_BEND_RANGE as i16 * Self::CENTS_PER_SEMITONE as i16;
+
     // Effects Constants
     /// Default wavefolder parameters: [amount, asymmetrical, negative amount, unused].
     pub const WAVEFOLDER_PARAMETERS: [f32; 4] = [0.0, 0.0, 0.0, 0.0];
@@ -185,6 +186,16 @@ impl Defaults {
     pub const MIN_HERTZ_VALUE: f32 = 0.0;
     /// Maximum value for the Hertz type.
     pub const MAX_HERTZ_VALUE: f32 = 20_000.0;
+
+    /// Clock Constants
+    /// Microseconds in a minute
+    pub const MICROSECONDS_PER_MINUTE: f64 = 60.0 * 1_000_000.0;
+    /// Minimum clock BPM
+    pub const MIN_BEATS_PER_MINUTE: u16 = 20;
+    /// Maximum clock BPM
+    pub const MAX_BEATS_PER_MINUTE: u16 = 400;
+    /// Default clock BPM
+    pub const BEATS_PER_MINUTE: u16 = 155;
 }
 
 impl Defaults {

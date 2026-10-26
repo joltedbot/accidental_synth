@@ -254,7 +254,7 @@ different combination of mod source and configuration of each source..
 
 | Destination                  | What it controls                                                                                                                       | Default source |
 |------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|----------------|
-| **Vibrato**                  | The waveform used for oscillator pitch vibrato. Its depth comes from the Mod Wheel, see [Vibrato](#vibrato).                           | Vibrato LFO    |
+| **Vibrato Amount**           | The amount our depth of modultion fpr the [Vibrato](#vibrato) LFO.                                                                     | Mod Wheel      |
 | **Filter Cutoff**            | Cutoff modulation layered on top of the Filter Envelope, scaled by the Filter **Mod Amount**.                                          | LFO 1          |
 | **Oscillator Pitch Mod**     | Oscillator pitch modulation, scaled per oscillator by **Pitch Modulation Amount**.                                                     | Envelope 1     |
 | **Oscillator Clipper Boost** | Extra boost into each oscillator's clipper, on top of the **Boost** control.                                                           | Aftertouch     |

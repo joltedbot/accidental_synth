@@ -3,13 +3,14 @@ use crate::ui::ParameterValues;
 use crate::ui::constants::MAX_PHASE_VALUE;
 use crate::ui::set_slint_values::{
     set_audio_device_channel_indexes, set_audio_device_channel_list, set_audio_device_values,
-    set_effect_values, set_envelope_inverted, set_envelope_legato, set_envelope_stage_value,
-    set_filter_cutoff_values, set_filter_options_values, set_global_options_values,
-    set_lfo_center_value_display, set_lfo_frequency_display, set_lfo_phase_display,
-    set_lfo_range_display, set_lfo_values, set_midi_clock_value, set_midi_port_values,
-    set_midi_screen_values, set_mod_matrix_values, set_oscillator_fine_tune_display,
-    set_oscillator_mixer_values, set_oscillator_values, set_output_mixer_values,
-    set_patch_delete_status, set_patch_list, set_patch_save_status, set_user_patch_list,
+    set_clock_source_is_midi, set_effect_values, set_envelope_inverted, set_envelope_legato,
+    set_envelope_stage_value, set_filter_cutoff_values, set_filter_options_values,
+    set_global_options_values, set_internal_clock_bpm, set_lfo_center_value_display,
+    set_lfo_frequency_display, set_lfo_phase_display, set_lfo_range_display, set_lfo_values,
+    set_midi_clock_value, set_midi_port_values, set_midi_screen_values, set_mod_matrix_values,
+    set_oscillator_fine_tune_display, set_oscillator_mixer_values, set_oscillator_values,
+    set_output_mixer_values, set_patch_delete_status, set_patch_list, set_patch_save_status,
+    set_user_patch_list,
 };
 use crate::ui::{push_values_to_ui, update_ui_values_from_module_parameters};
 use accsyn_core::casting::{f32_to_i32_clamped, u32_to_i32_clamped};
@@ -18,6 +19,7 @@ use accsyn_core::math::{normalize_lfo_center_value, normalize_lfo_range_value};
 use accsyn_core::synth_events::{EnvelopeIndex, LfoIndex};
 use accsyn_core::ui_events::{EnvelopeStage, UIUpdates};
 use accsyn_engine::modules::mod_matrix::Destination;
+use accsyn_engine::synthesizer::clock::ClockParameters;
 use accsyn_engine::synthesizer::midi_value_converters::{
     exponential_curve_filter_cutoff_from_normal_value,
     exponential_curve_lfo_frequency_from_normal_value, normal_value_to_bool,
@@ -35,9 +37,11 @@ pub fn start_ui_update_listener(
     ui_update_receiver: Receiver<UIUpdates>,
     ui_weak: &Weak<AccidentalSynth>,
     parameter_values: &Arc<Mutex<ParameterValues>>,
+    clock_parameters: &Arc<ClockParameters>,
     patches: Arc<Mutex<Patches>>,
 ) {
     let thread_parameter_values = parameter_values.clone();
+    let thread_clock_parameters = clock_parameters.clone();
     let ui_weak_thread = ui_weak.clone();
 
     thread::spawn(move || {
@@ -54,7 +58,7 @@ pub fn start_ui_update_listener(
                     let midi_screen_values = &mut values.midi_screen;
                     set_midi_screen_values(&ui_weak_thread, midi_screen_values, message);
                 }
-                UIUpdates::MidiClock(bpm) => {
+                UIUpdates::ClockBPM(bpm) => {
                     set_midi_clock_value(&ui_weak_thread, bpm);
                 }
                 UIUpdates::MidiPortList(port_list) => {
@@ -598,6 +602,7 @@ pub fn start_ui_update_listener(
                         values.audio_device.clone(),
                         values.midi_port.clone(),
                         &Arc::new(patch),
+                        &thread_clock_parameters,
                         Some(index),
                     );
 
@@ -623,6 +628,22 @@ pub fn start_ui_update_listener(
                 }
                 UIUpdates::UserPatchList(user_patch_list) => {
                     set_user_patch_list(&ui_weak_thread, user_patch_list);
+                }
+                UIUpdates::PolarityIsFlipped(is_flipped) => {
+                    let global_options_values = &mut values.global_options;
+                    global_options_values.polarity_is_flipped = is_flipped;
+                    set_global_options_values(&ui_weak_thread, global_options_values);
+                }
+                UIUpdates::ClockSourceIsMidi(is_midi) => {
+                    set_clock_source_is_midi(&ui_weak_thread, is_midi);
+                }
+                UIUpdates::InternalClockBPM(bpm) => {
+                    set_internal_clock_bpm(&ui_weak_thread, bpm);
+                }
+                UIUpdates::SoftClipEnabled(is_enabled) => {
+                    let global_options_values = &mut values.global_options;
+                    global_options_values.soft_clip_is_enabled = is_enabled;
+                    set_global_options_values(&ui_weak_thread, global_options_values);
                 }
             }
 

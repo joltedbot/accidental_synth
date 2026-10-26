@@ -440,6 +440,27 @@ pub fn set_user_patch_list(ui_weak_thread: &Weak<AccidentalSynth>, user_patch_li
     );
 }
 
+pub fn set_clock_source_is_midi(
+    ui_weak_thread: &Weak<AccidentalSynth>,
+    clock_source_is_midi: bool,
+) {
+    log_ui_upgrade_failure(
+        "set_clock_source_is_midi",
+        ui_weak_thread.upgrade_in_event_loop(move |ui| {
+            ui.set_clock_source_is_midi(clock_source_is_midi);
+        }),
+    );
+}
+
+pub fn set_internal_clock_bpm(ui_weak_thread: &Weak<AccidentalSynth>, bpm: i32) {
+    log_ui_upgrade_failure(
+        "set_internal_clock_bpm",
+        ui_weak_thread.upgrade_in_event_loop(move |ui| {
+            ui.set_internal_clock_bpm(bpm);
+        }),
+    );
+}
+
 pub fn set_patch_save_status(ui_weak_thread: &Weak<AccidentalSynth>, save_status: (bool, String)) {
     log_ui_upgrade_failure(
         "set_patch_save_status",

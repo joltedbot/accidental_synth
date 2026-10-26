@@ -10,6 +10,7 @@ import {
     VerticalControlLabel,
     TextInput,
     ToggleSwitch,
+    IntSpinBox,
 } from "components.slint";
 import { Button, StandardButton } from "std-widgets.slint";
 
@@ -200,6 +201,44 @@ export component SynthSettings inherits VerticalLayout {
     }
 }
 
+export component ClockSettings inherits VerticalLayout {
+    in-out property <bool> clock-source-is-midi: false;
+    in-out property <int> internal-clock-bpm;
+    callback clock-source-changed(bool);
+    callback internal-bpm-changed(float);
+
+    padding: Theme.settings-panel-padding;
+    spacing: Theme.settings-panel-spacing;
+
+    PanelLabel {
+        label: Theme.settings-clock-options-title;
+    }
+
+    HorizontalLayout {
+        alignment: space-evenly;
+        spacing: Theme.settings-panel-spacing;
+        clock-source := ToggleSwitch {
+            label: Theme.settings-clock-source;
+            checked: clock-source-is-midi;
+            toggle_switch_updated(is_flipped) => {
+                clock-source-changed(is_flipped);
+            }
+        }
+
+        bpm := IntSpinBox {
+            label: Theme.settings-internal-clock-bpm;
+            value: internal-clock-bpm;
+            step: 1;
+            enabled: !clock-source-is-midi;
+            minimum: Constant.CLOCK_BPM_MINIMUM;
+            maximum: Constant.CLOCK_BPM_MAXIMUM;
+            spinbox-changed(bpm) => {
+                internal-bpm-changed(bpm);
+            }
+        }
+    }
+}
+
 export component PatchSaveSettings inherits VerticalLayout {
     in property <PatchStatus> patch-save-status;
     callback patch-saved(string);
@@ -324,6 +363,8 @@ export component SettingsWindow inherits PopupWindow {
     in property <bool> polarity-is-flipped;
     in property <bool> soft-clip-is-enabled;
     in property <[string]> user-patch-list;
+    in-out property <int> internal-clock-bpm;
+    in-out property <bool> clock-source-is-midi;
 
     callback audio-output-device-changed(string);
     callback audio-output-left-channel-changed(string);
@@ -337,6 +378,8 @@ export component SettingsWindow inherits PopupWindow {
     callback patch-deleted(string);
     callback polarity-flipped(bool);
     callback soft-clip-enabled(bool);
+    callback clock-source-changed(bool);
+    callback internal-bpm-changed(float);
 
     width: Theme.settings-panel-width;
     height: Theme.settings-panel-height;
@@ -419,6 +462,23 @@ export component SettingsWindow inherits PopupWindow {
                     alignment: start;
                     padding: Theme.settings-panel-padding;
                     spacing: Theme.settings-panel-spacing;
+
+                    ClockSettings {
+                        clock-source-is-midi: clock-source-is-midi;
+                        internal-clock-bpm: internal-clock-bpm;
+
+                        clock-source-changed(is_midi) => {
+                            clock-source-changed(is_midi);
+                        }
+
+                        internal-bpm-changed(bpm) => {
+                            internal-bpm-changed(bpm);
+                        }
+                    }
+
+                    HorizontalSpacer {
+                        top-padding: Theme.settings-panel-padding;
+                    }
 
                     SynthSettings {
                         polarity-is-flipped: polarity-is-flipped;

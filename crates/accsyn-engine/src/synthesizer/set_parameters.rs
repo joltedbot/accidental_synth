@@ -405,6 +405,7 @@ pub fn set_module_parameters_from_preset(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::synthesizer::clock::ClockParameters;
     use crate::synthesizer::patches::{parse_patch_str, system_patches};
     use accsyn_core::math::f32s_are_equal;
     use serde_json::Value;
@@ -451,6 +452,7 @@ mod tests {
     fn set_module_parameters_from_preset_copies_every_persistent_field() {
         let preset = parse_patch("Acid Squelch");
         let destination = Arc::new(parse_patch("Deep Bass"));
+        let clock = Arc::new(ClockParameters::default());
 
         assert_ne!(
             serde_json::to_value(&preset).unwrap(),
@@ -462,13 +464,8 @@ mod tests {
         // Fixture patches are typically saved with the same default clock/note-tracking values,
         // since those are live state rather than something a user tunes per-patch. Force sentinel
         // values here so the untouched-assertions below can't pass by fixture coincidence.
-        destination.clock.bpm.store(200, Relaxed);
+        clock.midi_bpm.store(200, Relaxed);
         destination.filter.current_note_number.store(99, Relaxed);
-        assert_ne!(
-            destination.clock.bpm.load(Relaxed),
-            preset.clock.bpm.load(Relaxed),
-            "sentinel clock bpm must differ from the preset's"
-        );
         assert_ne!(
             destination.filter.current_note_number.load(Relaxed),
             preset.filter.current_note_number.load(Relaxed),
@@ -492,7 +489,6 @@ mod tests {
             );
         }
 
-        let destination_clock_before = serde_json::to_value(&destination.clock).unwrap();
         let destination_current_note_before = destination.filter.current_note_number.load(Relaxed);
 
         set_module_parameters_from_preset(&destination, &preset);
@@ -505,11 +501,6 @@ mod tests {
             "every persistent field should now match the preset that was applied"
         );
 
-        let destination_clock_after = serde_json::to_value(&destination.clock).unwrap();
-        assert_eq!(
-            destination_clock_after, destination_clock_before,
-            "clock is live MIDI-clock state and must not be overwritten by a preset load"
-        );
         assert_eq!(
             destination.filter.current_note_number.load(Relaxed),
             destination_current_note_before,

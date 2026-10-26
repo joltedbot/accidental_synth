@@ -192,7 +192,7 @@ export global Theme {
     out property <length> mod-matrix-panel-widget-width: 175px;
     out property <string> mod-matrix-title: "Matrix";
     out property <string> mod-matrix-modulation-title: "Modulation Sources";
-    out property <string> mod-matrix-dest-vibrato: "Vibrato LFO";
+    out property <string> mod-matrix-dest-vibrato: "Vibrato Amount";
     out property <string> mod-matrix-dest-filter-cutoff: "Filter Cutoff";
     out property <string> mod-matrix-dest-osc-pitch: "Oscillator Pitch Mod";
     out property <string> mod-matrix-dest-osc-clipper: "Oscillator Clipper Boost";
@@ -305,7 +305,7 @@ export global Theme {
 
     // Settings Window
     out property <length> settings-panel-width:600px;
-    out property <length> settings-panel-height: 545px;
+    out property <length> settings-panel-height: 600px;
     out property <length> settings-panel-spacing: 7px;
     out property <length> settings-panel-padding: 7px;
     out property <length> settings-panel-y-position: 100px;
@@ -318,7 +318,8 @@ export global Theme {
     out property <string> settings-patches-presets-title: "Save a Patch";
     out property <string> settings-midi-settings-title: "Midi Settings";
     out property <string> settings-audio-settings-title: "Audio Settings";
-    out property <string> settings-synth-options-title: "Synth Options";
+    out property <string> settings-synth-options-title: "Synth Settings";
+    out property <string> settings-clock-options-title: "Clock Settings";
     out property <string> settings-delete-patches-title: "Delete a Patch";
     out property <string> settings-patch-name: "Patch Name";
     out property <length> settings-patch-name-box-height: 30px;
@@ -333,4 +334,6 @@ export global Theme {
     out property <string> settings-midi-settings-effects-channel: "Effects Channel";
     out property <string> bpm-null-display-value: "Off";
     out property <int> bpm-minimum-display-value: 20;
+    out property <string> settings-clock-source: "Midi Clock";
+    out property <string> settings-internal-clock-bpm: "Internal Clock BPM";
 }

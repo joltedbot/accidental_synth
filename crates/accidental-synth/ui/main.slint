@@ -47,6 +47,9 @@ export component AccidentalSynth inherits Window {
     in-out property <int> selected-patch-index;
     in property <PatchStatus> patch-save-status;
     in property <PatchStatus> patch-delete-status;
+    in property <int> internal-clock-bpm;
+    in property <bool> clock-source-is-midi;
+
     callback audio-output-device-changed(string);
     callback audio-output-left-channel-changed(string);
     callback audio-output-right-channel-changed(string);
@@ -58,6 +61,8 @@ export component AccidentalSynth inherits Window {
     callback patch-changed(int);
     callback patch-saved(string);
     callback patch-deleted(string);
+    callback clock-source-changed(bool);
+    callback internal-bpm-changed(float);
 
     // Oscillator Panel Properties & Callbacks
     in property <[Oscillator]> oscillator_values;
@@ -217,6 +222,8 @@ export component AccidentalSynth inherits Window {
                 midi-display-values: midi-display-values;
                 polarity-is-flipped: global-options-values.polarity-is-flipped;
                 soft-clip-is-enabled: global-options-values.soft-clip-is-enabled;
+                internal-clock-bpm: internal-clock-bpm;
+                clock-source-is-midi: clock-source-is-midi;
 
                 audio-output-device-changed(device) => {
                     audio-output-device-changed(device);
@@ -256,6 +263,12 @@ export component AccidentalSynth inherits Window {
                 }
                 soft-clip-enabled(is_flipped) => {
                     soft-clip-enabled(is_flipped);
+                }
+                clock-source-changed(is_midi) => {
+                    clock-source-changed(is_midi);
+                }
+                internal-bpm-changed(bpm) => {
+                    internal-bpm-changed(bpm);
                 }
             }
 

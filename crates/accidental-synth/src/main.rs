@@ -41,8 +41,9 @@ fn main() {
     let patches = synthesizer.patches();
 
     let default_ui_parameters = synthesizer.get_module_parameters();
+    let clock_parameters = synthesizer.get_clock_parameters();
     log::debug!(target: "main", "Initialize the user interface module");
-    let ui = UI::new(&default_ui_parameters);
+    let ui = UI::new(&default_ui_parameters, &clock_parameters);
 
     log::debug!(target: "main", "Initialize the midi module");
     let mut midi = Midi::new();
@@ -75,9 +76,10 @@ fn main() {
     log::debug!(target: "main", "Run the UI Module");
     ui.run(
         &application.as_weak(),
-        midi_setting_update_sender,
+        &midi_setting_update_sender,
         &audio_output_device_sender,
         &synthesizer_update_sender,
+        &clock_parameters,
         patches,
     )
     .expect("Could build the user interface. Exiting.");

@@ -1,4 +1,4 @@
-use strum_macros::FromRepr;
+use strum_macros::{Display, FromRepr};
 
 /// MIDI events received from input devices and forwarded to the synthesizer.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -26,7 +26,7 @@ pub enum MidiEvent {
 }
 
 /// MIDI Control Change message types mapped to synthesizer parameters.
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy, Display)]
 pub enum CC {
     /// Mod wheel position (CC 1).
     ModWheel(u8),
@@ -257,7 +257,7 @@ pub enum CC {
 }
 
 /// MIDI Control Change message types mapped to effects parameters.
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy, Display)]
 pub enum FxCC {
     /// Enable/Disable the Saturation effect
     SaturationEnabled(u8),

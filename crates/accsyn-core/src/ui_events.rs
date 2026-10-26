@@ -3,8 +3,10 @@
 pub enum UIUpdates {
     /// Display a MIDI status message on screen.
     MidiScreen(String),
-    /// Display the MIDI clock BPM if on screen.
-    MidiClock(i32),
+    /// Display the clock BPM if on screen.
+    ClockBPM(i32),
+    /// Display the Internal clock BPM in the settings menu
+    InternalClockBPM(i32),
     /// Updated list of available MIDI input port names.
     MidiPortList(Vec<String>),
     /// Currently selected MIDI port index.
@@ -130,6 +132,12 @@ pub enum UIUpdates {
     PatchDeleteStatus((bool, String)),
     /// User Patch List Update - UI should reload the delete patches list
     UserPatchList(Vec<String>),
+    /// The Polarity of the synthesizer output has been flipped
+    PolarityIsFlipped(bool),
+    /// The clock source has been updated. true = midi clock, false = internal clock
+    ClockSourceIsMidi(bool),
+    /// The output soft clipper state changed
+    SoftClipEnabled(bool),
 }
 
 /// ADSR envelope stage identifier.
