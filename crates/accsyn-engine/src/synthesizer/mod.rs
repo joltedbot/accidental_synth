@@ -434,7 +434,7 @@ impl Synthesizer {
                     MidiEvent::Stop => {
                         log::trace!(target: "synthesizer::midievent", "Midi Transport Stop Event");
 
-                        if clock_parameters.source_is_midi.load(Relaxed) {
+                        if !clock_parameters.source_is_midi.load(Relaxed) {
                             continue;
                         }
 

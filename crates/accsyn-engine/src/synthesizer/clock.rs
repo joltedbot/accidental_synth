@@ -140,3 +140,166 @@ pub fn thirty_second_note_duration_from_bpm(bpm: u16) -> Duration {
     )]
     Duration::from_nanos(length_of_thirty_second_note_in_nanos.round() as u64)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Instant;
+
+    const RECEIVE_TIMEOUT: Duration = Duration::from_secs(2);
+
+    #[test]
+    fn clock_parameters_default_to_internal_source_at_default_bpm() {
+        let parameters = ClockParameters::default();
+        let expected = Defaults::BEATS_PER_MINUTE;
+
+        assert_eq!(parameters.midi_bpm.load(Relaxed), expected);
+        assert_eq!(parameters.internal_bpm.load(Relaxed), expected);
+        assert!(!parameters.source_is_midi.load(Relaxed));
+    }
+
+    #[test]
+    fn bpm_from_current_source_follows_the_selected_source() {
+        let parameters = ClockParameters::default();
+        parameters.midi_bpm.store(90, Relaxed);
+        parameters.internal_bpm.store(140, Relaxed);
+
+        parameters.source_is_midi.store(false, Relaxed);
+        let expected = 140;
+        assert_eq!(parameters.bpm_from_current_source(), expected);
+
+        parameters.source_is_midi.store(true, Relaxed);
+        let expected = 90;
+        assert_eq!(parameters.bpm_from_current_source(), expected);
+    }
+
+    #[test]
+    fn tick_is_32nd_note_is_true_only_on_every_third_pulse() {
+        let mut clock = Clock::new();
+        let expected_pattern = [false, false, true];
+
+        for cycle in 0..4 {
+            for (pulse, expected) in expected_pattern.iter().enumerate() {
+                let actual = clock.tick_is_32nd_note();
+                assert_eq!(
+                    actual, *expected,
+                    "cycle {cycle}, pulse {pulse}: Expected: {expected}, got: {actual}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn thirty_second_note_duration_from_bpm_matches_known_tempos() {
+        let cases = [
+            (60, Duration::from_millis(125)),
+            (120, Duration::from_micros(62_500)),
+            (240, Duration::from_nanos(31_250_000)),
+        ];
+
+        for (bpm, expected) in cases {
+            let actual = thirty_second_note_duration_from_bpm(bpm);
+            assert_eq!(actual, expected, "bpm {bpm}");
+        }
+    }
+
+    #[test]
+    fn thirty_second_note_duration_from_bpm_clamps_out_of_range_bpm() {
+        let expected_at_min = thirty_second_note_duration_from_bpm(Defaults::MIN_BEATS_PER_MINUTE);
+        let expected_at_max = thirty_second_note_duration_from_bpm(Defaults::MAX_BEATS_PER_MINUTE);
+
+        assert_eq!(thirty_second_note_duration_from_bpm(0), expected_at_min);
+        assert_eq!(
+            thirty_second_note_duration_from_bpm(Defaults::MIN_BEATS_PER_MINUTE - 1),
+            expected_at_min
+        );
+        assert_eq!(
+            thirty_second_note_duration_from_bpm(Defaults::MAX_BEATS_PER_MINUTE + 1),
+            expected_at_max
+        );
+        assert_eq!(
+            thirty_second_note_duration_from_bpm(u16::MAX),
+            expected_at_max
+        );
+    }
+
+    #[test]
+    fn bpm_from_thirty_second_note_duration_matches_known_durations() {
+        let cases = [
+            (Duration::from_millis(125), 60),
+            (Duration::from_micros(62_500), 120),
+            (Duration::from_nanos(31_250_000), 240),
+        ];
+
+        for (duration, expected) in cases {
+            let actual = bpm_from_thirty_second_note_duration(duration);
+            assert_eq!(actual, expected, "duration {duration:?}");
+        }
+    }
+
+    #[test]
+    fn bpm_from_thirty_second_note_duration_rounds_to_nearest_bpm() {
+        // 62ms * 8 = 496ms per beat = 120.97 bpm
+        let actual = bpm_from_thirty_second_note_duration(Duration::from_millis(62));
+        let expected = 121;
+
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn bpm_from_thirty_second_note_duration_clamps_to_supported_range() {
+        let too_slow = Duration::from_secs(10);
+        let too_fast = Duration::from_micros(1);
+        let zero = Duration::ZERO;
+
+        assert_eq!(
+            bpm_from_thirty_second_note_duration(too_slow),
+            Defaults::MIN_BEATS_PER_MINUTE
+        );
+        assert_eq!(
+            bpm_from_thirty_second_note_duration(too_fast),
+            Defaults::MAX_BEATS_PER_MINUTE
+        );
+        assert_eq!(
+            bpm_from_thirty_second_note_duration(zero),
+            Defaults::MAX_BEATS_PER_MINUTE,
+            "a zero duration (divide by zero) must clamp rather than panic"
+        );
+    }
+
+    #[test]
+    fn bpm_and_duration_conversions_round_trip_across_the_supported_range() {
+        for bpm in Defaults::MIN_BEATS_PER_MINUTE..=Defaults::MAX_BEATS_PER_MINUTE {
+            let duration = thirty_second_note_duration_from_bpm(bpm);
+            let actual = bpm_from_thirty_second_note_duration(duration);
+            assert_eq!(actual, bpm, "round trip failed for {bpm} bpm");
+        }
+    }
+
+    #[test]
+    fn internal_clock_sends_ticks_paced_by_the_internal_bpm() {
+        let parameters = Arc::new(ClockParameters::default());
+        parameters
+            .internal_bpm
+            .store(Defaults::MAX_BEATS_PER_MINUTE, Relaxed);
+        let tick_duration = thirty_second_note_duration_from_bpm(Defaults::MAX_BEATS_PER_MINUTE);
+        let mut clock = Clock::new();
+        let receiver = clock.get_tick_receiver();
+
+        let started = Instant::now();
+        clock.start_internal_clock(&parameters);
+
+        for tick in 0..3 {
+            let received = receiver.recv_timeout(RECEIVE_TIMEOUT);
+            assert_eq!(received, Ok(true), "tick {tick} was not received");
+        }
+
+        // The first tick is sent immediately, so the third cannot arrive before two full periods.
+        let minimum_elapsed = tick_duration * 2;
+        let elapsed = started.elapsed();
+        assert!(
+            elapsed >= minimum_elapsed,
+            "Expected at least: {minimum_elapsed:?}, got: {elapsed:?}"
+        );
+    }
+}

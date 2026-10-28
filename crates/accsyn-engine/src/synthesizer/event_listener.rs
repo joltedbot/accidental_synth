@@ -1014,7 +1014,7 @@ pub fn start_update_event_listener(
                         });
                 }
                 SynthesizerUpdateEvents::InternalThirtySecondNote => {
-                    if !clock_parameters.source_is_midi.load(Relaxed) {
+                    if clock_parameters.source_is_midi.load(Relaxed) {
                         continue;
                     }
 
@@ -1070,6 +1070,17 @@ mod tests {
         Receiver<UIUpdates>,
         Arc<ModuleParameters>,
     ) {
+        let (event_sender, ui_receiver, module_parameters, _) = start_listener_with_clock();
+        (event_sender, ui_receiver, module_parameters)
+    }
+
+    /// As `start_listener`, also returning the clock parameters the listener was given.
+    fn start_listener_with_clock() -> (
+        Sender<SynthesizerUpdateEvents>,
+        Receiver<UIUpdates>,
+        Arc<ModuleParameters>,
+        Arc<ClockParameters>,
+    ) {
         let (_, content) = system_patches()[0];
         let module_parameters = Arc::new(parse_patch_str(content).expect("factory patch parses"));
         let clock_parameters = Arc::new(ClockParameters::default());
@@ -1085,7 +1096,45 @@ mod tests {
             ui_sender,
         );
 
-        (event_sender, ui_receiver, module_parameters)
+        (
+            event_sender,
+            ui_receiver,
+            module_parameters,
+            clock_parameters,
+        )
+    }
+
+    /// Events are handled in order, so once the echo of a trailing LFO range event arrives every
+    /// earlier event has been fully handled. Returns the UI updates sent before that echo.
+    fn drain_ui_updates_through_barrier(
+        event_sender: &Sender<SynthesizerUpdateEvents>,
+        ui_receiver: &Receiver<UIUpdates>,
+    ) -> Vec<UIUpdates> {
+        event_sender
+            .send(SynthesizerUpdateEvents::LfoRange(LFO_INDEX_LFO1, 0.0))
+            .unwrap();
+
+        let mut updates = Vec::new();
+        loop {
+            match ui_receiver.recv_timeout(RECEIVE_TIMEOUT) {
+                Ok(UIUpdates::LFORange(..)) => return updates,
+                Ok(update) => updates.push(update),
+                Err(e) => panic!("Listener never reached the barrier: {e}"),
+            }
+        }
+    }
+
+    /// Makes LFO 1 clock synced at a quarter note interval and leaves LFO 2 free running with the
+    /// same interval, both with a synced frequency that is not the value any test expects.
+    fn arrange_one_synced_and_one_free_lfo(module_parameters: &ModuleParameters) {
+        let sentinel = 123.0;
+        for (index, is_synced) in [(LfoIndex::Lfo1, true), (LfoIndex::Lfo2, false)] {
+            let lfo = &module_parameters.lfos[index as usize];
+            lfo.thirty_second_notes.store(8, Relaxed);
+            lfo.clock_synced.store(is_synced, Relaxed);
+            lfo.synced_frequency.store(sentinel);
+            lfo.sync_triggered.store(false, Relaxed);
+        }
     }
 
     fn expect_center_value_update(ui_receiver: &Receiver<UIUpdates>, expected_index: i32) -> f32 {
@@ -1202,6 +1251,346 @@ mod tests {
             f32s_are_equal(range, Defaults::LFO_MAX_RANGE),
             "Expected: {}, got: {range:?}",
             Defaults::LFO_MAX_RANGE
+        );
+    }
+
+    #[test]
+    fn clock_source_midi_event_switches_source_and_refreshes_only_synced_lfos() {
+        let (event_sender, ui_receiver, module_parameters, clock_parameters) =
+            start_listener_with_clock();
+        arrange_one_synced_and_one_free_lfo(&module_parameters);
+        clock_parameters.midi_bpm.store(60, Relaxed);
+        clock_parameters.internal_bpm.store(120, Relaxed);
+
+        event_sender
+            .send(SynthesizerUpdateEvents::ClockSourceMidi(true))
+            .unwrap();
+        let updates = drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
+
+        assert!(clock_parameters.source_is_midi.load(Relaxed));
+        assert!(
+            updates
+                .iter()
+                .any(|u| matches!(u, UIUpdates::ClockSourceIsMidi(true))),
+            "Expected ClockSourceIsMidi(true) in: {updates:?}"
+        );
+        // A quarter note at the midi clock's 60 bpm is 1s
+        let synced = module_parameters.lfos[LfoIndex::Lfo1 as usize]
+            .synced_frequency
+            .load();
+        let expected = 1.0;
+        assert!(
+            f32s_are_equal(synced, expected),
+            "Expected: {expected}, got: {synced:?}"
+        );
+        let free = module_parameters.lfos[LfoIndex::Lfo2 as usize]
+            .synced_frequency
+            .load();
+        let expected = 123.0;
+        assert!(
+            f32s_are_equal(free, expected),
+            "Unsynced LFO must be untouched. Expected: {expected}, got: {free:?}"
+        );
+
+        event_sender
+            .send(SynthesizerUpdateEvents::ClockSourceMidi(false))
+            .unwrap();
+        drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
+
+        assert!(!clock_parameters.source_is_midi.load(Relaxed));
+        let synced = module_parameters.lfos[LfoIndex::Lfo1 as usize]
+            .synced_frequency
+            .load();
+        let expected = 2.0; // internal clock's 120 bpm
+        assert!(
+            f32s_are_equal(synced, expected),
+            "Expected: {expected}, got: {synced:?}"
+        );
+    }
+
+    #[test]
+    fn internal_clock_bpm_event_maps_the_normal_value_onto_the_bpm_range() {
+        let (event_sender, ui_receiver, _, clock_parameters) = start_listener_with_clock();
+        let cases = [
+            (0.0, Defaults::MIN_BEATS_PER_MINUTE),
+            (0.5, 210),
+            (1.0, Defaults::MAX_BEATS_PER_MINUTE),
+            (-1.0, Defaults::MIN_BEATS_PER_MINUTE),
+            (2.0, Defaults::MAX_BEATS_PER_MINUTE),
+        ];
+
+        for (normal_value, expected) in cases {
+            event_sender
+                .send(SynthesizerUpdateEvents::InternalClockBPM(normal_value))
+                .unwrap();
+            let updates = drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
+
+            let stored = clock_parameters.internal_bpm.load(Relaxed);
+            assert_eq!(stored, expected, "normal {normal_value}");
+            let expected_ui = i32::from(expected);
+            assert!(
+                updates
+                    .iter()
+                    .any(|u| matches!(u, UIUpdates::InternalClockBPM(bpm) if *bpm == expected_ui)),
+                "normal {normal_value}: Expected InternalClockBPM({expected_ui}) in: {updates:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn internal_clock_bpm_event_updates_display_and_synced_lfos_when_internal_is_the_source() {
+        let (event_sender, ui_receiver, module_parameters, _) = start_listener_with_clock();
+        arrange_one_synced_and_one_free_lfo(&module_parameters);
+
+        event_sender
+            .send(SynthesizerUpdateEvents::InternalClockBPM(1.0))
+            .unwrap();
+        let updates = drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
+
+        let expected_bpm = i32::from(Defaults::MAX_BEATS_PER_MINUTE);
+        assert!(
+            updates
+                .iter()
+                .any(|u| matches!(u, UIUpdates::ClockBPM(bpm) if *bpm == expected_bpm)),
+            "Expected ClockBPM({expected_bpm}) in: {updates:?}"
+        );
+        // A quarter note at 400 bpm is 150ms
+        let synced = module_parameters.lfos[LfoIndex::Lfo1 as usize]
+            .synced_frequency
+            .load();
+        let expected = 1.0 / 0.15;
+        assert!(
+            f32s_are_equal(synced, expected),
+            "Expected: {expected}, got: {synced:?}"
+        );
+        let free = module_parameters.lfos[LfoIndex::Lfo2 as usize]
+            .synced_frequency
+            .load();
+        let expected = 123.0;
+        assert!(
+            f32s_are_equal(free, expected),
+            "Unsynced LFO must be untouched. Expected: {expected}, got: {free:?}"
+        );
+    }
+
+    #[test]
+    fn internal_clock_bpm_event_does_not_touch_display_or_lfos_when_midi_is_the_source() {
+        let (event_sender, ui_receiver, module_parameters, clock_parameters) =
+            start_listener_with_clock();
+        arrange_one_synced_and_one_free_lfo(&module_parameters);
+        clock_parameters.source_is_midi.store(true, Relaxed);
+
+        event_sender
+            .send(SynthesizerUpdateEvents::InternalClockBPM(1.0))
+            .unwrap();
+        let updates = drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
+
+        assert_eq!(
+            clock_parameters.internal_bpm.load(Relaxed),
+            Defaults::MAX_BEATS_PER_MINUTE,
+            "the internal bpm is still stored while it is not the active source"
+        );
+        assert!(
+            !updates.iter().any(|u| matches!(u, UIUpdates::ClockBPM(_))),
+            "midi is the source so the bpm display must not change: {updates:?}"
+        );
+        let synced = module_parameters.lfos[LfoIndex::Lfo1 as usize]
+            .synced_frequency
+            .load();
+        let expected = 123.0;
+        assert!(
+            f32s_are_equal(synced, expected),
+            "Expected: {expected}, got: {synced:?}"
+        );
+    }
+
+    #[test]
+    fn midi_thirty_second_note_is_ignored_when_internal_is_the_source() {
+        let (event_sender, ui_receiver, module_parameters, clock_parameters) =
+            start_listener_with_clock();
+        arrange_one_synced_and_one_free_lfo(&module_parameters);
+        let midi_bpm_before = clock_parameters.midi_bpm.load(Relaxed);
+
+        for _ in 0..2 {
+            event_sender
+                .send(SynthesizerUpdateEvents::MidiThirtySecondNote)
+                .unwrap();
+        }
+        let updates = drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
+
+        assert!(updates.is_empty(), "Unexpected UI updates: {updates:?}");
+        assert_eq!(clock_parameters.midi_bpm.load(Relaxed), midi_bpm_before);
+        assert!(
+            !module_parameters.lfos[LfoIndex::Lfo1 as usize]
+                .sync_triggered
+                .load(Relaxed)
+        );
+    }
+
+    #[test]
+    fn midi_thirty_second_note_events_derive_bpm_and_trigger_synced_lfos() {
+        let (event_sender, ui_receiver, module_parameters, clock_parameters) =
+            start_listener_with_clock();
+        arrange_one_synced_and_one_free_lfo(&module_parameters);
+        clock_parameters.source_is_midi.store(true, Relaxed);
+        let note_interval = Duration::from_millis(62); // about 121 bpm
+
+        // The first note only starts the measurement
+        event_sender
+            .send(SynthesizerUpdateEvents::MidiThirtySecondNote)
+            .unwrap();
+        let updates = drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
+        assert!(updates.is_empty(), "Unexpected UI updates: {updates:?}");
+
+        std::thread::sleep(note_interval);
+        event_sender
+            .send(SynthesizerUpdateEvents::MidiThirtySecondNote)
+            .unwrap();
+        let updates = drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
+
+        let bpm = clock_parameters.midi_bpm.load(Relaxed);
+        // Sleeping never undershoots, so the measured tempo can only be at or below the ideal one
+        assert!(
+            (Defaults::MIN_BEATS_PER_MINUTE..=121).contains(&bpm),
+            "Expected a bpm of at most 121, got: {bpm}"
+        );
+        let expected_ui = i32::from(bpm);
+        assert!(
+            updates
+                .iter()
+                .any(|u| matches!(u, UIUpdates::ClockBPM(shown) if *shown == expected_ui)),
+            "Expected ClockBPM({expected_ui}) in: {updates:?}"
+        );
+        assert!(
+            module_parameters.lfos[LfoIndex::Lfo1 as usize]
+                .sync_triggered
+                .load(Relaxed),
+            "the synced LFO should be triggered"
+        );
+        assert!(
+            !module_parameters.lfos[LfoIndex::Lfo2 as usize]
+                .sync_triggered
+                .load(Relaxed),
+            "the free running LFO must not be triggered"
+        );
+    }
+
+    #[test]
+    fn internal_thirty_second_note_triggers_synced_lfos_when_internal_is_the_source() {
+        let (event_sender, ui_receiver, module_parameters, clock_parameters) =
+            start_listener_with_clock();
+        arrange_one_synced_and_one_free_lfo(&module_parameters);
+        clock_parameters.internal_bpm.store(120, Relaxed);
+
+        event_sender
+            .send(SynthesizerUpdateEvents::InternalThirtySecondNote)
+            .unwrap();
+        drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
+
+        assert!(
+            module_parameters.lfos[LfoIndex::Lfo1 as usize]
+                .sync_triggered
+                .load(Relaxed),
+            "the synced LFO should be triggered"
+        );
+        let synced = module_parameters.lfos[LfoIndex::Lfo1 as usize]
+            .synced_frequency
+            .load();
+        let expected = 2.0;
+        assert!(
+            f32s_are_equal(synced, expected),
+            "Expected: {expected}, got: {synced:?}"
+        );
+        assert!(
+            !module_parameters.lfos[LfoIndex::Lfo2 as usize]
+                .sync_triggered
+                .load(Relaxed),
+            "the free running LFO must not be triggered"
+        );
+    }
+
+    #[test]
+    fn internal_thirty_second_note_is_ignored_when_midi_is_the_source() {
+        let (event_sender, ui_receiver, module_parameters, clock_parameters) =
+            start_listener_with_clock();
+        arrange_one_synced_and_one_free_lfo(&module_parameters);
+        clock_parameters.source_is_midi.store(true, Relaxed);
+
+        event_sender
+            .send(SynthesizerUpdateEvents::InternalThirtySecondNote)
+            .unwrap();
+        drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
+
+        assert!(
+            !module_parameters.lfos[LfoIndex::Lfo1 as usize]
+                .sync_triggered
+                .load(Relaxed)
+        );
+    }
+
+    #[test]
+    fn lfo_frequency_event_sets_the_synced_frequency_from_the_current_clock_source() {
+        let (event_sender, ui_receiver, module_parameters, clock_parameters) =
+            start_listener_with_clock();
+        clock_parameters.internal_bpm.store(120, Relaxed);
+        clock_parameters.midi_bpm.store(60, Relaxed);
+        let lfo = &module_parameters.lfos[LfoIndex::Lfo1 as usize];
+
+        // Normal 1.0 is the 32nd note interval (1 note); 0.0 is thirty-two bars (1024 notes)
+        let cases = [
+            (false, 1.0, 1, 16.0),
+            (true, 1.0, 1, 8.0),
+            (false, 0.0, 1024, 1.0 / 64.0),
+        ];
+
+        for (source_is_midi, normal_value, expected_notes, expected_hz) in cases {
+            clock_parameters
+                .source_is_midi
+                .store(source_is_midi, Relaxed);
+            event_sender
+                .send(SynthesizerUpdateEvents::LfoFrequency(
+                    LFO_INDEX_LFO1,
+                    normal_value,
+                ))
+                .unwrap();
+            drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
+
+            assert_eq!(
+                lfo.thirty_second_notes.load(Relaxed),
+                expected_notes,
+                "midi source {source_is_midi}, normal {normal_value}"
+            );
+            let actual = lfo.synced_frequency.load();
+            assert!(
+                f32s_are_equal(actual, expected_hz),
+                "midi source {source_is_midi}, normal {normal_value}: Expected: {expected_hz}, got: {actual:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn polarity_and_soft_clip_events_are_echoed_to_the_ui() {
+        let (event_sender, ui_receiver, _) = start_listener();
+
+        event_sender
+            .send(SynthesizerUpdateEvents::PolarityFlipped(true))
+            .unwrap();
+        event_sender
+            .send(SynthesizerUpdateEvents::SoftClipEnabled(true))
+            .unwrap();
+        let updates = drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
+
+        assert!(
+            updates
+                .iter()
+                .any(|u| matches!(u, UIUpdates::PolarityIsFlipped(true))),
+            "Expected PolarityIsFlipped(true) in: {updates:?}"
+        );
+        assert!(
+            updates
+                .iter()
+                .any(|u| matches!(u, UIUpdates::SoftClipEnabled(true))),
+            "Expected SoftClipEnabled(true) in: {updates:?}"
         );
     }
 }

@@ -683,4 +683,95 @@ mod tests {
             lfo.frequency
         );
     }
+
+    // Tests for the clock synced frequency setters
+    #[test]
+    fn synced_frequency_from_bpm_is_the_inverse_of_the_interval_period() {
+        // (bpm, 32nd notes per interval, expected Hz)
+        let cases = [
+            (120, 8, 2.0),  // a quarter note at 120 bpm is 0.5s
+            (60, 8, 1.0),   // a quarter note at 60 bpm is 1s
+            (120, 32, 0.5), // one bar at 120 bpm is 2s
+            (120, 1, 16.0), // a 32nd note at 120 bpm is 62.5ms
+        ];
+
+        for (bpm, thirty_second_notes, expected) in cases {
+            let parameters = LfoParameters::default();
+            parameters
+                .thirty_second_notes
+                .store(thirty_second_notes, Relaxed);
+
+            parameters.set_synced_frequency_from_bpm(bpm);
+
+            let actual = parameters.synced_frequency.load();
+            assert!(
+                f32s_are_equal(actual, expected),
+                "bpm {bpm}, {thirty_second_notes} notes: Expected: {expected}, got: {actual:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn synced_frequency_from_bpm_clamps_bpm_to_the_supported_range() {
+        let parameters = LfoParameters::default();
+        parameters.thirty_second_notes.store(8, Relaxed);
+
+        parameters.set_synced_frequency_from_bpm(0);
+        let slowest = parameters.synced_frequency.load();
+        parameters.set_synced_frequency_from_bpm(Defaults::MIN_BEATS_PER_MINUTE);
+        let expected = parameters.synced_frequency.load();
+        assert!(
+            f32s_are_equal(slowest, expected),
+            "bpm 0 should behave as the minimum bpm. Expected: {expected}, got: {slowest:?}"
+        );
+
+        parameters.set_synced_frequency_from_bpm(u16::MAX);
+        let fastest = parameters.synced_frequency.load();
+        parameters.set_synced_frequency_from_bpm(Defaults::MAX_BEATS_PER_MINUTE);
+        let expected = parameters.synced_frequency.load();
+        assert!(
+            f32s_are_equal(fastest, expected),
+            "bpm u16::MAX should behave as the maximum bpm. Expected: {expected}, got: {fastest:?}"
+        );
+    }
+
+    #[test]
+    fn synced_frequency_with_zero_notes_per_interval_is_bounded_not_infinite() {
+        // The default interval is 0 notes, a divide by zero in the period calculation
+        let parameters = LfoParameters::default();
+        parameters.thirty_second_notes.store(0, Relaxed);
+
+        parameters.set_synced_frequency_from_bpm(120);
+
+        let actual = parameters.synced_frequency.load();
+        let expected = Defaults::MAX_HERTZ_VALUE;
+        assert!(
+            f32s_are_equal(actual, expected),
+            "Expected: {expected}, got: {actual:?}"
+        );
+    }
+
+    #[test]
+    fn synced_frequency_from_note_duration_matches_from_bpm() {
+        let parameters = LfoParameters::default();
+        parameters.thirty_second_notes.store(8, Relaxed);
+        let thirty_second_note_duration = Duration::from_micros(62_500); // 120 bpm
+
+        parameters
+            .set_synced_frequency_from_thirty_second_notes_duration(&thirty_second_note_duration);
+        let from_duration = parameters.synced_frequency.load();
+
+        parameters.set_synced_frequency_from_bpm(120);
+        let from_bpm = parameters.synced_frequency.load();
+
+        let expected = 2.0;
+        assert!(
+            f32s_are_equal(from_duration, expected),
+            "Expected: {expected}, got: {from_duration:?}"
+        );
+        assert!(
+            f32s_are_equal(from_duration, from_bpm),
+            "Expected: {from_bpm}, got: {from_duration:?}"
+        );
+    }
 }
