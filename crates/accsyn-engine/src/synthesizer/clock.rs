@@ -94,10 +94,11 @@ impl Clock {
                 }
                 if let Err(error) = thread_clock_tick_sender.send(true) {
                     log::warn!(target: "synthesizer::clock", "Failed to send internal clock tick update {error:#?}");
-                } else {
-                    log::trace!(target: "synthesizer::clock", "internal clock - spin sleeping");
-                    spin_sleep::sleep(thirty_second_note_duration);
+                    break;
                 }
+
+                log::trace!(target: "synthesizer::clock", "internal clock - spin sleeping");
+                spin_sleep::sleep(thirty_second_note_duration);
             }
         });
     }
