@@ -53,6 +53,7 @@ pub struct Clock {
 impl Clock {
     #[must_use]
     pub(crate) fn new() -> Self {
+        log::debug!(target: "synthesizer::clock", "Constructing Internal Clock");
         let (clock_tick_sender, clock_tick_receiver) =
             crossbeam_channel::bounded(CLOCK_MESSAGE_CAPACITY);
 
