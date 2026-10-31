@@ -22,6 +22,19 @@ To record AccSyn in your DAW either send it through audio loopback software or d
 
 To prevent needing to use MIDI loop back software to connect to AccSyn from you DAW you can simply point it at the AccSyn virtual port. This port is available no matter what you have chosen for the Input port. The two can also be used simultaneously if you wanted to say send notes to one and CC or clock to the other. 
 
+## Clock Settings
+
+AccSyn has an internal clock that drives clock synced LFOs, so they work without any MIDI clock source. You can also slave them to an external MIDI clock.
+
+| Setting | Description |
+|---------|-------------|
+| **Midi Clock** | Off (the default) uses the internal clock. On uses incoming MIDI clock from the chosen Input port or the virtual port, and the internal clock is ignored. |
+| **Internal Clock BPM** | The internal clock's tempo, from 20 to 400 BPM. Defaults to 155. Disabled while **Midi Clock** is on. |
+
+The **BPM** display in the header always shows the tempo of the active clock source. When MIDI clock is the source it shows **Off** until clock messages arrive, and again after a MIDI Stop or System Reset message.
+
+Changing the source or the internal BPM immediately retunes every clock synced LFO. The clock settings are live state and, like the rest of the settings menu, are not saved in patches.
+
 ## Synth Options
 
 ### _Polarity_

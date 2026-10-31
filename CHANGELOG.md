@@ -10,6 +10,7 @@ This project has switched from Semantic Versioning to Calendar Versioning.
 - New **Sample and Hold** modulation source with selectable input and clock sources, and a new white **Noise** modulation source. When the clock source is Noise, the **Noise Clock Speed** slider sets the rate; it is disabled for any other clock source
 - Pulse width modulation (PWM) for the Pulse wave shape as an Oscillator Shape Specific modulation destination
 - **Legato mode** for all four envelopes (Amp, Filter, Envelope 1 and Envelope 2). When enabled, a note played while the envelope is already running does not retrigger it
+- Internal Clock for Clock Synced LFOs with an internal/midi selection and bpm setting in the settings menu
 - MIDI CC control of the modulation source selection (CC 76, 77, 78, 81, 82, 83, 84), the second LFO (CC 92–99), Envelope 2 (CC 30–34), LFO 1 Range and Center Value (CC 115, 116), and legato for each envelope (CC 35, 36, 117, 118)
 - `legato_is_enabled` field on every `[envelope.*]` patch table, and `[mod_matrix]` / `[mod_matrix.routes]` patch tables for the new matrix
 - Seven new presets: `Ancient Tape Keys`, `Big Unison Bass`, `Dusty Mod Lead`, `Funk Horn Lead`, `Fuzz Drift Bass`, `On`, `Resonant Ringmod Lead`

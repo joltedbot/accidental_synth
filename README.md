@@ -36,12 +36,12 @@ Current:
 - Four-oscillator mono synth voice with multiple waveforms (sine, triangle, square, saw, pulse, ramp, supersaw, AM, FM, PM, Broken, phase distortion with even or odd harmonics, and noise); the supersaw offers detune and voice-blend controls
 - Resonant lowpass filter with key tracking, a dedicated envelope, and modulation from any matrix source
 - Modulation matrix: pick the source for vibrato, filter cutoff, oscillator pitch, oscillator clipper boost, and pulse width / shape modulation from velocity, mod wheel, aftertouch, or any LFO or envelope
-- Four ADSR envelopes (amplitude, filter, and two freely assignable) and three LFOs (a dedicated vibrato LFO and two freely assignable, with adjustable center and range), each LFO with optional MIDI-clock sync and key sync
+- Four ADSR envelopes (amplitude, filter, and two freely assignable) and three LFOs (a dedicated vibrato LFO and two freely assignable, with adjustable center and range), each LFO with optional clock sync (internal clock or MIDI clock) and key sync
 - Audio effects, processed in series: saturation, compressor, wave folder, bit crusher, clipper, gate, rectifier, chorus, flanger, phaser, auto 
   pan, tremolo, delay, reverb, and a utility filter (multi-mode resonant state-variable filter)
 - Output soft clipper to protect your hearing from unexpectedly loud patches; can be enabled/disabled in the settings menu
 - Preset & user patch system: save, load, and delete user patches; factory patches loaded in the app
-- MIDI input: Note On/Off, Velocity, Pitch Bend, Control Change, Channel Pressure, Sustain Pedal, Program Change, MIDI Clock (tempo sync with header BPM display), Stop, and System Reset (see implementation chart in the 
+- MIDI input: Note On/Off, Velocity, Pitch Bend, Control Change, Channel Pressure, Sustain Pedal, Program Change, MIDI Clock (selectable as the clock source, with header BPM display), Stop, and System Reset (see implementation chart in the 
   [manual](https://accidental-synth-d0d73b.gitlab.io/midi-implementation.html))
 - Virtual MIDI input device for DAW integration; omni mode or per-channel filtering
 - Hot-swappable MIDI and audio devices

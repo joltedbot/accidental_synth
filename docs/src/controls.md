@@ -212,7 +212,7 @@ The Vibrato section has the following controls for the underlying Vibrato LFO
 | **Frequency**  | The LFO's rate in Hz or clock divisions if clock synced           |
 | **Wave Shape** | Wave shape for the LFO                                            |
 | **Phase**      | Set the current phase of the LFO. Manually sync to other sounds   |
-| **Clock Sync** | Syncs LFO rate to MIDI clock                                      |
+| **Clock Sync** | Syncs LFO rate to the clock (internal, or MIDI if selected)       |
 | **Key Sync**   | Reset the LFO on each key press. Works with or without Clock Sync |
 
 
@@ -294,7 +294,7 @@ Each destination's source can also be changed over MIDI, see [MIDI Implementatio
 | **Wave Shape** | LFO waveform (same options as oscillators).                                                                                                  |
 | **Phase**      | Adjust the phase of the LFO in real time (0 to 360 degrees).                                                                                 |
 | **Reset**      | Resets the LFO phase.                                                                                                                        |
-| **Clock Sync** | Syncs the LFO rate to incoming MIDI clock pulses.                                                                                            |
+| **Clock Sync** | Syncs the LFO rate to the active clock: the internal clock, or incoming MIDI clock if enabled in Settings. See [Clock Settings](./settings-menu.md#clock-settings). |
 | **Key Sync**   | Restarts the LFO on each MIDI note on event. Can be combined with Clock Sync.                                                                |
 | **Center**     | The value the LFO swings around. Shifts the whole output up or down (−1.0 to 1.0).                                                           |
 | **Range**      | The peak to peak size of the swing, so the output is the center plus or minus half the range. Near 0 means almost no modulation (up to 2.0). |

@@ -74,8 +74,10 @@ MOD_W = 270
 # below it, and one labelled matrix row per destination (rows are declared with
 # MATRIX_OSC_DESTINATIONS and in build(); each row's dashed arrow runs left to
 # the block it modulates). The matrix height is derived from its last row.
-Y_SOURCES = 60
-H_SOURCES = 100
+Y_CLOCK = 10  # internal clock block above the sources box
+H_CLOCK = 52
+Y_SOURCES = 88
+H_SOURCES = 72
 Y_MATRIX = Y_SOURCES + H_SOURCES + 28  # clear gap for the sources -> matrix arrow
 MATRIX_PAD = 30  # below the last destination row
 MATRIX_TITLE_DY = 24
@@ -337,6 +339,10 @@ MATRIX_SOURCES = [
     "Vibrato LFO · LFO 1 · LFO 2",
     "Amp Env · Filter Env · Env 1 · Env 2",
 ]
+
+# The internal clock block's subtitle lines. With the Midi Clock setting on, the
+# LFOs follow incoming MIDI clock (drawn arriving via the MIDI merge bar) instead.
+CLOCK_LINES = ["Tempo: 20-400 BPM", "or follows MIDI Clock"]
 
 # One row per destination: (label, y the arrow lands on). The four oscillator
 # destinations all land on the right edge of the oscillator row — they modulate
@@ -712,6 +718,32 @@ def build() -> str:
     )
     parts.extend(draw_box(sources))
     parts.append(path([(device.cx, Y_MERGE), (sources.left, Y_MERGE)], MIDI))
+
+    # The internal clock is a timing source for the LFOs' Clock Sync. MIDI clock
+    # reaches them through the merge bar instead; the Midi Clock setting picks one.
+    clock = Box(
+        MOD_X,
+        Y_CLOCK,
+        MOD_W,
+        H_CLOCK,
+        "INTERNAL CLOCK",
+        CLOCK_LINES,
+        kind="source",
+    )
+    parts.extend(draw_box(clock))
+    parts.append(
+        path([(clock.cx, clock.bottom), (sources.cx, sources.top)], MOD, dashed=True)
+    )
+    parts.append(
+        text(
+            clock.cx + 10,
+            (clock.bottom + sources.top) / 2 + 4,
+            "LFO Clock Sync",
+            size=SIZE_SUB,
+            fill=INK_SOFT,
+            anchor="start",
+        )
+    )
 
     destinations = [
         *MATRIX_OSC_DESTINATIONS,

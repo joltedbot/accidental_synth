@@ -142,7 +142,7 @@ Low-frequency oscillators provide modulation sources for other parameters. `vibr
 | `clock_synced`        | boolean |              | When true, rate is determined by `thirty_second_notes` instead of `frequency`                                                                                            |
 | `thirty_second_notes` | integer | 1–128        | Rate in 32nd note subdivisions when `clock_synced` is true (e.g. 32 = one note per bar in 4/4)                                                                           |
 | `key_synced`          | boolean |              | When true, LFO phase resets on MIDI note-on. If `clock_synced` is also true, the reset waits for the next 32nd-note trigger after the key press so the LFO stays on beat |
-| `synced_frequency`    | number  |              | [Performance state](#performance-state-fields) — computed at runtime from clock and `thirty_second_notes`; leave as 0.5                                                  |
+| `synced_frequency`    | number  |              | [Performance state](#performance-state-fields) — computed at runtime from the active clock's BPM and `thirty_second_notes`; leave as 0.5                                                  |
 
 ### Example LFO
 
@@ -414,7 +414,7 @@ Some fields reflect live performance state — they are updated in real time by 
 - `envelope.<name>.sustain_pedal` — Leave as false (overwritten by MIDI sustain pedal)
 - `keyboard.mod_wheel_amount` and `keyboard.aftertouch_amount` — The starting value of the source; overwritten by the first mod wheel or aftertouch message
 - `oscillator.<name>.vibrato_amount` — Leave at 0.0 (replaced while playing by the source routed to `VibratoAmount`)
-- `lfo.<name>.synced_frequency` — Leave at 0.5 (computed at runtime from MIDI clock and `thirty_second_notes`)
+- `lfo.<name>.synced_frequency` — Leave at 0.5 (computed at runtime from the active clock's BPM and `thirty_second_notes`)
 
 ### Key Tracking
 

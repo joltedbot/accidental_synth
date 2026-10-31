@@ -50,6 +50,10 @@ You can also choose a hardware or software MIDI device to listen to for MIDI mes
 
 You can actually use both midi mechanisms at the same time. You might for example choose a device to listen to for MIDI clock but point a midi controller at the Virtual Port for MIDI notes and CC. This could cause weird issues if you get crazy with it but it has been useful for me. Both methods share the same channel number selected in the settings menu.
 
+## Clock Setup
+
+Clock synced LFOs run from AccSyn's internal clock by default, set in **Settings → Clock Settings → Internal Clock BPM**. To follow your DAW or sequencer instead, turn on **Midi Clock** there and send MIDI clock to the chosen input port or the virtual port. The header **BPM** display shows the tempo of whichever clock is active.
+
 ## Playing AccSyn
 
 Once audio and MIDI are configured, you can use it like any monophonic soft synth. It responds to MIDI note on & off, CC, Mod Wheel, monophonic aftertouch/channel pressure, etc.  See the [MIDI Implementation](midi-implementation.md) section for all the details.
