@@ -2,7 +2,7 @@
 
 This project has switched from Semantic Versioning to Calendar Versioning.
 
-## 2026.XX.XX.XXX (Unreleased)
+## 2026.10.30.733
 
 ### Added
 - New **Modulation Matrix** tab. Each modulation destination (Vibrato, Filter Cutoff, Oscillator Pitch, Oscillator Clipper Boost, Oscillator Shape Specific, Sample and Hold Input and Clock) has a drop-down that picks the one source that drives it. The sources are None, Velocity, Mod Wheel, Aftertouch, Vibrato LFO, LFO 1, LFO 2, Amp Envelope, Filter Envelope, Envelope 1, Envelope 2, Sample and Hold, and Noise
