@@ -2,6 +2,17 @@
 
 This project has switched from Semantic Versioning to Calendar Versioning.
 
+## TBD
+
+### Added
+- New sub frequency high pass filter on the final output to remove sub frequency sidebands or other artifacts created in the effects chain
+
+### Changed 
+
+### Fixed
+- Fixed the vibrato/mod wheel values for the Analog Nostalgia preset that were no longer accurate after the mod matrix changes
+
+
 ## 2026.10.30.733
 
 ### Added
