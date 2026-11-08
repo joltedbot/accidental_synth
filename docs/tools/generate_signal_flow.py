@@ -403,7 +403,8 @@ FX_H = (
     + FX_PAD
 )
 Y_OUTPUT = Y_FX + FX_H + 46
-Y_CLIP = Y_OUTPUT + H_BAR + 28
+Y_OUTPUT_HP = Y_OUTPUT + H_BAR + 28
+Y_CLIP = Y_OUTPUT_HP + H_BAR + 28
 Y_DEVICE = Y_CLIP + H_BAR + 28
 CANVAS_H = Y_DEVICE + H_DEVICE + 44
 
@@ -660,6 +661,22 @@ def build() -> str:
     )
     parts.extend(draw_box(output))
 
+    # Always-on stereo high-pass (22 Hz, Butterworth Q) that removes sub-audible
+    # rumble and DC built up in the effects chain. Sits after the output mixer
+    # and before the soft clipper (see sample_generator.rs).
+    output_filter = Box(
+        MAIN_X,
+        Y_OUTPUT_HP,
+        MAIN_W,
+        H_BAR,
+        "OUTPUT HIGH-PASS FILTER",
+        ["22 Hz Stereo High-Pass — Removes Sub-Bass Rumble · Always On"],
+    )
+    parts.append(
+        path([(output.cx, output.bottom), (output_filter.cx, output_filter.top)], AUDIO)
+    )
+    parts.extend(draw_box(output_filter))
+
     # Runs on the already-mixed signal, after Master Level/Balance/Polarity and
     # before the L/R split to the device — a tanh soft clip that keeps the
     # output from exceeding 0 dBFS, toggleable from the settings menu.
@@ -671,7 +688,7 @@ def build() -> str:
         "OUTPUT SOFT CLIPPER",
         ["Tanh Clip — Prevents Exceeding 0 dBFS", "Enable/Disable in Settings"],
     )
-    parts.append(path([(output.cx, output.bottom), (clip.cx, clip.top)], AUDIO))
+    parts.append(path([(output_filter.cx, output_filter.bottom), (clip.cx, clip.top)], AUDIO))
     parts.extend(draw_box(clip))
 
     device_box = Box(

@@ -9,7 +9,8 @@ Click the diagram to open it full size.
 [![Block diagram of the Accidental Synthesizer signal path, from the virtual and
 hardware MIDI inputs, through the four oscillators, per-oscillator boost,
 oscillator mixer, amplifier and filter, then the fifteen effects in order, to
-the output mixer, output soft clipper, and audio device. A modulation sources
+the output mixer, output high-pass filter, output soft clipper, and audio
+device. A modulation sources
 block feeds a mod matrix, which routes one source to each of the oscillator,
 amplifier and filter destinations. An internal clock block feeds the modulation
 sources, for the LFOs' clock sync.](images/signal-flow.svg)](images/signal-flow.svg)
