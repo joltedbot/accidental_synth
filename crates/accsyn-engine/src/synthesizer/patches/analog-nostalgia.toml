@@ -59,7 +59,7 @@ pitch_envelope_amount = 0.0
 vibrato_amount = 0.0
 
 [keyboard]
-mod_wheel_amount = 0.1496063
+mod_wheel_amount = 0.025
 aftertouch_amount = 0.0
 velocity_curve = 1.0
 polarity_flipped = false
@@ -139,8 +139,8 @@ is_inverted = false
 legato_is_enabled = false
 
 [lfo.vibrato]
-frequency = 3.218862
-thirty_second_notes = 32
+frequency = 1.5104713
+thirty_second_notes = 224
 clock_synced = false
 key_synced = false
 center_value = 1.0
