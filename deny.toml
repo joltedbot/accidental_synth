@@ -70,21 +70,22 @@ feature-depth = 1
 # A list of advisory IDs to ignore. Note that ignored advisories will still
 # output a note when they are encountered.
 #
-# All entries below are transitive dependencies pulled in by Slint (image/font/
-# Wayland handling), not direct dependencies of this project, and none are
-# reachable via untrusted input in this app.
+# Entries here are transitive dependencies pulled in by Slint, not direct
+# dependencies of this project, and none are reachable via untrusted input in
+# this app.
 #
-# RUSTSEC-2026-0204 (crossbeam-epoch) was resolved by the 2026-07-12 Slint
-# 1.16.1 -> 1.17.1 update (crossbeam-epoch is now 0.9.20, >= the fixed
-# version) and removed from this list. The remaining four are still pinned by
-# Slint's own dependency tree even at 1.17.1; revisit once Slint ships a
-# release that moves off them.
+# Reviewed against Slint 1.18.1. Resolved by Slint upgrades and removed:
+# RUSTSEC-2026-0204 (crossbeam-epoch), RUSTSEC-2024-0436 (paste, no longer in
+# the lock file), RUSTSEC-2026-0194 / -0195 (quick-xml, now 0.41.0, patched) and
+# RUSTSEC-2026-0206 (rustybuzz, no longer in the lock file). Only ttf-parser
+# below and the four added for Slint 1.18.1 are still pinned by Slint's tree;
+# revisit once Slint moves off them.
 ignore = [
-    { id = "RUSTSEC-2024-0436", reason = "paste, transitive via Slint's image handling (rav1e/image); unmaintained, no safe upgrade, pinned by Slint" },
-    { id = "RUSTSEC-2026-0194", reason = "quick-xml, transitive via Slint's Wayland backend; DoS only affects untrusted XML parsing, not exercised here; fix available upstream but pinned by Slint until its next release" },
-    { id = "RUSTSEC-2026-0195", reason = "quick-xml, transitive via Slint's Wayland backend; DoS only affects untrusted XML parsing, not exercised here; fix available upstream but pinned by Slint until its next release" },
     { id = "RUSTSEC-2026-0192", reason = "ttf-parser, transitive via Slint's font rendering (resvg/usvg); unmaintained, no safe upgrade, pinned by Slint" },
-    { id = "RUSTSEC-2026-0206", reason = "rustybuzz, transitive via Slint's font rendering (resvg/usvg), same path as ttf-parser above; unmaintained, no safe upgrade, pinned by Slint" },
+    { id = "RUSTSEC-2026-0441", reason = "pin-utils, transitive via spin_on, used by slint-macros and slint-build at compile time; unmaintained, no safe upgrade, pinned by Slint" },
+    { id = "RUSTSEC-2026-0370", reason = "zvariant, transitive via Slint's winit/accessibility backend (accesskit_unix, zbus; Linux-only D-Bus); unmaintained, no safe upgrade, pinned by Slint" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names, transitive via Slint's winit/accessibility backend (zbus; Linux-only D-Bus); unmaintained, no safe upgrade, pinned by Slint" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive, transitive via zvariant in Slint's winit/accessibility backend (Linux-only D-Bus); unmaintained, no safe upgrade, pinned by Slint" },
 ]
 # If this is true, then cargo deny will use the git executable to fetch advisory database.
 # If this is false, then it uses a built-in git library.
@@ -121,7 +122,6 @@ allow = [
     "Zlib",
     "Unlicense",
     "CC0-1.0",
-    "NCSA",
     "Unicode-3.0",
     "LicenseRef-Slint-Royalty-free-2.0",
     # r-efi (UEFI bindings) -- inert transitive dependency, not reachable on a
