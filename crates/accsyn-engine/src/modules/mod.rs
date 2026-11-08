@@ -16,6 +16,8 @@ pub mod mixer;
 pub mod mod_matrix;
 /// Waveform generation oscillators supporting multiple wave shapes.
 pub mod oscillator;
+/// Highpass Output Filter module
+pub mod output_filter;
 /// All pass filter for use in various other effects
 pub mod phase_shift_all_pass;
 /// Sample and Hold modulation source

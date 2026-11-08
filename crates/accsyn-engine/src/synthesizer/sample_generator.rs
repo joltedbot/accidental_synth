@@ -4,6 +4,7 @@ use crate::modules::filter::Filter;
 use crate::modules::mixer::{MixerInput, output_mix, quad_mix};
 use crate::modules::mod_matrix::{Destination, ModMatrix};
 use crate::modules::oscillator::{HardSyncRole, Oscillator, WaveShape};
+use crate::modules::output_filter::OutputFilter;
 use crate::synthesizer;
 use crate::synthesizer::constants::SAMPLE_PRODUCER_LOOP_SLEEP_DURATION_MICROSECONDS;
 use crate::synthesizer::{CurrentNote, ModuleParameters};
@@ -83,6 +84,7 @@ fn generate_audio_samples(
     let mut current_buffer_size = output_stream_parameters.buffer_size.load(Relaxed);
     let mut stereo_buffer_size = current_buffer_size as usize * 2;
     let mut local_buffer = Vec::<f32>::with_capacity(stereo_buffer_size);
+    let mut output_filter = OutputFilter::new(sample_rate);
 
     loop {
         #[cfg(debug_assertions)]
@@ -306,6 +308,10 @@ fn generate_audio_samples(
                 output_is_muted,
             );
 
+            // Clean up any unwanted sub 20hz frequencies crated in the effects chain
+            (output_left, output_right) = output_filter.process((output_left, output_right));
+
+            // Provide soft clipping protection on the output signal to prevent > 0 dbfs signals going to the output
             if output_soft_clip_is_enabled {
                 output_left = output_soft_clip(output_left);
                 output_right = output_soft_clip(output_right);
