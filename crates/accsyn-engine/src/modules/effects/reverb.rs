@@ -8,8 +8,8 @@ use accsyn_core::casting::f32_to_usize_clamped;
 // Ensure MAX_DELAY_SAMPLES is a power of 2 to guarantee the bitwise wrapping logic is safe
 const _: () = assert!(MAX_DELAY_SAMPLES.is_power_of_two());
 const SIZE_FLOOR: f32 = 0.2;
-const SIZE_RANGE: f32 = 0.6;
-const LENGTH_COEFFICIENT: f32 = 0.6;
+const SIZE_RANGE: f32 = 0.9;
+const LENGTH_COEFFICIENT: f32 = 0.5;
 const AMOUNT_COEFFICIENT: f32 = 0.5;
 
 struct DelayLine {
