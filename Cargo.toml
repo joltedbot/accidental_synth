@@ -31,7 +31,7 @@ crossbeam-channel = "0.5.17"
 env_logger = { version = "0.11.11", features = ["kv"] }
 log = { version = "0.4.35", features = ["kv"] }
 midir = "0.11.1"
-rand = "0.10.3"
+rand = "0.10.4"
 rtrb = "0.4.1"
 slint = "1.18.1"
 slint-build = "1.18.1"
