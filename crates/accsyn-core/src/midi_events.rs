@@ -44,18 +44,26 @@ pub enum CC {
     SubOscillatorShapeParameter1(u8),
     /// Sub-oscillator waveform parameter 2.
     SubOscillatorShapeParameter2(u8),
+    /// Sub-Oscillator waveform parameter 3.
+    SubOscillatorShapeParameter3(u8),
     /// Oscillator 1 waveform parameter 1.
     Oscillator1ShapeParameter1(u8),
     /// Oscillator 1 waveform parameter 2.
     Oscillator1ShapeParameter2(u8),
+    /// Oscillator 1 waveform parameter 3.
+    Oscillator1ShapeParameter3(u8),
     /// Oscillator 2 waveform parameter 1.
     Oscillator2ShapeParameter1(u8),
     /// Oscillator 2 waveform parameter 2.
     Oscillator2ShapeParameter2(u8),
+    /// Oscillator 2 waveform parameter 3.
+    Oscillator2ShapeParameter3(u8),
     /// Oscillator 3 waveform parameter 1.
     Oscillator3ShapeParameter1(u8),
     /// Oscillator 3 waveform parameter 2.
     Oscillator3ShapeParameter2(u8),
+    /// Oscillator 3 waveform parameter 3.
+    Oscillator3ShapeParameter3(u8),
     /// Toggle oscillator key sync.
     OscillatorKeySyncEnabled(u8),
     /// Sub-oscillator pitch envelope amount.

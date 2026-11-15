@@ -75,6 +75,7 @@ export component AccidentalSynth inherits Window {
     callback osc-clipper-boost-changed(int, float);
     callback osc-parameter1-changed(int, float);
     callback osc-parameter2-changed(int, float);
+    callback osc-parameter3-changed(int, float);
     callback pitch-envelope-amount-changed(int, float);
 
     // Filter Panel Properties & Callbacks
@@ -303,6 +304,9 @@ export component AccidentalSynth inherits Window {
                                 }
                                 parameter2-changed(oscillator, value) => {
                                     osc-parameter2-changed(oscillator, value);
+                                }
+                                parameter3-changed(oscillator, value) => {
+                                    osc-parameter3-changed(oscillator, value);
                                 }
                             }
 

@@ -171,9 +171,10 @@ impl Filter {
         left_sample: f32,
         right_sample: f32,
         envelope_value: f32,
-        modulation: f32,
+        modulation: Option<f32>,
     ) -> (f32, f32) {
-        self.cutoff_modulation_value = modulation * self.cutoff_modulation_amount;
+        self.cutoff_modulation_value =
+            modulation.unwrap_or_default() * self.cutoff_modulation_amount;
         self.cutoff_envelope_value = envelope_value.clamp(-1.0, 1.0);
         self.cutoff_frequency = self.calculate_cutoff_frequency();
 
@@ -676,7 +677,7 @@ mod tests {
         let envelope_amount = 0.5;
         let modulation_source_value = 0.4;
         let modulation_amount = modulation_source_value * cutoff_modulation_amount;
-        let _ = filter.process(0.0, 0.0, envelope_amount, modulation_source_value);
+        let _ = filter.process(0.0, 0.0, envelope_amount, Some(modulation_source_value));
 
         let expected_offset = get_tracking_offset_from_midi_note_number(76, 0.75);
         assert!(

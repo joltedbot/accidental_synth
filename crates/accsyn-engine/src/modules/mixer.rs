@@ -1,4 +1,5 @@
 const QUAD_MIX_DEFAULT_LEVEL_SUM: f32 = 4.0;
+const MODULATION_FAIL_OPEN_VALUE: f32 = 1.0;
 
 /// Input to the oscillator mixer representing one oscillator's contribution.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -13,14 +14,19 @@ pub struct MixerInput {
     pub mute: bool,
 }
 
-pub(crate) fn quad_mix(inputs: [MixerInput; 4]) -> (f32, f32) {
+pub(crate) fn quad_mix(inputs: [MixerInput; 4], quad_modulation: &[Option<f32>; 4]) -> (f32, f32) {
     let (mut left_input_sum, mut right_input_sum): (f32, f32) = inputs
         .iter()
-        .map(|input| apply_quad_balance(apply_quad_level(input), input.balance))
+        .map(|input| stereoize_and_balance_input(apply_quad_level(input), input.balance))
+        .enumerate()
         .fold(
             (0.0, 0.0),
-            |(left_sum, right_sum), (left_input, right_input)| {
-                (left_sum + left_input, right_sum + right_input)
+            |(left_sum, right_sum), (index, (left_input, right_input))| {
+                let modulation = quad_modulation[index].unwrap_or(MODULATION_FAIL_OPEN_VALUE);
+                (
+                    left_sum + (left_input * modulation).clamp(-1.0, 1.0),
+                    right_sum + (right_input * modulation).clamp(-1.0, 1.0),
+                )
             },
         );
 
@@ -53,7 +59,7 @@ fn apply_quad_level(input: &MixerInput) -> f32 {
     input.sample * input.level
 }
 
-fn apply_quad_balance(input: f32, balance: f32) -> (f32, f32) {
+fn stereoize_and_balance_input(input: f32, balance: f32) -> (f32, f32) {
     apply_balance(input, input, balance)
 }
 
@@ -173,7 +179,7 @@ mod tests {
             },
         ];
 
-        let actual = quad_mix(inputs);
+        let actual = quad_mix(inputs, &[None, None, None, None]);
         let expected = (0.0, 0.0);
 
         assert_stereo_eq(actual, expected);
@@ -208,7 +214,7 @@ mod tests {
             },
         ];
 
-        let actual = quad_mix(inputs);
+        let actual = quad_mix(inputs, &[None, None, None, None]);
         let expected = (0.75, 0.75); // Left: (1+0+1+1)/4, Right: (0+1+1+1)/4
 
         assert_stereo_eq(actual, expected);
@@ -243,7 +249,7 @@ mod tests {
             },
         ];
 
-        let actual = quad_mix(inputs);
+        let actual = quad_mix(inputs, &[None, None, None, None]);
         let expected = (0.5, 0.5); // (1.0 + 0.0 + 1.0 + 0.0) / 4.0
 
         assert_stereo_eq(actual, expected);

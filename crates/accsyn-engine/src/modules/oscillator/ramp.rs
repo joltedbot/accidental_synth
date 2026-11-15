@@ -62,6 +62,7 @@ impl GenerateWave for Ramp {
     fn set_shape_parameter1(&mut self, _parameter: f32) {}
 
     fn set_shape_parameter2(&mut self, _parameter: f32) {}
+    fn set_shape_parameter3(&mut self, _parameter: f32) {}
 
     fn set_phase(&mut self, phase: f32) {
         self.phase = Some(f64::from(phase));

@@ -106,6 +106,7 @@ pub struct UIOscillator {
     pub clipper_boost: f32,
     pub parameter1: f32,
     pub parameter2: f32,
+    pub parameter3: f32,
     pub pitch_envelope_amount: f32,
 }
 
@@ -118,6 +119,7 @@ impl Default for UIOscillator {
             clipper_boost: 0.0,
             parameter1: 0.0,
             parameter2: 0.0,
+            parameter3: 0.0,
             pitch_envelope_amount: 0.0,
         }
     }
@@ -140,6 +142,7 @@ impl UIOscillator {
             ),
             parameter1: parameters.shape_parameter1.load(),
             parameter2: parameters.shape_parameter2.load(),
+            parameter3: parameters.shape_parameter3.load(),
             pitch_envelope_amount: normalize_float_range(
                 parameters.pitch_envelope_amount.load(),
                 Defaults::OSCILLATOR_MIN_PITCH_ENVELOPE_AMOUNT,
@@ -200,8 +203,8 @@ pub(crate) struct UIClockOptions {
 impl UIClockOptions {
     pub fn from_clock_parameters(parameters: &ClockParameters) -> Self {
         Self {
-            midi_bpm: parameters.midi_bpm.load(Relaxed) as i32,
-            internal_bpm: parameters.internal_bpm.load(Relaxed) as i32,
+            midi_bpm: i32::from(parameters.midi_bpm.load(Relaxed)),
+            internal_bpm: i32::from(parameters.internal_bpm.load(Relaxed)),
         }
     }
 }
@@ -408,6 +411,10 @@ pub struct UIModMatrix {
     pub sample_and_hold_input_source_index: i32,
     pub sample_and_hold_clock_source_index: i32,
     pub sample_and_hold_speed: f32,
+    pub oscillator_sub_index: i32,
+    pub oscillator_one_index: i32,
+    pub oscillator_two_index: i32,
+    pub oscillator_three_index: i32,
 }
 
 impl UIModMatrix {
@@ -435,6 +442,18 @@ impl UIModMatrix {
                 .source_from_destination(Destination::SampleAndHoldClock)
                 .load(Relaxed),
             sample_and_hold_speed: parameters.sandh_speed.load(),
+            oscillator_sub_index: parameters
+                .source_from_destination(Destination::QuadMixerInputSub)
+                .load(Relaxed),
+            oscillator_one_index: parameters
+                .source_from_destination(Destination::QuadMixerInputOne)
+                .load(Relaxed),
+            oscillator_two_index: parameters
+                .source_from_destination(Destination::QuadMixerInputTwo)
+                .load(Relaxed),
+            oscillator_three_index: parameters
+                .source_from_destination(Destination::QuadMixerInputThree)
+                .load(Relaxed),
         }
     }
 }

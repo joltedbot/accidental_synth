@@ -167,6 +167,8 @@ pub struct OscillatorParameters {
     pub shape_parameter1: NormalizedValue,
     /// Second wave-shape-specific parameter (e.g., FM ratio, AM tone).
     pub shape_parameter2: NormalizedValue,
+    /// Third wave-shape-specific parameter (e.g., FM Modulator Mod).
+    pub shape_parameter3: NormalizedValue,
     /// Index selecting the active wave shape.
     pub wave_shape_index: AtomicU8,
     /// Flag indicating a new note gate event has occurred.
@@ -199,6 +201,8 @@ impl OscillatorParameters {
             .store(parameters.shape_parameter1.load());
         self.shape_parameter2
             .store(parameters.shape_parameter2.load());
+        self.shape_parameter3
+            .store(parameters.shape_parameter3.load());
         self.wave_shape_index
             .store(parameters.wave_shape_index.load(Relaxed), Relaxed);
         self.gate_flag
@@ -228,6 +232,7 @@ impl Default for OscillatorParameters {
             pitch_bend: PitchBend::default(),
             shape_parameter1: NormalizedValue::default(),
             shape_parameter2: NormalizedValue::default(),
+            shape_parameter3: NormalizedValue::default(),
             wave_shape_index: AtomicU8::new(WaveShape::default() as u8),
             gate_flag: AtomicBool::new(false),
             key_sync_enabled: AtomicBool::new(DEFAULT_KEY_SYNC_ENABLED),
@@ -343,6 +348,7 @@ impl Oscillator {
     pub fn set_parameters(&mut self, parameters: &OscillatorParameters) {
         self.set_shape_parameter1(parameters.shape_parameter1.load());
         self.set_shape_parameter2(parameters.shape_parameter2.load());
+        self.set_shape_parameter3(parameters.shape_parameter3.load());
         self.set_wave_shape_index(parameters.wave_shape_index.load(Relaxed));
         self.set_pitch_bend(parameters.pitch_bend.load());
         self.set_course_tune(parameters.course_tune.load());
@@ -596,6 +602,10 @@ impl Oscillator {
 
     fn set_shape_parameter2(&mut self, parameter: f32) {
         self.wave_generator.set_shape_parameter2(parameter);
+    }
+
+    fn set_shape_parameter3(&mut self, parameter: f32) {
+        self.wave_generator.set_shape_parameter3(parameter);
     }
 
     fn set_clipper_boost(&mut self, clipper_boost: u8) {

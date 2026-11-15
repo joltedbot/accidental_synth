@@ -164,6 +164,14 @@ pub enum Destination {
     SampleAndHoldInput,
     /// Sample And Hold modulation clock destination
     SampleAndHoldClock,
+    /// Sub Oscillator Quad Mixer Input Level destination
+    QuadMixerInputSub,
+    /// Oscillator One Quad Mixer Input Level destination
+    QuadMixerInputOne,
+    /// Oscillator Two Quad Mixer Input Level destination
+    QuadMixerInputTwo,
+    /// Oscillator Three Quad Mixer Input Level destination
+    QuadMixerInputThree,
 }
 
 /// A single mapping of a modulation source to a destination
@@ -258,8 +266,12 @@ impl ModMatrix {
                         Source::from_repr(self.sample_and_hold_clock_source_id).unwrap_or_default();
                     self.sample_and_hold
                         .set_clock_source_polarity(source.polarity());
-                    let input_value = self.modulate(self.sample_and_hold_input_source_id);
-                    let clock_value = self.modulate(self.sample_and_hold_clock_source_id);
+                    let input_value = self
+                        .modulate(self.sample_and_hold_input_source_id)
+                        .unwrap_or_default();
+                    let clock_value = self
+                        .modulate(self.sample_and_hold_clock_source_id)
+                        .unwrap_or_default();
                     self.source_values.sample_and_hold =
                         self.sample_and_hold.generate(input_value, clock_value);
                 }
@@ -268,25 +280,23 @@ impl ModMatrix {
     }
 
     /// Get the current modulation source value (f32) for the specified destination
-    pub fn modulate(&mut self, source: i32) -> f32 {
-        let Some(source) = Source::from_repr(source) else {
-            return 0.0;
-        };
+    pub fn modulate(&mut self, source: i32) -> Option<f32> {
+        let source = Source::from_repr(source)?;
 
         match source {
-            Source::None => self.source_values.none,
-            Source::ModWheel => self.source_values.mod_wheel,
-            Source::Aftertouch => self.source_values.aftertouch,
-            Source::Velocity => self.source_values.velocity,
-            Source::VibratoLfo => self.source_values.vibrato_lfo,
-            Source::Lfo1 => self.source_values.lfo1,
-            Source::Lfo2 => self.source_values.lfo2,
-            Source::AmpEnvelope => self.source_values.amp_envelope,
-            Source::FilterEnvelope => self.source_values.filter_envelope,
-            Source::Envelope1 => self.source_values.envelope1,
-            Source::Envelope2 => self.source_values.envelope2,
-            Source::SampleAndHold => self.source_values.sample_and_hold,
-            Source::Noise => rand::random_range(-1.0..=1.0),
+            Source::None => None,
+            Source::ModWheel => Some(self.source_values.mod_wheel),
+            Source::Aftertouch => Some(self.source_values.aftertouch),
+            Source::Velocity => Some(self.source_values.velocity),
+            Source::VibratoLfo => Some(self.source_values.vibrato_lfo),
+            Source::Lfo1 => Some(self.source_values.lfo1),
+            Source::Lfo2 => Some(self.source_values.lfo2),
+            Source::AmpEnvelope => Some(self.source_values.amp_envelope),
+            Source::FilterEnvelope => Some(self.source_values.filter_envelope),
+            Source::Envelope1 => Some(self.source_values.envelope1),
+            Source::Envelope2 => Some(self.source_values.envelope2),
+            Source::SampleAndHold => Some(self.source_values.sample_and_hold),
+            Source::Noise => Some(rand::random_range(-1.0..=1.0)),
         }
     }
 
@@ -324,6 +334,7 @@ impl ModMatrix {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use accsyn_core::casting::usize_to_i32_clamped;
     use accsyn_core::math::f32s_are_equal;
     use strum::EnumCount;
 
@@ -456,9 +467,12 @@ mod tests {
 
     #[test]
     fn test_from_repr_out_of_range_is_none() {
-        assert_eq!(Source::from_repr(Source::COUNT as i32), None);
+        assert_eq!(Source::from_repr(usize_to_i32_clamped(Source::COUNT)), None);
         assert_eq!(Source::from_repr(-1), None);
-        assert_eq!(Destination::from_repr(Destination::COUNT as i32), None);
+        assert_eq!(
+            Destination::from_repr(usize_to_i32_clamped(Destination::COUNT)),
+            None
+        );
         assert_eq!(Destination::from_repr(-1), None);
     }
 
@@ -474,15 +488,23 @@ mod tests {
     fn test_modulate_unknown_source_id_returns_zero() {
         let mut matrix = ModMatrix::new(SAMPLE_RATE);
 
-        assert_f32_eq(matrix.modulate(-1), 0.0);
-        assert_f32_eq(matrix.modulate(Source::COUNT as i32), 0.0);
+        assert_f32_eq(matrix.modulate(-1).unwrap_or_default(), 0.0);
+        assert_f32_eq(
+            matrix
+                .modulate(usize_to_i32_clamped(Source::COUNT))
+                .unwrap_or_default(),
+            0.0,
+        );
     }
 
     #[test]
     fn test_modulate_none_is_zero() {
         let mut matrix = ModMatrix::new(SAMPLE_RATE);
 
-        assert_f32_eq(matrix.modulate(Source::None as i32), 0.0);
+        assert_f32_eq(
+            matrix.modulate(Source::None as i32).unwrap_or_default(),
+            0.0,
+        );
     }
 
     #[test]
@@ -493,9 +515,20 @@ mod tests {
         matrix.set_aftertouch(0.5);
         matrix.set_velocity(0.75);
 
-        assert_f32_eq(matrix.modulate(Source::ModWheel as i32), 0.25);
-        assert_f32_eq(matrix.modulate(Source::Aftertouch as i32), 0.5);
-        assert_f32_eq(matrix.modulate(Source::Velocity as i32), 0.75);
+        assert_f32_eq(
+            matrix.modulate(Source::ModWheel as i32).unwrap_or_default(),
+            0.25,
+        );
+        assert_f32_eq(
+            matrix
+                .modulate(Source::Aftertouch as i32)
+                .unwrap_or_default(),
+            0.5,
+        );
+        assert_f32_eq(
+            matrix.modulate(Source::Velocity as i32).unwrap_or_default(),
+            0.75,
+        );
     }
 
     #[test]
@@ -503,7 +536,7 @@ mod tests {
         let mut matrix = ModMatrix::new(SAMPLE_RATE);
 
         for _ in 0..1000 {
-            let actual = matrix.modulate(Source::Noise as i32);
+            let actual = matrix.modulate(Source::Noise as i32).unwrap_or_default();
             assert!(
                 (-1.0..=1.0).contains(&actual),
                 "Noise out of range: {actual}"
@@ -516,8 +549,12 @@ mod tests {
         let mut matrix = ModMatrix::new(SAMPLE_RATE);
 
         let first = matrix.modulate(Source::Noise as i32);
-        let varies =
-            (0..100).any(|_| !f32s_are_equal(matrix.modulate(Source::Noise as i32), first));
+        let varies = (0..100).any(|_| {
+            !f32s_are_equal(
+                matrix.modulate(Source::Noise as i32).unwrap_or_default(),
+                first.unwrap_or_default(),
+            )
+        });
 
         assert!(varies, "Noise should produce differing values");
     }
@@ -531,9 +568,20 @@ mod tests {
 
         matrix.generate();
 
-        assert_f32_eq(matrix.modulate(Source::ModWheel as i32), 0.4);
-        assert_f32_eq(matrix.modulate(Source::Aftertouch as i32), 0.6);
-        assert_f32_eq(matrix.modulate(Source::Velocity as i32), 0.8);
+        assert_f32_eq(
+            matrix.modulate(Source::ModWheel as i32).unwrap_or_default(),
+            0.4,
+        );
+        assert_f32_eq(
+            matrix
+                .modulate(Source::Aftertouch as i32)
+                .unwrap_or_default(),
+            0.6,
+        );
+        assert_f32_eq(
+            matrix.modulate(Source::Velocity as i32).unwrap_or_default(),
+            0.8,
+        );
     }
 
     #[test]
@@ -545,7 +593,7 @@ mod tests {
         matrix.generate();
 
         let expected = matrix.lfo1.generate(None);
-        let actual = matrix.modulate(Source::Lfo1 as i32);
+        let actual = matrix.modulate(Source::Lfo1 as i32).unwrap_or_default();
         assert!(
             (actual - expected).abs() < 0.01,
             "Expected near: {expected}, got: {actual}"
@@ -563,24 +611,24 @@ mod tests {
         matrix.set_velocity(0.7);
         matrix.set_mod_wheel(0.0);
         matrix.generate();
-        assert_f32_eq(matrix.modulate(sample_and_hold), 0.0);
+        assert_f32_eq(matrix.modulate(sample_and_hold).unwrap_or_default(), 0.0);
 
         // Rising clock edge captures the current input
         matrix.set_mod_wheel(1.0);
         matrix.generate();
-        assert_f32_eq(matrix.modulate(sample_and_hold), 0.7);
+        assert_f32_eq(matrix.modulate(sample_and_hold).unwrap_or_default(), 0.7);
 
         // Input changes while the clock stays high: value is held
         matrix.set_velocity(0.2);
         matrix.generate();
-        assert_f32_eq(matrix.modulate(sample_and_hold), 0.7);
+        assert_f32_eq(matrix.modulate(sample_and_hold).unwrap_or_default(), 0.7);
 
         // Clock falls then rises again: new input captured
         matrix.set_mod_wheel(0.0);
         matrix.generate();
         matrix.set_mod_wheel(1.0);
         matrix.generate();
-        assert_f32_eq(matrix.modulate(sample_and_hold), 0.2);
+        assert_f32_eq(matrix.modulate(sample_and_hold).unwrap_or_default(), 0.2);
     }
 
     #[test]

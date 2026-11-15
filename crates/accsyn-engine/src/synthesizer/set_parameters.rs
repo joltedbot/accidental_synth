@@ -204,6 +204,10 @@ pub fn set_oscillator_shape_parameter2(parameters: &OscillatorParameters, normal
     parameters.shape_parameter2.store(normal_value);
 }
 
+pub fn set_oscillator_shape_parameter3(parameters: &OscillatorParameters, normal_value: f32) {
+    parameters.shape_parameter3.store(normal_value);
+}
+
 pub fn set_oscillator_polarity(parameters: &KeyboardParameters, is_flipped: bool) {
     parameters.polarity_flipped.store(is_flipped, Relaxed);
 }

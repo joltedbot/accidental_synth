@@ -9,6 +9,7 @@ pub struct AM {
     carrier: Box<dyn GenerateWave + Send + Sync>,
     modulator: Box<dyn GenerateWave + Send + Sync>,
     modulation_amount: f32,
+    modulator_mod_amount: f32,
     ring_mod_amount: f32, // 1.0 is full ring modulation, 0.0 is proper AM
 }
 
@@ -21,6 +22,7 @@ impl AM {
             carrier: Box::new(Sine::new(sample_rate)),
             modulator: Box::new(Sine::new(sample_rate)),
             modulation_amount: DEFAULT_AMPLITUDE_MODULATION_AMOUNT,
+            modulator_mod_amount: 0.0,
             ring_mod_amount: DEFAULT_RING_MOD_AMOUNT,
         }
     }
@@ -31,15 +33,23 @@ impl GenerateWave for AM {
         &mut self,
         tone_frequency: f32,
         modulation1: Option<f32>,
-        _modulation2: Option<f32>,
+        modulation2: Option<f32>,
     ) -> f32 {
-        let modulator =
-            self.modulator
-                .next_sample(tone_frequency * self.modulation_amount, modulation1, None);
+        let modulator_modulation =
+            modulation2.map(|modulation| 1.0 + (modulation * self.modulator_mod_amount));
+        let modulator = self.modulator.next_sample(
+            tone_frequency * self.modulation_amount,
+            modulator_modulation,
+            None,
+        );
 
-        let am_tone_adjusted_modulator = modulator + (1.0 - self.ring_mod_amount);
+        let am_amount = 1.0 - self.ring_mod_amount;
+        let gain = 1.0 / (1.0 + am_amount);
+        let am_tone_adjusted_modulator = modulator + am_amount;
 
-        self.carrier.next_sample(tone_frequency, None, None) * am_tone_adjusted_modulator
+        self.carrier.next_sample(tone_frequency, modulation1, None)
+            * am_tone_adjusted_modulator
+            * gain
     }
 
     fn set_shape_parameter1(&mut self, parameter: f32) {
@@ -48,6 +58,10 @@ impl GenerateWave for AM {
 
     fn set_shape_parameter2(&mut self, parameter: f32) {
         self.ring_mod_amount = parameter;
+    }
+
+    fn set_shape_parameter3(&mut self, parameter: f32) {
+        self.modulator_mod_amount = parameter;
     }
 
     fn set_phase(&mut self, phase: f32) {

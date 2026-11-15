@@ -91,6 +91,20 @@ pub fn u32_to_i32_clamped(value: u32) -> i32 {
     value.clamp(0, i32::MAX as u32) as i32
 }
 
+/// Converts `usize` to `i32` by clamping to `[0, i32::MAX]` before casting.
+/// Use when the caller guarantees the value is non-negative but may exceed `i32::MAX`.
+#[allow(
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    clippy::cast_possible_truncation
+)]
+#[must_use]
+pub fn usize_to_i32_clamped(value: usize) -> i32 {
+    // i32::MAX is a compile-time-known non-negative constant, so the bound cast can't lose sign;
+    // the result is post-clamped to i32::MAX, so the final cast back to i32 can't wrap either.
+    value.clamp(0, i32::MAX as usize) as i32
+}
+
 /// Converts `i32` to `i8` by clamping to `[-128, 127]` before truncating.
 /// Use for cents/interval-style offsets known to be domain-bounded within a byte.
 #[allow(clippy::cast_possible_truncation)]
@@ -246,6 +260,17 @@ mod tests {
 
     #[test]
     fn u32_to_i32_clamped_covers_in_range_and_over_range_values() {
+        assert_eq!(u32_to_i32_clamped(0), 0);
+        assert_eq!(u32_to_i32_clamped(1000), 1000);
+        assert_eq!(
+            u32_to_i32_clamped(u32::try_from(i32::MAX).unwrap()),
+            i32::MAX
+        );
+        assert_eq!(u32_to_i32_clamped(u32::MAX), i32::MAX);
+    }
+
+    #[test]
+    fn usize_to_i32_clamped_covers_in_range_and_over_range_values() {
         assert_eq!(u32_to_i32_clamped(0), 0);
         assert_eq!(u32_to_i32_clamped(1000), 1000);
         assert_eq!(

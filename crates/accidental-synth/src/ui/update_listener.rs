@@ -179,6 +179,15 @@ pub fn start_ui_update_listener(
 
                     set_oscillator_values(&ui_weak_thread, &values.oscillators);
                 }
+                UIUpdates::OscillatorParameter3(oscillator_index, value) => {
+                    let oscillator_values = &mut values.oscillators;
+                    #[allow(clippy::cast_sign_loss)]
+                    // Slint oscillator_index is always non-negative
+                    let idx = oscillator_index as usize;
+                    oscillator_values[idx].parameter3 = value;
+
+                    set_oscillator_values(&ui_weak_thread, &values.oscillators);
+                }
                 UIUpdates::OscillatorPitchEnvelopeAmount(oscillator_index, value) => {
                     let oscillator_values = &mut values.oscillators;
                     #[allow(clippy::cast_sign_loss)]
@@ -541,7 +550,11 @@ pub fn start_ui_update_listener(
                         Destination::None
                         | Destination::Amplifier
                         | Destination::FilterCutoffEG
-                        | Destination::Vibrato => {}
+                        | Destination::Vibrato
+                        | Destination::QuadMixerInputSub
+                        | Destination::QuadMixerInputOne
+                        | Destination::QuadMixerInputTwo
+                        | Destination::QuadMixerInputThree => {}
                     }
 
                     set_mod_matrix_values(&ui_weak_thread, mod_matrix_values);

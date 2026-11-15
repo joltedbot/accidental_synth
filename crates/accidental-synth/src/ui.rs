@@ -374,6 +374,7 @@ fn slint_oscillators_from_oscillators(oscillator_values: &[UIOscillator]) -> Mod
             clipper_boost: osc.clipper_boost,
             parameter1: osc.parameter1,
             parameter2: osc.parameter2,
+            parameter3: osc.parameter3,
             pitch_envelope_amount: osc.pitch_envelope_amount,
         })
         .collect();
@@ -517,6 +518,10 @@ fn slint_mod_matrix_values_from_ui_mod_matrix_parameters(
         sample_and_hold_input_source_index: mod_matrix_values.sample_and_hold_input_source_index,
         sample_and_hold_clock_source_index: mod_matrix_values.sample_and_hold_clock_source_index,
         sample_and_hold_speed: mod_matrix_values.sample_and_hold_speed,
+        oscillator_sub_index: mod_matrix_values.oscillator_sub_index,
+        oscillator_one_index: mod_matrix_values.oscillator_one_index,
+        oscillator_two_index: mod_matrix_values.oscillator_two_index,
+        oscillator_three_index: mod_matrix_values.oscillator_three_index,
     }
 }
 

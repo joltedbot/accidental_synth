@@ -20,7 +20,7 @@ impl Defaults {
     /// Available sample rates in Hz.
     pub const SUPPORTED_SAMPLE_RATES: [u32; 3] = [44100, 48000, 96000];
     /// Default index into [`Defaults::SUPPORTED_BUFFER_SIZES`].
-    pub const BUFFER_SIZE_INDEX: usize = 2;
+    pub const BUFFER_SIZE_INDEX: usize = 1;
     /// Available audio buffer sizes in samples.
     pub const SUPPORTED_BUFFER_SIZES: [u32; 5] = [64, 128, 256, 512, 1024];
     /// Number of cents in a semitone

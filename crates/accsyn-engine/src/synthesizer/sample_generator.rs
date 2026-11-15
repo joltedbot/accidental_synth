@@ -214,6 +214,22 @@ fn generate_audio_samples(
         modules
             .mod_matrix
             .set_sample_and_hold_clock_source(sample_and_hold_clock_source);
+        let quad_mixer_sub_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::QuadMixerInputSub)
+            .load(Relaxed);
+        let quad_mixer_one_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::QuadMixerInputOne)
+            .load(Relaxed);
+        let quad_mixer_two_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::QuadMixerInputTwo)
+            .load(Relaxed);
+        let quad_mixer_three_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::QuadMixerInputThree)
+            .load(Relaxed);
 
         let output_level = module_parameters.mixer.level.load();
         let output_balance = module_parameters.mixer.balance.load();
@@ -243,15 +259,24 @@ fn generate_audio_samples(
 
             modules.mod_matrix.generate();
 
-            let pitch_envelope_value = modules.mod_matrix.modulate(pitch_envelope_source);
+            let pitch_envelope_value = modules
+                .mod_matrix
+                .modulate(pitch_envelope_source)
+                .unwrap_or_default();
 
-            let clipper_boost_modulation = modules.mod_matrix.modulate(clipper_boost_source);
+            let clipper_boost_modulation = modules
+                .mod_matrix
+                .modulate(clipper_boost_source)
+                .unwrap_or_default();
             for oscillator in &mut modules.oscillators {
                 oscillator.set_clipper_boost_modulation(clipper_boost_modulation);
             }
 
             let pwm_value = modules.mod_matrix.modulate(pwm_source);
-            let vibrato_amount = modules.mod_matrix.modulate(vibrato_amount_source);
+            let vibrato_amount = modules
+                .mod_matrix
+                .modulate(vibrato_amount_source)
+                .unwrap_or_default();
             let vibrato_value = modules.mod_matrix.modulate(vibrato_source);
 
             for (index, input) in quad_mixer_inputs.iter_mut().enumerate() {
@@ -260,14 +285,21 @@ fn generate_audio_samples(
                     .pitch_envelope_amount
                     .load();
                 input.sample = modules.oscillators[index].generate(
-                    Some(vibrato_value),
-                    Some(pwm_value),
+                    vibrato_value,
+                    pwm_value,
                     Some(pitch_envelope_value * pitch_envelope_amount),
                 );
             }
 
             // Any per-oscillator processing should happen before this stereo mix down
-            let (oscillator_mix_left, oscillator_mix_right) = quad_mix(quad_mixer_inputs);
+            let quad_mixer_modulation = [
+                modules.mod_matrix.modulate(quad_mixer_sub_source),
+                modules.mod_matrix.modulate(quad_mixer_one_source),
+                modules.mod_matrix.modulate(quad_mixer_two_source),
+                modules.mod_matrix.modulate(quad_mixer_three_source),
+            ];
+            let (oscillator_mix_left, oscillator_mix_right) =
+                quad_mix(quad_mixer_inputs, &quad_mixer_modulation);
 
             let amp_envelope_value = modules.mod_matrix.modulate(amp_envelope_mod_source);
 
@@ -275,10 +307,13 @@ fn generate_audio_samples(
                 oscillator_mix_left,
                 oscillator_mix_right,
                 Some(velocity),
-                Some(amp_envelope_value),
+                amp_envelope_value,
             );
 
-            let mut filter_envelope_value = modules.mod_matrix.modulate(filter_envelope_source);
+            let mut filter_envelope_value = modules
+                .mod_matrix
+                .modulate(filter_envelope_source)
+                .unwrap_or_default();
             let filter_modulation_value = modules.mod_matrix.modulate(filter_cutoff_source);
 
             if modules.mod_matrix.filter_envelope.get_is_inverted() {
@@ -450,7 +485,7 @@ mod tests {
                 let (filtered_left, filtered_right) =
                     modules
                         .filter
-                        .process(0.3, -0.3, filter_envelope_value, 0.0);
+                        .process(0.3, -0.3, filter_envelope_value, Some(0.0));
                 assert!(filtered_left.is_finite() && filtered_right.is_finite());
 
                 let (effected_left, effected_right) =

@@ -27,6 +27,7 @@ export struct Oscillator {
     clipper-boost: float,
     parameter1: float,
     parameter2: float,
+    parameter3: float,
     pitch-envelope-amount: float,
 }
 
@@ -38,6 +39,7 @@ export component OscControlsPanel inherits Panel {
     property <int> patch_generation: PatchState.generation;
     property <float> param1-live;
     property <float> param2-live;
+    property <float> param3-live;
     property <float> clip-boost-live;
     property <float> envelope1-live;
 
@@ -47,44 +49,59 @@ export component OscControlsPanel inherits Panel {
     callback clipper-boost-changed(float);
     callback parameter1-changed(float);
     callback parameter2-changed(float);
+    callback parameter3-changed(float);
     callback pitch-envelope-amount-changed(float);
 
     function set_parameters_from_wave_shape(shape: string) {
         if (shape == "Pulse") {
             param1.label = Theme.osc-controls-param1-pulse;
             param2.label = Theme.osc-controls-param2-pulse;
+            param3.label = Theme.control-label-default-string;
             param1.enabled = true;
             param2.enabled = true;
+            param3.enabled = false;
         } else if (shape == "Supersaw") {
             param1.label = Theme.osc-controls-param1-supersaw;
             param2.label = Theme.osc-controls-param2-supersaw;
+            param3.label = Theme.control-label-default-string;
             param1.enabled = true;
             param2.enabled = true;
+            param3.enabled = false;
         } else if (shape == "AM/RM") {
             param1.label = Theme.osc-controls-param1-am;
             param2.label = Theme.osc-controls-param2-am;
+            param3.label = Theme.osc-controls-param3-am;
             param1.enabled = true;
             param2.enabled = true;
+            param3.enabled = true;
         } else if (shape == "FM") {
             param1.label = Theme.osc-controls-param1-fm;
             param2.label = Theme.osc-controls-param2-fm;
+            param3.label = Theme.osc-controls-param3-fm;
             param1.enabled = true;
             param2.enabled = true;
+            param3.enabled = true;
         } else if (shape == "PM") {
             param1.label = Theme.osc-controls-param1-pm;
             param2.label = Theme.control-label-default-string;
+            param3.label = Theme.control-label-default-string;
             param1.enabled = true;
             param2.enabled = false;
+            param3.enabled = false;
         } else if (shape == "Broken") {
             param1.label = Theme.osc-controls-param1-broken;
             param2.label = Theme.control-label-default-string;
+            param3.label = Theme.control-label-default-string;
             param1.enabled = true;
             param2.enabled = false;
+            param3.enabled = false;
         } else {
             param1.label = Theme.control-label-default-string;
             param2.label = Theme.control-label-default-string;
+            param3.label = Theme.control-label-default-string;
             param1.enabled = false;
             param2.enabled = false;
+            param3.enabled = false;
         }
     }
 
@@ -92,6 +109,7 @@ export component OscControlsPanel inherits Panel {
         set_parameters_from_wave_shape(wave-shape.current-value);
         param1-live = oscillator.parameter1;
         param2-live = oscillator.parameter2;
+        param3-live = oscillator.parameter3;
         clip-boost-live = oscillator.clipper-boost;
         envelope1-live = oscillator.pitch-envelope-amount;
     }
@@ -100,12 +118,14 @@ export component OscControlsPanel inherits Panel {
         set_parameters_from_wave_shape(Constant.OSC_WAVE_SHAPES[oscillator.wave-shape-index]);
         param1-live = oscillator.parameter1;
         param2-live = oscillator.parameter2;
+        param3-live = oscillator.parameter3;
     }
 
     changed patch_generation => {
         set_parameters_from_wave_shape(Constant.OSC_WAVE_SHAPES[oscillator.wave-shape-index]);
         param1-live = oscillator.parameter1;
         param2-live = oscillator.parameter2;
+        param3-live = oscillator.parameter3;
         clip-boost-live = oscillator.clipper-boost;
         envelope1-live = oscillator.pitch-envelope-amount;
     }
@@ -212,6 +232,19 @@ export component OscControlsPanel inherits Panel {
                     parameter2-changed(value);
                 }
             }
+
+            param3 := HorizontalParameterSlider {
+                slider-width: Theme.oscillator-panel-widget-width;
+                show-value: true;
+                show-units: true;
+                display-value: round(param3-live * 100);
+                value-units: Theme.controls-unit-percent;
+                value: oscillator.parameter3;
+                horizontal-parameter-slider-changed(value) => {
+                    param3-live = value;
+                    parameter3-changed(value);
+                }
+            }
         }
     }
 }
@@ -227,6 +260,7 @@ export component OscillatorsPanel inherits Panel {
     callback pitch-envelope-amount-changed(int, float);
     callback parameter1-changed(int, float);
     callback parameter2-changed(int, float);
+    callback parameter3-changed(int, float);
 
     height: Theme.oscillator-panel-height;
 
@@ -261,6 +295,9 @@ export component OscillatorsPanel inherits Panel {
             parameter2-changed(float) => {
                 parameter2-changed(Constant.OSCILLATOR_SUB_INDEX, float);
             }
+            parameter3-changed(float) => {
+                parameter3-changed(Constant.OSCILLATOR_SUB_INDEX, float);
+            }
         }
 
         oscillator_one := OscControlsPanel {
@@ -288,6 +325,9 @@ export component OscillatorsPanel inherits Panel {
             }
             parameter2-changed(float) => {
                 parameter2-changed(Constant.OSCILLATOR_ONE_INDEX, float);
+            }
+            parameter3-changed(float) => {
+                parameter3-changed(Constant.OSCILLATOR_ONE_INDEX, float);
             }
         }
 
@@ -317,6 +357,9 @@ export component OscillatorsPanel inherits Panel {
             parameter2-changed(float) => {
                 parameter2-changed(Constant.OSCILLATOR_TWO_INDEX, float);
             }
+            parameter3-changed(float) => {
+                parameter3-changed(Constant.OSCILLATOR_TWO_INDEX, float);
+            }
         }
 
         oscillator_three := OscControlsPanel {
@@ -344,6 +387,9 @@ export component OscillatorsPanel inherits Panel {
             }
             parameter2-changed(float) => {
                 parameter2-changed(Constant.OSCILLATOR_THREE_INDEX, float);
+            }
+            parameter3-changed(float) => {
+                parameter3-changed(Constant.OSCILLATOR_THREE_INDEX, float);
             }
         }
     }

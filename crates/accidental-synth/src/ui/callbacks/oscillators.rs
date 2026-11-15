@@ -116,6 +116,24 @@ pub fn callback_osc_parameter2_changed(
         });
     }
 }
+
+pub fn callback_osc_parameter3_changed(
+    ui_weak: &Weak<AccidentalSynth>,
+    synthesizer_update_sender: Sender<SynthesizerUpdateEvents>,
+) {
+    if let Some(ui) = ui_weak.upgrade() {
+        ui.on_osc_parameter3_changed(move |oscillator_index, value| {
+            log::trace!(target: "ui::oscillators", "callback_osc_parameter3_changed(): Sending SynthesizerUpdateEvents::Parameter3 : ({oscillator_index}, {value})");
+            synthesizer_update_sender
+                .send(SynthesizerUpdateEvents::Parameter3(oscillator_index, value))
+                .expect(
+                    "callback_osc_parameter3_changed(): Could not send new \
+            synthesizer oscillator parameter3 to the synthesizer module.Exiting.",
+                );
+        });
+    }
+}
+
 pub fn callback_pitch_envelope_amount_changed(
     ui_weak: &Weak<AccidentalSynth>,
     synthesizer_update_sender: Sender<SynthesizerUpdateEvents>,

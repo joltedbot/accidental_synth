@@ -100,6 +100,8 @@ impl GenerateWave for Supersaw {
         self.blend = f64::from(parameter);
     }
 
+    fn set_shape_parameter3(&mut self, _parameter: f32) {}
+
     fn set_phase(&mut self, _phase: f32) {}
 
     fn shape(&self) -> WaveShape {

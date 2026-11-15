@@ -10,6 +10,7 @@ pub trait GenerateWave {
 
     fn set_shape_parameter1(&mut self, parameter: f32);
     fn set_shape_parameter2(&mut self, parameter: f32);
+    fn set_shape_parameter3(&mut self, parameter: f32);
 
     fn set_phase(&mut self, phase: f32);
 

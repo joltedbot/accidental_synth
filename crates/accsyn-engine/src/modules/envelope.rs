@@ -137,6 +137,7 @@ enum StageAction {
 
 /// ADSR envelope generator that produces a control signal over time.
 #[derive(Default, Debug, Clone, Copy, PartialEq)]
+#[allow(clippy::struct_excessive_bools)]
 pub struct Envelope {
     stage: Stage,
     level: f32,

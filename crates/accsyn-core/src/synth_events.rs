@@ -19,6 +19,8 @@ pub enum SynthesizerUpdateEvents {
     Parameter1(i32, f32),
     /// Change oscillator waveform parameter 2 (oscillator index, normalized value).
     Parameter2(i32, f32),
+    /// Change oscillator waveform parameter 3 (oscillator index, normalized value).
+    Parameter3(i32, f32),
     /// Change oscillator Pitch Envelope Amount (oscillator index, normalized value).
     PitchEnvelopeAmount(i32, f32),
     /// Change filter cutoff frequency (normalized value).

@@ -49,7 +49,7 @@ export global Theme {
     out property <color> panel-background-recessed: Palette.background.darker(0.25);
     out property <color> panel-border-colour: Palette.background.darker(0.3);
     out property <length> panel-border-radius: 8px;
-    out property <length> panel-label-font-size: 15px;
+    out property <length> panel-label-font-size: 13px;
     out property <int> panel-label-font-weight: 700;
     out property <color> spacer-color: Palette.border;
     out property <length> section-label-font-size: 13px;
@@ -102,7 +102,7 @@ export global Theme {
     out property <string> tab-title-effects: "Effects";
 
     // Oscillators Panel
-    out property <length> oscillator-panel-height: 425px;
+    out property <length> oscillator-panel-height: 445px;
     out property <length> oscillator-panel-width: 600px;
     out property <length> oscillator-panel-padding: 0px;
     out property <length> oscillator-panel-spacing: 0px;
@@ -133,7 +133,7 @@ export global Theme {
     out property <string> display-units-degrees: "Deg";
 
     // Global Panel
-    out property <length> global-panel-height: 340px;
+    out property <length> global-panel-height: 300px;
     out property <length> global-panel-width: 1140px;
     out property <length> global-panel-padding: 4px;
     out property <length> global-panel-spacing: 5px;
@@ -164,7 +164,7 @@ export global Theme {
 
     // Osciallator Controls Panel
     out property <length> osc-controls-panel-padding: 10px;
-    out property <length> osc-controls-panel-spacing: 10px;
+    out property <length> osc-controls-panel-spacing: 8px;
     out property <[string]> osc-controls-panel-titles: ["Sub Oscillator", "Oscillator 1", "Oscillator 2", "Oscillator 3"];
     out property <string> osc-controls-wave-shape: "Wave Shape";
     out property <string> osc-controls-fine-tune: "Fine Tune";
@@ -181,8 +181,10 @@ export global Theme {
     out property <string> osc-controls-param1-broken: "How Broken?";
     out property <string> osc-controls-param1-am: "Amount";
     out property <string> osc-controls-param2-am: "Ring Mod Amount";
+    out property <string> osc-controls-param3-am: "Modulator Modulation";
     out property <string> osc-controls-param1-fm: "Amount";
     out property <string> osc-controls-param2-fm: "Ratio";
+    out property <string> osc-controls-param3-fm: "Modulator Modulation";
     out property <string> osc-controls-param1-pm: "Amount";
     out property <color> green-screen-text: #22AA55;
 
@@ -199,6 +201,10 @@ export global Theme {
     out property <string> mod-matrix-dest-osc-pwm: "Wave Shape Specific Modulation";
     out property <string> mod-matrix-dest-sandh-input: "Sample & Hold Input";
     out property <string> mod-matrix-dest-sandh-clock: "Sample & Hold Clock";
+    out property <string> mod-matrix-dest-osc-sub: "Sub Oscilator Level";
+    out property <string> mod-matrix-dest-osc-1: "Oscilator 1 Level";
+    out property <string> mod-matrix-dest-osc-2: "Oscilator 2 Level";
+    out property <string> mod-matrix-dest-osc-3: "Oscilator 3 Level";
     out property <string> envelope-envelope1-section-label: "Envelope 1";
     out property <string> envelope-envelope2-section-label: "Envelope 2";
     out property <string> lfo-lfo1-section-label: "LFO 1";

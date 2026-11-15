@@ -17,6 +17,7 @@ pub struct FM {
     modulator: Box<dyn GenerateWave + Send + Sync>,
     modulation_amount: f32,
     modulation_ratio: f32,
+    modulator_mod_amount: f32,
 }
 
 impl FM {
@@ -29,6 +30,7 @@ impl FM {
             modulator: Box::new(Sine::new(sample_rate)),
             modulation_amount: DEFAULT_MODULATION_AMOUNT,
             modulation_ratio: DEFAULT_RATIO,
+            modulator_mod_amount: 0.0,
         }
     }
 }
@@ -38,13 +40,20 @@ impl GenerateWave for FM {
         &mut self,
         tone_frequency: f32,
         modulation1: Option<f32>,
-        _modulation2: Option<f32>,
+        modulation2: Option<f32>,
     ) -> f32 {
+        let modulator_modulation =
+            1.0 + (modulation2.unwrap_or_default() * self.modulator_mod_amount);
+
         let modulator =
             self.modulator
-                .next_sample(tone_frequency * self.modulation_ratio, modulation1, None);
-        let modulated_frequency = modulator.mul_add(self.modulation_amount, tone_frequency);
-        self.carrier.next_sample(modulated_frequency, None, None)
+                .next_sample(tone_frequency * self.modulation_ratio, None, None);
+        let modulated_frequency = modulator.mul_add(
+            self.modulation_amount * modulator_modulation,
+            tone_frequency,
+        );
+        self.carrier
+            .next_sample(modulated_frequency, modulation1, None)
     }
 
     fn set_shape_parameter1(&mut self, parameter: f32) {
@@ -63,6 +72,10 @@ impl GenerateWave for FM {
             let scaled_parameter = (parameter - RATIO_PARAMETER_CENTER_POINT) * 2.0;
             (scaled_parameter * RATIO_PARAMETER_MAX).round()
         }
+    }
+
+    fn set_shape_parameter3(&mut self, parameter: f32) {
+        self.modulator_mod_amount = parameter;
     }
 
     fn set_phase(&mut self, phase: f32) {

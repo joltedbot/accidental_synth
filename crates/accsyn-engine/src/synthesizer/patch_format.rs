@@ -192,6 +192,7 @@ fn create_oscillator_parameters(
         pitch_bend: PitchBend::new(parameters.pitch_bend),
         shape_parameter1: NormalizedValue::new(parameters.shape_parameter1),
         shape_parameter2: NormalizedValue::new(parameters.shape_parameter2),
+        shape_parameter3: NormalizedValue::new(parameters.shape_parameter3),
         wave_shape_index: AtomicU8::new(parameters.wave_shape_index),
         gate_flag: AtomicBool::new(false),
         key_sync_enabled: AtomicBool::new(parameters.key_sync_enabled),

@@ -77,12 +77,8 @@ impl SampleAndHold {
     }
 
     fn trigger_from_noise(&mut self, noise: f32) -> bool {
-        if noise.abs() > HIGH_THRESHOLD_BASE - self.range
+        noise.abs() > HIGH_THRESHOLD_BASE - self.range
             && self.previous.abs() <= LOW_THRESHOLD_BASE + self.range
-        {
-            return true;
-        }
-        false
     }
 }
 

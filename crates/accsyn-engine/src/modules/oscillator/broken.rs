@@ -78,8 +78,9 @@ impl GenerateWave for Broken {
         let internal_jank = f64::from(parameter);
         self.jank_amount = internal_jank.clamp(MIN_JANK, MAX_JANK);
     }
-
     fn set_shape_parameter2(&mut self, _parameter: f32) {}
+
+    fn set_shape_parameter3(&mut self, _parameter: f32) {}
 
     fn set_phase(&mut self, phase: f32) {
         self.phase = Some(f64::from(phase));

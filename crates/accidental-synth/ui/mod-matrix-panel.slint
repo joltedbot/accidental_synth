@@ -24,7 +24,11 @@ export struct ModMatrixValues {
     osc-pwm-source-index: int,
     sample-and-hold-input-source-index: int,
     sample-and-hold-clock-source-index: int,
-    sample-and-hold-speed: float
+    sample-and-hold-speed: float,
+    oscillator-sub-index: int,
+    oscillator-one-index: int,
+    oscillator-two-index: int,
+    oscillator-three-index: int,
 }
 
 export component ModMatrixPanel inherits Panel {
@@ -173,6 +177,58 @@ export component ModMatrixPanel inherits Panel {
                         drop-down-changed(source-index, name) => {
                             speed.enabled = name == "Noise";
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_SAMPLE_AND_HOLD_CLOCK_INDEX, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
+
+                    osc-sub := DropDownMenu {
+                        label: Theme.mod-matrix-dest-osc-sub;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: mod-matrix-values.oscillator-sub-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            speed.enabled = name == "Noise";
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_OSCILLATOR_SUB, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
+
+                    osc-1 := DropDownMenu {
+                        label: Theme.mod-matrix-dest-osc-1;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: mod-matrix-values.oscillator-one-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            speed.enabled = name == "Noise";
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_OSCILLATOR_ONE, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
+
+                    osc-2 := DropDownMenu {
+                        label: Theme.mod-matrix-dest-osc-2;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: mod-matrix-values.oscillator-two-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            speed.enabled = name == "Noise";
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_OSCILLATOR_TWO, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
+
+                    osc-3 := DropDownMenu {
+                        label: Theme.mod-matrix-dest-osc-3;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: mod-matrix-values.oscillator-three-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            speed.enabled = name == "Noise";
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_OSCILLATOR_THREE, source-index)
                         }
                     }
 

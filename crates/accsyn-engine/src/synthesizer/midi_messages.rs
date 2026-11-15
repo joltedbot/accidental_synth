@@ -3,7 +3,8 @@ use crate::synthesizer::midi_value_converters::scaled_velocity_from_normal_value
 use crate::synthesizer::set_parameters::{
     set_envelope_inverted, set_envelope_legato, set_oscillator_course_tune,
     set_oscillator_fine_tune, set_oscillator_pitch_envelope_amount,
-    set_oscillator_shape_parameter1, set_oscillator_shape_parameter2, set_oscillator_wave_shape,
+    set_oscillator_shape_parameter1, set_oscillator_shape_parameter2,
+    set_oscillator_shape_parameter3, set_oscillator_wave_shape,
 };
 use crate::synthesizer::{
     CurrentNote, KeyboardParameters, MidiGateEvent, MidiNoteEvent, ModuleParameters,
@@ -207,6 +208,22 @@ pub(crate) fn update_oscillator_shape(
     send_ui_update(
         ui_update_sender,
         UIUpdates::OscillatorWaveShape(oscillator_index as i32, i32::from(shape_index)),
+    );
+}
+
+pub(crate) fn update_oscillator_parameter_3(
+    module_parameters: &Arc<ModuleParameters>,
+    ui_update_sender: &Sender<UIUpdates>,
+    parameter3_value: f32,
+    oscillator_index: OscillatorIndex,
+) {
+    set_oscillator_shape_parameter3(
+        &module_parameters.oscillators[oscillator_index as usize],
+        parameter3_value,
+    );
+    send_ui_update(
+        ui_update_sender,
+        UIUpdates::OscillatorParameter3(oscillator_index as i32, parameter3_value),
     );
 }
 

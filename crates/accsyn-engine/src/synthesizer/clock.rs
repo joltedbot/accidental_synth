@@ -195,7 +195,7 @@ mod tests {
         let cases = [
             (60, Duration::from_millis(125)),
             (120, Duration::from_micros(62_500)),
-            (240, Duration::from_nanos(31_250_000)),
+            (240, Duration::from_micros(31_250)),
         ];
 
         for (bpm, expected) in cases {
@@ -229,7 +229,7 @@ mod tests {
         let cases = [
             (Duration::from_millis(125), 60),
             (Duration::from_micros(62_500), 120),
-            (Duration::from_nanos(31_250_000), 240),
+            (Duration::from_micros(31_250), 240),
         ];
 
         for (duration, expected) in cases {
@@ -291,8 +291,8 @@ mod tests {
         clock.start_internal_clock(&parameters);
 
         for tick in 0..3 {
-            let received = receiver.recv_timeout(RECEIVE_TIMEOUT);
-            assert_eq!(received, Ok(true), "tick {tick} was not received");
+            let receiver_result = receiver.recv_timeout(RECEIVE_TIMEOUT);
+            assert_eq!(receiver_result, Ok(true), "tick {tick} was not received");
         }
 
         // The first tick is sent immediately, so the third cannot arrive before two full periods.

@@ -21,10 +21,9 @@ use crate::synthesizer::set_parameters::{
     set_lfo_phase_reset, set_lfo_range, set_module_parameters_from_preset, set_oscillator_balance,
     set_oscillator_clip_boost, set_oscillator_course_tune, set_oscillator_fine_tune,
     set_oscillator_hard_sync, set_oscillator_key_sync, set_oscillator_level, set_oscillator_mute,
-    set_oscillator_pitch_envelope_amount, set_oscillator_polarity, set_oscillator_shape_parameter1,
-    set_oscillator_shape_parameter2, set_oscillator_soft_clip, set_output_balance,
-    set_output_level, set_output_mute, set_pitch_bend_range, set_portamento_enabled,
-    set_portamento_time, set_velocity_curve,
+    set_oscillator_pitch_envelope_amount, set_oscillator_polarity, set_oscillator_soft_clip,
+    set_output_balance, set_output_level, set_output_mute, set_pitch_bend_range,
+    set_portamento_enabled, set_portamento_time, set_velocity_curve,
 };
 use accsyn_core::casting::i32_to_u8_clamped;
 use accsyn_core::defaults::Defaults;
@@ -107,6 +106,22 @@ pub fn start_update_event_listener(
                             )) {
                                 log::error!(target: "synthesizer::event_listener", "Failed to send oscillator \
                                 Shape Parameter 2 Update to the UI: {e}");
+                            }
+
+                            let shape_parameter3 = WaveShape::parameter_default_for_index(
+                                WaveShape::from_index(i32_to_u8_clamped(clamped_wave_shape_index)),
+                            )
+                            .1;
+                            module_parameters.oscillators[idx]
+                                .shape_parameter3
+                                .store(shape_parameter3);
+
+                            if let Err(e) = ui_update_sender.send(UIUpdates::OscillatorParameter3(
+                                oscillator_index,
+                                shape_parameter3,
+                            )) {
+                                log::error!(target: "synthesizer::event_listener", "Failed to send oscillator \
+                                Shape Parameter 3 Update to the UI: {e}");
                             }
                         }
                         _ => {
@@ -197,10 +212,9 @@ pub fn start_update_event_listener(
                 SynthesizerUpdateEvents::Parameter1(oscillator_index, parameter) => {
                     match usize::try_from(oscillator_index) {
                         Ok(idx) if idx < module_parameters.oscillators.len() => {
-                            set_oscillator_shape_parameter1(
-                                &module_parameters.oscillators[idx],
-                                parameter,
-                            );
+                            module_parameters.oscillators[idx]
+                                .shape_parameter1
+                                .store(parameter);
 
                             if let Err(e) = ui_update_sender
                                 .send(UIUpdates::OscillatorParameter1(oscillator_index, parameter))
@@ -220,16 +234,37 @@ pub fn start_update_event_listener(
                 SynthesizerUpdateEvents::Parameter2(oscillator_index, parameter) => {
                     match usize::try_from(oscillator_index) {
                         Ok(idx) if idx < module_parameters.oscillators.len() => {
-                            set_oscillator_shape_parameter2(
-                                &module_parameters.oscillators[idx],
-                                parameter,
-                            );
+                            module_parameters.oscillators[idx]
+                                .shape_parameter2
+                                .store(parameter);
 
                             if let Err(e) = ui_update_sender
                                 .send(UIUpdates::OscillatorParameter2(oscillator_index, parameter))
                             {
                                 log::error!(target: "synthesizer::event_listener", "Failed to send oscillator shape \
                                 parameter 2 display value to the UI: {e}");
+                            }
+                        }
+                        _ => {
+                            log::warn!(
+                                target: "synthesizer::events",
+                                "start_update_event_listener(): Invalid oscillator index: {oscillator_index}"
+                            );
+                        }
+                    }
+                }
+                SynthesizerUpdateEvents::Parameter3(oscillator_index, parameter) => {
+                    match usize::try_from(oscillator_index) {
+                        Ok(idx) if idx < module_parameters.oscillators.len() => {
+                            module_parameters.oscillators[idx]
+                                .shape_parameter3
+                                .store(parameter);
+
+                            if let Err(e) = ui_update_sender
+                                .send(UIUpdates::OscillatorParameter3(oscillator_index, parameter))
+                            {
+                                log::error!(target: "synthesizer::event_listener", "Failed to send oscillator shape \
+                                parameter 3 display value to the UI: {e}");
                             }
                         }
                         _ => {
@@ -1442,7 +1477,7 @@ mod tests {
         let updates = drain_ui_updates_through_barrier(&event_sender, &ui_receiver);
         assert!(updates.is_empty(), "Unexpected UI updates: {updates:?}");
 
-        std::thread::sleep(note_interval);
+        thread::sleep(note_interval);
         event_sender
             .send(SynthesizerUpdateEvents::MidiThirtySecondNote)
             .unwrap();

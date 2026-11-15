@@ -94,6 +94,16 @@ pub fn process_midi_input_cc_values(
                 oscillator_index,
             );
         }
+        CC::SubOscillatorShapeParameter3(value) => {
+            let parameter3_value = normalize_midi_value(value);
+            let oscillator_index = OscillatorIndex::Sub;
+            midi_messages::update_oscillator_parameter_3(
+                module_parameters,
+                ui_update_sender,
+                parameter3_value,
+                oscillator_index,
+            );
+        }
         CC::Oscillator1ShapeParameter1(value) => {
             let parameter1_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::One;
@@ -111,6 +121,16 @@ pub fn process_midi_input_cc_values(
                 module_parameters,
                 ui_update_sender,
                 parameter2_value,
+                oscillator_index,
+            );
+        }
+        CC::Oscillator1ShapeParameter3(value) => {
+            let parameter3_value = normalize_midi_value(value);
+            let oscillator_index = OscillatorIndex::One;
+            midi_messages::update_oscillator_parameter_3(
+                module_parameters,
+                ui_update_sender,
+                parameter3_value,
                 oscillator_index,
             );
         }
@@ -134,6 +154,16 @@ pub fn process_midi_input_cc_values(
                 oscillator_index,
             );
         }
+        CC::Oscillator2ShapeParameter3(value) => {
+            let parameter3_value = normalize_midi_value(value);
+            let oscillator_index = OscillatorIndex::Two;
+            midi_messages::update_oscillator_parameter_3(
+                module_parameters,
+                ui_update_sender,
+                parameter3_value,
+                oscillator_index,
+            );
+        }
         CC::Oscillator3ShapeParameter1(value) => {
             let parameter1_value = normalize_midi_value(value);
             let oscillator_index = OscillatorIndex::Three;
@@ -151,6 +181,16 @@ pub fn process_midi_input_cc_values(
                 module_parameters,
                 ui_update_sender,
                 parameter2_value,
+                oscillator_index,
+            );
+        }
+        CC::Oscillator3ShapeParameter3(value) => {
+            let parameter3_value = normalize_midi_value(value);
+            let oscillator_index = OscillatorIndex::Three;
+            midi_messages::update_oscillator_parameter_3(
+                module_parameters,
+                ui_update_sender,
+                parameter3_value,
                 oscillator_index,
             );
         }
