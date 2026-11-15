@@ -89,12 +89,12 @@ The effects midi CC values are controlled by their own midi channel configuable 
 | 3         | Velocity Curve                          | N                 | Y                |                                                 |
 | 4         | Foot Controller (MSB)                   | N                 | N                |                                                 |
 | 5         | Pitch Bend Range                        | N                 | Y                |                                                 |
-| 6         |                                         | N                 | N                |                                                 |
+| 6         | Sub Oscillator Shape Parameter 3        | N                 | Y                |                                                 |
 | 7         | Master Volume                           | N                 | Y                |                                                 |
 | 8         | Mute                                    | N                 | Y                |                                                 |
-| 9         |                                         | N                 | N                |                                                 |
+| 9         | Oscillator 1 Shape Parameter 3          | N                 | Y                |                                                 |
 | 10        | Stereo Balance                          | N                 | Y                |                                                 |
-| 11        |                                         | N                 | N                |                                                 |
+| 11        | Oscillator 2 Shape Parameter 3          | N                 | Y                |                                                 |
 | 12        | Sub Oscillator Shape Parameter 1        | N                 | Y                |                                                 |
 | 13        | Sub Oscillator Shape Parameter 2        | N                 | Y                |                                                 |
 | 14        | Oscillator 1 Shape Parameter 1          | N                 | Y                |                                                 |
@@ -122,7 +122,7 @@ The effects midi CC values are controlled by their own midi channel configuable 
 | 36        | Envelope 1 Legato                       | N                 | Y                |                                                 |
 | 37        | Portamento Time                         | N                 | Y                |                                                 |
 | 38        | Oscillator Hard Sync                    | N                 | Y                |                                                 |
-| 39        |                                         | N                 | N                |                                                 |
+| 39        | Oscillator 3 Shape Parameter 3          | N                 | Y                |                                                 |
 | 40        | Sub Oscillator Shape                    | N                 | Y                |                                                 |
 | 41        | Oscillator 1 Shape                      | N                 | Y                |                                                 |
 | 42        | Oscillator 2 Shape                      | N                 | Y                |                                                 |
