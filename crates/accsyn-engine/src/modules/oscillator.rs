@@ -117,22 +117,22 @@ impl WaveShape {
 
     /// Return the Oscillator `WaveShape` Specific Parameter Defaults for a given `WaveShape`
     #[must_use]
-    pub fn parameter_default_for_index(wave_shape: Self) -> (f32, f32) {
+    pub fn parameter_default_for_index(wave_shape: Self) -> (f32, f32, f32) {
         let parameter_defaults = [
-            (0.0, 0.0), // Sine
-            (0.0, 0.0), // Triangle
-            (0.0, 0.0), // Square
-            (0.0, 0.0), // Saw
-            (0.5, 0.0), // Pulse
-            (0.0, 0.0), // Ramp
-            (0.1, 0.6), // SuperSaw
-            (0.0, 0.0), // AM
-            (0.0, 0.0), // FM
-            (0.5, 0.0), // PM
-            (0.5, 0.0), // Broken
-            (0.0, 0.0), // PD Event
-            (0.0, 0.0), // PD Odd
-            (0.0, 0.0), // Noise
+            (0.0, 0.0, 0.0), // Sine
+            (0.0, 0.0, 0.0), // Triangle
+            (0.0, 0.0, 0.0), // Square
+            (0.0, 0.0, 0.0), // Saw
+            (0.5, 0.0, 0.0), // Pulse
+            (0.0, 0.0, 0.0), // Ramp
+            (0.1, 0.6, 0.0), // SuperSaw
+            (0.0, 0.0, 0.0), // AM
+            (0.0, 0.0, 0.0), // FM
+            (0.5, 0.0, 0.0), // PM
+            (0.5, 0.0, 0.0), // Broken
+            (0.0, 0.0, 0.0), // PD Event
+            (0.0, 0.0, 0.0), // PD Odd
+            (0.0, 0.0, 0.0), // Noise
         ];
 
         parameter_defaults[wave_shape as usize]

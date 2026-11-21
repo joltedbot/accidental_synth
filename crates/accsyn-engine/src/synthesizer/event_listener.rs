@@ -111,7 +111,7 @@ pub fn start_update_event_listener(
                             let shape_parameter3 = WaveShape::parameter_default_for_index(
                                 WaveShape::from_index(i32_to_u8_clamped(clamped_wave_shape_index)),
                             )
-                            .1;
+                            .2;
                             module_parameters.oscillators[idx]
                                 .shape_parameter3
                                 .store(shape_parameter3);
