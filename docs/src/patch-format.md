@@ -35,21 +35,22 @@ Because these are TOML tables keyed by name rather than a JSON array, tables may
 
 One table per oscillator, keyed by name: `[oscillator.sub]`, `[oscillator.one]`, `[oscillator.two]`, `[oscillator.three]`.
 
-| Field | Type | Range | Description |
-|-------|------|-------|-------------|
-| `wave_shape_index` | integer | 0-13 | Waveform shape (see Waveforms table) |
-| `course_tune` | integer | -12 to +12 | Coarse pitch in semitones |
-| `fine_tune` | integer | -63 to +63 | Fine pitch in cents |
-| `clipper_boost` | integer | 0-30 | Clipper output boost in dB |
-| `shape_parameter1` | number | 0.0-1.0 | Waveform-dependent (e.g., pulse width, AM/FM depth) |
-| `shape_parameter2` | number | 0.0-1.0 | Waveform-dependent |
-| `pitch_bend` | integer | see below | Pitch bend offset in cents (see [Pitch Bend](#pitch-bend)) |
-| `portamento_enabled` | boolean | | Enable pitch glide between notes |
-| `portamento_time` | integer | 0-65535 | Glide duration in audio buffers |
-| `hard_sync_enabled` | boolean | | Enable hard sync to master oscillator |
-| `key_sync_enabled` | boolean | | Reset phase on each note |
-| `pitch_envelope_amount` | number | -1.0 to 1.0 | How much the source routed to `OscPitchEG` (by default Envelope 1) modulates this oscillator's pitch |
-| `vibrato_amount` | number | -1.0 to 1.0 | Vibrato depth for this oscillator. This is a [performance state field](#performance-state-fields): while playing, it is replaced by the source routed to `VibratoAmount` (by default the mod wheel). Leave at 0.0 and set `keyboard.mod_wheel_amount` instead |
+| Field                   | Type    | Range       | Description                                                                                                                                                                                                                                                   |
+|-------------------------|---------|-------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `wave_shape_index`      | integer | 0-13        | Waveform shape (see Waveforms table)                                                                                                                                                                                                                          |
+| `course_tune`           | integer | -12 to +12  | Coarse pitch in semitones                                                                                                                                                                                                                                     |
+| `fine_tune`             | integer | -63 to +63  | Fine pitch in cents                                                                                                                                                                                                                                           |
+| `clipper_boost`         | integer | 0-30        | Clipper output boost in dB                                                                                                                                                                                                                                    |
+| `shape_parameter1`      | number  | 0.0-1.0     | Wave Shape dependent. See the Waveforms table                                                                                                                                                                                                                 |
+| `shape_parameter2`      | number  | 0.0-1.0     | Wave Shape dependent. See the Waveforms table                                                                                                                                                                                                                 |
+| `shape_parameter3`      | number  | 0.0-1.0     | Wave Shape dependent. See the Waveforms table                                                                                                                                                                                                                 |
+| `pitch_bend`            | integer | see below   | Pitch bend offset in cents (see [Pitch Bend](#pitch-bend))                                                                                                                                                                                                    |
+| `portamento_enabled`    | boolean |             | Enable pitch glide between notes                                                                                                                                                                                                                              |
+| `portamento_time`       | integer | 0-65535     | Glide duration in audio buffers                                                                                                                                                                                                                               |
+| `hard_sync_enabled`     | boolean |             | Enable hard sync to master oscillator                                                                                                                                                                                                                         |
+| `key_sync_enabled`      | boolean |             | Reset phase on each note                                                                                                                                                                                                                                      |
+| `pitch_envelope_amount` | number  | -1.0 to 1.0 | How much the source routed to `OscPitchEG` (by default Envelope 1) modulates this oscillator's pitch                                                                                                                                                          |
+| `vibrato_amount`        | number  | -1.0 to 1.0 | Vibrato depth for this oscillator. This is a [performance state field](#performance-state-fields): while playing, it is replaced by the source routed to `VibratoAmount` (by default the mod wheel). Leave at 0.0 and set `keyboard.mod_wheel_amount` instead |
 
 ### Example Oscillator
 
@@ -60,6 +61,7 @@ course_tune = 0
 pitch_bend = 0
 shape_parameter1 = 0.0
 shape_parameter2 = 0.0
+shape_parameter3 = 0.0
 wave_shape_index = 3
 key_sync_enabled = false
 hard_sync_enabled = false
@@ -74,13 +76,13 @@ vibrato_amount = 0.0
 
 Single filter table controlling the resonant lowpass filter.
 
-| Field                 | Type    | Range     | Description                                                   |
-|-----------------------|---------|-----------|-----------------------------------------------------------------|
-| `cutoff_frequency`    | number  | 20-16,800 | Filter cutoff in Hz                                           |
-| `filter_poles`        | integer | 1-4       | Number of filter poles (1 = 6 dB/oct, 2 = 12, 3 = 18, 4 = 24) |
-| `resonance`           | number  | 0.0-0.90  | Filter resonance (peak at cutoff)                             |
-| `key_tracking_amount` | number  | 0.0-1.0   | Bipolar key tracking (see [Key Tracking](#key-tracking))      |
-| `cutoff_modulation_amount` | number | 0.0-1.0 | How strongly the source routed to `FilterCutoff` (by default LFO 1) moves the cutoff. 0.0 = no effect; 0.5 moves it by up to half the cutoff frequency |
+| Field                      | Type    | Range     | Description                                                                                                                                            |
+|----------------------------|---------|-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `cutoff_frequency`         | number  | 20-16,800 | Filter cutoff in Hz                                                                                                                                    |
+| `filter_poles`             | integer | 1-4       | Number of filter poles (1 = 6 dB/oct, 2 = 12, 3 = 18, 4 = 24)                                                                                          |
+| `resonance`                | number  | 0.0-0.90  | Filter resonance (peak at cutoff)                                                                                                                      |
+| `key_tracking_amount`      | number  | 0.0-1.0   | Bipolar key tracking (see [Key Tracking](#key-tracking))                                                                                               |
+| `cutoff_modulation_amount` | number  | 0.0-1.0   | How strongly the source routed to `FilterCutoff` (by default LFO 1) moves the cutoff. 0.0 = no effect; 0.5 moves it by up to half the cutoff frequency |
 
 ### Example Filter
 
@@ -101,16 +103,16 @@ Each envelope is an ADSR (Attack, Decay, Sustain, Release) generator.
 
 `amp` and `filter` are the dedicated amplifier and filter envelopes. `envelope1` and `envelope2` are freely assignable modulation sources; by default `envelope1` is routed to oscillator pitch (`OscPitchEG`), where each oscillator's `pitch_envelope_amount` controls how much it is affected. `envelope2` is not routed anywhere by default. The `amount`, `is_inverted` and `legato_is_enabled` fields apply to every envelope, including when it drives pitch.
 
-| Field | Type | Range | Description |
-|-------|------|-------|-------------|
-| `amount` | number | 0.0-1.0 | Modulation depth (envelope intensity) |
-| `attack_ms` | integer | 1-5000 | Attack time in milliseconds |
-| `decay_ms` | integer | 10-5000 | Decay time in milliseconds |
-| `sustain_level` | number | 0.0-1.0 | Sustain level after decay |
-| `release_ms` | integer | 10-10000 | Release time in milliseconds |
-| `is_inverted` | boolean | | Invert the envelope output |
-| `legato_is_enabled` | boolean | | Legato mode: a note played while the envelope is already running does not retrigger it. Defaults to false if omitted |
-| `sustain_pedal` | boolean | | [Performance state](#performance-state-fields) — leave as false |
+| Field               | Type    | Range    | Description                                                                                                          |
+|---------------------|---------|----------|----------------------------------------------------------------------------------------------------------------------|
+| `amount`            | number  | 0.0-1.0  | Modulation depth (envelope intensity)                                                                                |
+| `attack_ms`         | integer | 1-5000   | Attack time in milliseconds                                                                                          |
+| `decay_ms`          | integer | 10-5000  | Decay time in milliseconds                                                                                           |
+| `sustain_level`     | number  | 0.0-1.0  | Sustain level after decay                                                                                            |
+| `release_ms`        | integer | 10-10000 | Release time in milliseconds                                                                                         |
+| `is_inverted`       | boolean |          | Invert the envelope output                                                                                           |
+| `legato_is_enabled` | boolean |          | Legato mode: a note played while the envelope is already running does not retrigger it. Defaults to false if omitted |
+| `sustain_pedal`     | boolean |          | [Performance state](#performance-state-fields) — leave as false                                                      |
 
 ### Example Envelope
 
@@ -142,7 +144,7 @@ Low-frequency oscillators provide modulation sources for other parameters. `vibr
 | `clock_synced`        | boolean |              | When true, rate is determined by `thirty_second_notes` instead of `frequency`                                                                                            |
 | `thirty_second_notes` | integer | 1–128        | Rate in 32nd note subdivisions when `clock_synced` is true (e.g. 32 = one note per bar in 4/4)                                                                           |
 | `key_synced`          | boolean |              | When true, LFO phase resets on MIDI note-on. If `clock_synced` is also true, the reset waits for the next 32nd-note trigger after the key press so the LFO stays on beat |
-| `synced_frequency`    | number  |              | [Performance state](#performance-state-fields) — computed at runtime from the active clock's BPM and `thirty_second_notes`; leave as 0.5                                                  |
+| `synced_frequency`    | number  |              | [Performance state](#performance-state-fields) — computed at runtime from the active clock's BPM and `thirty_second_notes`; leave as 0.5                                 |
 
 ### Example LFO
 
@@ -177,7 +179,7 @@ SampleAndHoldInput = "Lfo2"
 SampleAndHoldClock = "Noise"
 ```
 
-The example above is the default set of routes and is what `init.toml` uses.
+The example above is the default set of routes and is what `init.toml` uses. The four `QuadMixerInput*` destinations have no default source, so they are left out; add for example `QuadMixerInputOne = "Lfo1"` to modulate oscillator one's level.
 
 The `[mod_matrix]` table itself also holds `sandh_speed`, the Sample and Hold **Noise Clock Speed** (normalized 0.0–1.0, shipped patches use `0.5`). It only has an effect when the `SampleAndHoldClock` source is `"Noise"`.
 
@@ -188,18 +190,22 @@ sandh_speed = 0.5
 
 ### Destinations
 
-| Destination       | What it controls                                                                                                  |
-|-------------------|-------------------------------------------------------------------------------------------------------------------|
-| `Amplifier`       | The output amplifier level. Fixed in the UI to `AmpEnvelope`                                          |
-| `FilterCutoffEG`  | The filter cutoff envelope. Fixed in the UI to `FilterEnvelope`                                                             |
-| `FilterCutoff`    | Cutoff modulation, layered on top of the cutoff envelope and scaled by `filter.cutoff_modulation_amount`          |
-| `Vibrato`         | Oscillator pitch modulation Fixed in the UI to `VibratoLfo`                                                              |
-| `VibratoAmount`   | How much of the `Vibrato` source is applied to oscillator pitch                                                   |
-| `OscPitchEG`      | The oscillator pitch envelope, scaled per oscillator by `pitch_envelope_amount`                                   |
-| `OscClipperBoost` | Extra oscillator clipper boost on top of `clipper_boost`                                                          |
-| `OscShapeSpecific`| Wave shape specific modulation, for example pulse width modulation (PWM) for the Pulse shape                      |
-| `SampleAndHoldInput` | The source whose value the Sample and Hold samples                                                             |
-| `SampleAndHoldClock` | The source that triggers each sample. `Noise` uses its own speed (`sandh_speed`); other sources trigger on the leading edge of their wave |
+| Destination           | What it controls                                                                                                                                    |
+|-----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Amplifier`           | The output amplifier level. Fixed in the UI to `AmpEnvelope`                                                                                        |
+| `FilterCutoffEG`      | The filter cutoff envelope. Fixed in the UI to `FilterEnvelope`                                                                                     |
+| `FilterCutoff`        | Cutoff modulation, layered on top of the cutoff envelope and scaled by `filter.cutoff_modulation_amount`                                            |
+| `Vibrato`             | Oscillator pitch modulation Fixed in the UI to `VibratoLfo`                                                                                         |
+| `VibratoAmount`       | How much of the `Vibrato` source is applied to oscillator pitch                                                                                     |
+| `OscPitchEG`          | The oscillator pitch envelope, scaled per oscillator by `pitch_envelope_amount`                                                                     |
+| `OscClipperBoost`     | Extra oscillator clipper boost on top of `clipper_boost`                                                                                            |
+| `OscShapeSpecific`    | Wave shape specific modulation, used by Pulse (PWM, scaled by `shape_parameter2`), AM and FM (scaled by `shape_parameter3`); other shapes ignore it |
+| `SampleAndHoldInput`  | The source whose value the Sample and Hold samples                                                                                                  |
+| `SampleAndHoldClock`  | The source that triggers each sample. `Noise` uses its own speed (`sandh_speed`); other sources trigger on the leading edge of their wave           |
+| `QuadMixerInputSub`   | Modulates the sub oscillator's mixer level. It is effectively a per oscillator tremolo or secondary amp envelope control .                          |
+| `QuadMixerInputOne`   | The same, for oscillator `one`                                                                                                                      |
+| `QuadMixerInputTwo`   | The same, for oscillator `two`                                                                                                                      |
+| `QuadMixerInputThree` | The same, for oscillator `three`                                                                                                                    |
 
 ### Sources
 
@@ -390,12 +396,12 @@ Both oscillators and LFOs use the same waveform index table:
 | 1     | Triangle              | Triangular wave                                                                  |
 | 2     | Square                | 50% duty cycle square                                                            |
 | 3     | Saw                   | Rising sawtooth                                                                  |
-| 4     | Pulse                 | Pulse with duty cycle control (use shape_parameter1/wave_shape)                  |
+| 4     | Pulse                 | Pulse with duty cycle (`shape_parameter1`) and PWM amount (`shape_parameter2`)   |
 | 5     | Ramp                  | Falling sawtooth ramp                                                            |
-| 6     | Supersaw              | Detuned sawtooth stack                                                           |
-| 7     | AM                    | Amplitude modulation (shape_parameter1 controls depth)                           |
-| 8     | FM                    | Frequency modulation (shape_parameter1/2 control depth)                          |
-| 9     | PM                    | Phase modulation (shape_parameter1/2 control depth)                              |
+| 6     | Supersaw              | Detuned sawtooth stack (`shape_parameter1` detune, `shape_parameter2` voice blend) |
+| 7     | AM                    | Amplitude modulation (`shape_parameter1` amount, `shape_parameter2` ring mod amount, `shape_parameter3` modulator modulation) |
+| 8     | FM                    | Frequency modulation (`shape_parameter1` amount, `shape_parameter2` ratio, `shape_parameter3` modulator modulation) |
+| 9     | PM                    | Phase modulation (`shape_parameter1` controls the amount)                        |
 | 10    | Broken                | Deliberately glitchy/unstable oscillator (shape_parameter1 controls jank amount) |
 | 11    | Phase Distortion Even | Phase distortion synthesis with Even harmonics*                                  |
 | 12    | Phase Distortion Odd  | Phase distortion synthesis with Odd harmonics*                                   |
@@ -477,6 +483,7 @@ course_tune = -12
 pitch_bend = 0
 shape_parameter1 = 0
 shape_parameter2 = 0
+shape_parameter3 = 0
 wave_shape_index = 3
 key_sync_enabled = false
 hard_sync_enabled = false
@@ -492,6 +499,7 @@ course_tune = 0
 pitch_bend = 0
 shape_parameter1 = 0
 shape_parameter2 = 0
+shape_parameter3 = 0
 wave_shape_index = 3
 key_sync_enabled = false
 hard_sync_enabled = false
@@ -507,6 +515,7 @@ course_tune = 12
 pitch_bend = 0
 shape_parameter1 = 0
 shape_parameter2 = 0
+shape_parameter3 = 0
 wave_shape_index = 3
 key_sync_enabled = false
 hard_sync_enabled = false
@@ -522,6 +531,7 @@ course_tune = 0
 pitch_bend = 0
 shape_parameter1 = 0
 shape_parameter2 = 0
+shape_parameter3 = 0
 wave_shape_index = 0
 key_sync_enabled = false
 hard_sync_enabled = false

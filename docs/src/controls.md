@@ -25,39 +25,51 @@ Most controls should reset to the defaults for the patch you selected, or the in
 AccSyn has four oscillators: **Sub Oscillator**, **Oscillator 1**, **Oscillator 2**, and **Oscillator 3**. They are identical except that the sub 
 oscillator is pitched 1 octave below the played note. 
 
-| Control                   | Description                                                                                                     |
-|---------------------------|-----------------------------------------------------------------------------------------------------------------|
-| **Wave Shape**            | Selects the waveform. See the [Waveforms](#wave-shape) section below.                                            |
-| **Coarse Tune**           | Pitch offset in semitones (−12 to +12).                                                                         |
-| **Fine Tune**             | Pitch offset in cents (−63 to +63).                                                                             |
-| **Boost**                 | Per Osillator Clipper input boost (0–30db). Adds harmonic content and dirt before the signal reaches the mixer. |
+| Control                     | Description                                                                                                                |
+|-----------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| **Wave Shape**              | Selects the waveform. See the [Wave Shapes](#wave-shapes) section below.                                                   |
+| **Coarse Tune**             | Pitch offset in semitones (−12 to +12).                                                                                    |
+| **Fine Tune**               | Pitch offset in cents (−63 to +63).                                                                                        |
+| **Boost**                   | Per Osillator Clipper input boost (0–30db). Adds harmonic content and dirt before the signal reaches the mixer.            |
 | **Pitch Modulation Amount** | How much the source routed to **Oscillator Pitch Mod** (by default Envelope 1) moves this oscillator's pitch. +/- 1 octave |
-| **Shape Parameter 1**     | Waveform dependent.See the [Waveforms](#wave-shape) section below.                                               |
-| **Shape Parameter 2**     | Waveform dependent. See the [Waveforms](#wave-shape) section below.                                              |
+| **Shape Parameter 1**       | Waveform dependent.See the [Wave Shapes](#wave-shapes) section below.                                                      |
+| **Shape Parameter 2**       | Waveform dependent. See the [Wave Shapes](#wave-shapes) section below.                                                     |
+| **Shape Parameter 3**       | Waveform dependent. See the [Wave Shapes](#wave-shapes) section below.                                                     |
 
 The Oscillator boost is integral to the Oscillator and is totally separate from the Effects section Clipper.
 
-#### Wave Shape
+#### Wave Shapes
 
-| Index | Name                  | Shape Parameter 1 | Shape Parameter 2 | Notes                                           |
-|-------|-----------------------|-------------------|-------------------|-------------------------------------------------|
-| 0     | Sine                  | N/A               | N/A               |                                                 |
-| 1     | Triangle              | N/A               | N/A               |                                                 |
-| 2     | Square                | N/A               | N/A               |                                                 |
-| 3     | Saw                   | N/A               | N/A               | Rising sawtooth wave                            |
-| 4     | Pulse                 | Pulse Width       | N/A               | Width adjustable pulse                          |
-| 5     | Ramp                  | N/A               | N/A               | Falling sawtooth wave                           |
-| 6     | Supersaw              | Detune            | N/A               | 7 detunes Sawtooth waves                        |
-| 7     | AM/RM                 | Modulation Amount | Ring Mod Amount   | Morph between AM & Ring Mod                     |
-| 8     | FM                    | Modulation Amount | Ratio             | Bare Bones 2 Op FM                              |
-| 9     | PM                    | Modulation Amount | N/A               | Phase Modulation                                |
-| 10    | Broken                | How Broken?       | N/A               | Sort of self explanitory                        |
-| 11    | Phase Distortion Even | N/A               | N/A               | Phase Distoriton synthesis with even harmonics* |
-| 12    | Phase Distortion Odd  | N/A               | N/A               | Phase Distoriton synthesis with odd harmonics*  | 
-| 13    | Noise                 | N/A               | N/A               | N/A                                             |
+| Index | Name                  | Shape Parameter 1 | Shape Parameter 2 | Shape Parameter 3    | Notes                                           |
+|-------|-----------------------|-------------------|-------------------|----------------------|-------------------------------------------------|
+| 0     | Sine                  | N/A               | N/A               | N/A                  |                                                 |
+| 1     | Triangle              | N/A               | N/A               | N/A                  |                                                 |
+| 2     | Square                | N/A               | N/A               | N/A                  |                                                 |
+| 3     | Saw                   | N/A               | N/A               | N/A                  | Rising sawtooth wave                            |
+| 4     | Pulse                 | Pulse Width       | PWM Amount        | N/A                  | Width adjustable pulse                          |
+| 5     | Ramp                  | N/A               | N/A               | N/A                  | Falling sawtooth wave                           |
+| 6     | Supersaw              | Detune            | Voice Blend       | N/A                  | 7 detuned Sawtooth waves                        |
+| 7     | AM/RM                 | Amount            | Ring Mod Amount   | Modulator Modulation | Morph between AM & Ring Mod                     |
+| 8     | FM                    | Amount            | Ratio             | Modulator Modulation | Bare Bones 2 Op FM                              |
+| 9     | PM                    | Amount            | N/A               | N/A                  | Phase Modulation                                |
+| 10    | Broken                | How Broken?       | N/A               | N/A                  | Sort of self explanitory                        |
+| 11    | Phase Distortion Even | N/A               | N/A               | N/A                  | Phase Distoriton synthesis with even harmonics* |
+| 12    | Phase Distortion Odd  | N/A               | N/A               | N/A                  | Phase Distoriton synthesis with odd harmonics*  |
+| 13    | Noise                 | N/A               | N/A               | N/A                  | N/A                                             |
 
 *No not that kind of Phase Distortion. This is my own take on phase distortion and isn't intended to emulate a CZ or anything else. It is smooth
 yes full of harmonics.
+
+#### Wave Shape Specific Modulation
+
+The **Wave Shape Specific Modulation** destination on the [Mod Matrix tab](#mod-matrix-tab) is sent to all the oscillators. The effect it has, as 
+the name suggests, is wave shape dependent. The following wave shapes currently make use of it.
+
+| Shape | What the modulation source does                  | Amount Control Parameter                     |
+|-------|--------------------------------------------------|----------------------------------------------|
+| Pulse | Pulse width modulation (PWM).                    | **PWM Amount** (Shape Parameter 2)           |
+| AM/RM | Modulates the pitch of the modulator oscillator. | **Modulator Modulation** (Shape Parameter 3) |
+| FM    | Modulates the depth of the frequency modulation. | **Modulator Modulation** (Shape Parameter 3) |
 
 ---
 
@@ -93,13 +105,13 @@ and back up. Setting just the decay gives you the standard filter envelope low t
 Due to the interaction of the filter envelope sustain and the need for there to be somewhere for the cutoff to go I suggest starting with the 
 cutoff in the center and tune by ear from there. 
 
-| Control      | Description                   |
-|--------------|-------------------------------|
-| **Atk**      | Attack time in milliseconds.  |
-| **Dec**      | Decay time in milliseconds.   |
-| **Sus**      | Sustain level (0.0–1.0).      |
-| **Rel**      | Release time in milliseconds. |
-| **Inverted** | Inverts the envelope shape    |
+| Control      | Description                                   |
+|--------------|-----------------------------------------------|
+| **Atk**      | Attack time in milliseconds.                  |
+| **Dec**      | Decay time in milliseconds.                   |
+| **Sus**      | Sustain level (0.0–1.0).                      |
+| **Rel**      | Release time in milliseconds.                 |
+| **Inverted** | Inverts the envelope shape                    |
 | **Legato**   | Legato mode (see [Legato Mode](#legato-mode)) |
 
 #### Legato Mode
@@ -123,14 +135,14 @@ This modulates the cutoff frequency around (above and below) the current frequen
 An ADSR envelope to modulate the amplitude of the played notes over time. The inverted mode flips the envelope so that the 
 note starts at maximum amplitude and then the envelope lowers the amplitude and brings it back to full based on how you set it.
 
-| Control      | Description                                                                                                                |
-|--------------|----------------------------------------------------------------------------------------------------------------------------|
-| **Atk**      | Attack time in milliseconds.                                                                                               |
-| **Dec**      | Decay time in milliseconds.                                                                                                |
-| **Sus**      | Sustain level (0.0–1.0).                                                                                                   |
-| **Rel**      | Release time in milliseconds.                                                                                              |
-| **Inverted** | Inverts the envelope — amplitude starts at full and decreases on attack.                                                   |
-| **Legato**   | Legato mode (see [Legato Mode](#legato-mode))      |
+| Control      | Description                                                              |
+|--------------|--------------------------------------------------------------------------|
+| **Atk**      | Attack time in milliseconds.                                             |
+| **Dec**      | Decay time in milliseconds.                                              |
+| **Sus**      | Sustain level (0.0–1.0).                                                 |
+| **Rel**      | Release time in milliseconds.                                            |
+| **Inverted** | Inverts the envelope — amplitude starts at full and decreases on attack. |
+| **Legato**   | Legato mode (see [Legato Mode](#legato-mode))                            |
 
 ---
 
@@ -252,15 +264,22 @@ different combination of mod source and configuration of each source..
 
 ### Matrix
 
-| Destination                  | What it controls                                                                                                                       | Default source |
-|------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|----------------|
-| **Vibrato Amount**           | The amount our depth of modultion fpr the [Vibrato](#vibrato) LFO.                                                                     | Mod Wheel      |
-| **Filter Cutoff**            | Cutoff modulation layered on top of the Filter Envelope, scaled by the Filter **Mod Amount**.                                          | LFO 1          |
-| **Oscillator Pitch Mod**     | Oscillator pitch modulation, scaled per oscillator by **Pitch Modulation Amount**.                                                     | Envelope 1     |
-| **Oscillator Clipper Boost** | Extra boost into each oscillator's clipper, on top of the **Boost** control.                                                           | Aftertouch     |
-| **Pulse Width Modulation**   | The shape specific modulation for the oscillators. The Pulse wave shape uses it for PWM; see [Waveforms](#wave-shape).                 | LFO 2          |
-| **Sample and Hold Input**    | The modulation source that will be sampled to set the output modululation value                                                        | LFO 2          |
-| **Sample and Hold Clock**    | The clock source to trigger sampling the input. Noise has its own speed control. Others sample on the leading edge of their wave form. | Noise          |
+| Destination                        | What it controls                                                                                                                                                                                | Default source |
+|------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------|
+| **Vibrato Amount**                 | The amount our depth of modultion fpr the [Vibrato](#vibrato) LFO.                                                                                                                              | Mod Wheel      |
+| **Filter Cutoff**                  | Cutoff modulation layered on top of the Filter Envelope, scaled by the Filter **Mod Amount**.                                                                                                   | LFO 1          |
+| **Oscillator Pitch Mod**           | Oscillator pitch modulation, scaled per oscillator by **Pitch Modulation Amount**.                                                                                                              | Envelope 1     |
+| **Oscillator Clipper Boost**       | Extra boost into each oscillator's clipper, on top of the **Boost** control.                                                                                                                    | Aftertouch     |
+| **Wave Shape Specific Modulation** | Modulation that each oscillator's wave shape uses in its own way: PWM for Pulse, modulator modulation for AM/RM and FM. See [Wave Shape Specific Modulation](#wave-shapes-specific-modulation). | LFO 2          |
+| **Sample and Hold Input**          | The modulation source that will be sampled to set the output modululation value                                                                                                                 | LFO 2          |
+| **Sample and Hold Clock**          | The clock source to trigger sampling the input. Noise has its own speed control. Others sample on the leading edge of their wave form.                                                          | Noise          |
+| **Sub Oscillator Level**           | Modulates the Sub Oscillator's level in the mixer, on top of its mixer **Level**. With no source the level is unchanged.                                                                        | None           |
+| **Oscillator 1 Level**             | As above, for Oscillator 1.                                                                                                                                                                     | None           |
+| **Oscillator 2 Level**             | As above, for Oscillator 2.                                                                                                                                                                     | None           |
+| **Oscillator 3 Level**             | As above, for Oscillator 3.                                                                                                                                                                     | None           |
+
+The Oscillator Level destinations multiply the oscillator's level by the source value, so a uni-polar source such as an envelope or LFO set to
+a 0 to 1 range fades the oscillator in and out. A bi-polar source swings the level negative, which inverts the oscillator's polarity.
 
 The amplifier and filter envelopes, and the vibrato lfo, are handled as part of the matrix internally but with fixed sources in the UI.
 They can be changed in the patch file, see [Patch Format](./patch-format.md#modulation-matrix).
