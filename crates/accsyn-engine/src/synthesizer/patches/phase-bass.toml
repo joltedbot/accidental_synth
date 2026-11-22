@@ -92,8 +92,8 @@ balance = 0.0
 is_muted = false
 
 [filter]
-cutoff_frequency = 19999.992
-resonance = 0.0
+cutoff_frequency = 2240.0532
+resonance = 0.6296325
 filter_poles = 2
 key_tracking_amount = 0.5
 cutoff_modulation_amount = 0.0
@@ -168,12 +168,28 @@ range = 2.0
 phase = 0.0
 wave_shape = 0
 
+[mod_matrix]
+sandh_speed = 0.5
+
+[mod_matrix.routes]
+None = "None"
+Amplifier = "AmpEnvelope"
+FilterCutoffEG = "FilterEnvelope"
+FilterCutoff = "Lfo1"
+Vibrato = "VibratoLfo"
+VibratoAmount = "ModWheel"
+OscPitchEG = "Envelope1"
+OscClipperBoost = "Aftertouch"
+OscShapeSpecific = "Lfo2"
+SampleAndHoldInput = "Lfo2"
+SampleAndHoldClock = "Noise"
+
 [effect.saturation]
 is_enabled = true
 parameters = [
     0.16666667,
     1.0,
-    0.24033628,
+    0.24006453,
     0.0,
 ]
 
@@ -302,18 +318,3 @@ parameters = [
     0.0,
     0.0,
 ]
-
-[mod_matrix]
-sandh_speed = 0.5
-
-[mod_matrix.routes]
-Amplifier = "AmpEnvelope"
-FilterCutoffEG = "FilterEnvelope"
-FilterCutoff = "Lfo1"
-Vibrato = "VibratoLfo"
-VibratoAmount = "ModWheel"
-OscPitchEG = "Envelope1"
-OscClipperBoost = "Aftertouch"
-OscShapeSpecific = "Lfo2"
-SampleAndHoldInput = "Lfo2"
-SampleAndHoldClock = "Noise"

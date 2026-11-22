@@ -59,7 +59,7 @@ pitch_envelope_amount = 0.0
 vibrato_amount = 0.0
 
 [keyboard]
-mod_wheel_amount = 1.0
+mod_wheel_amount = 0.0
 aftertouch_amount = 0.0
 velocity_curve = 0.0
 polarity_flipped = false

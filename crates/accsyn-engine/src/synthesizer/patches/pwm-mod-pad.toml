@@ -1,0 +1,320 @@
+[oscillator.sub]
+fine_tune = -5
+course_tune = 7
+pitch_bend = 0
+shape_parameter1 = 0.49979618
+shape_parameter2 = 0.4974015
+wave_shape_index = 4
+key_sync_enabled = false
+hard_sync_enabled = false
+portamento_enabled = false
+portamento_time = 7
+clipper_boost = 0
+pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
+
+[oscillator.one]
+fine_tune = 5
+course_tune = 0
+pitch_bend = 0
+shape_parameter1 = 0.5
+shape_parameter2 = 0.24660327
+wave_shape_index = 4
+key_sync_enabled = false
+hard_sync_enabled = false
+portamento_enabled = false
+portamento_time = 7
+clipper_boost = 0
+pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
+
+[oscillator.two]
+fine_tune = -8
+course_tune = 3
+pitch_bend = 0
+shape_parameter1 = 0.5
+shape_parameter2 = 0.5028363
+wave_shape_index = 4
+key_sync_enabled = false
+hard_sync_enabled = false
+portamento_enabled = false
+portamento_time = 7
+clipper_boost = 0
+pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
+
+[oscillator.three]
+fine_tune = 8
+course_tune = 7
+pitch_bend = 0
+shape_parameter1 = 0.5
+shape_parameter2 = 0.7451596
+wave_shape_index = 4
+key_sync_enabled = false
+hard_sync_enabled = false
+portamento_enabled = false
+portamento_time = 7
+clipper_boost = 0
+pitch_envelope_amount = 0.0
+vibrato_amount = 0.0
+
+[keyboard]
+mod_wheel_amount = 0.0
+aftertouch_amount = 0.0
+velocity_curve = 1.0
+polarity_flipped = false
+pitch_bend_range = 12
+
+[mixer.output]
+level = 0.3224686
+balance = 0.0
+is_muted = false
+soft_clip_is_enabled = true
+
+[mixer.oscillator.sub]
+level = 0.9831187
+balance = 0.0
+is_muted = false
+
+[mixer.oscillator.one]
+level = 1.0
+balance = 0.0
+is_muted = false
+
+[mixer.oscillator.two]
+level = 1.0
+balance = 0.0
+is_muted = false
+
+[mixer.oscillator.three]
+level = 1.0
+balance = 0.0
+is_muted = false
+
+[filter]
+cutoff_frequency = 3086.8423
+resonance = 0.19490944
+filter_poles = 3
+key_tracking_amount = 0.5
+cutoff_modulation_amount = 0.5105168
+
+[envelope.amp]
+attack_ms = 495
+decay_ms = 5000
+release_ms = 779
+sustain_level = 0.3498264
+amount = 1.0
+sustain_pedal = false
+is_inverted = false
+legato_is_enabled = false
+
+[envelope.filter]
+attack_ms = 0
+decay_ms = 1020
+release_ms = 372
+sustain_level = 0.0
+amount = 0.84741586
+sustain_pedal = false
+is_inverted = true
+legato_is_enabled = false
+
+[envelope.envelope1]
+attack_ms = 1
+decay_ms = 121
+release_ms = 10
+sustain_level = 0.0
+amount = 1.0
+sustain_pedal = false
+is_inverted = false
+legato_is_enabled = false
+
+[envelope.envelope2]
+attack_ms = 1
+decay_ms = 121
+release_ms = 10
+sustain_level = 0.0
+amount = 1.0
+sustain_pedal = false
+is_inverted = false
+legato_is_enabled = false
+
+[lfo.vibrato]
+frequency = 3.151173
+thirty_second_notes = 192
+clock_synced = false
+key_synced = false
+center_value = 1.0
+range = 1.0
+phase = 0.0
+wave_shape = 0
+
+[lfo.lfo1]
+frequency = 0.9531181
+thirty_second_notes = 224
+clock_synced = true
+key_synced = false
+center_value = 0.089828014
+range = 2.0
+phase = 0.0
+wave_shape = 0
+
+[lfo.lfo2]
+frequency = 0.15892605
+thirty_second_notes = 384
+clock_synced = true
+key_synced = false
+center_value = 0.0
+range = 2.0
+phase = 0.0
+wave_shape = 0
+
+[mod_matrix]
+sandh_speed = 0.5
+
+[mod_matrix.routes]
+None = "None"
+Amplifier = "AmpEnvelope"
+FilterCutoffEG = "FilterEnvelope"
+FilterCutoff = "Lfo1"
+Vibrato = "VibratoLfo"
+VibratoAmount = "ModWheel"
+OscPitchEG = "Envelope1"
+OscClipperBoost = "Aftertouch"
+OscShapeSpecific = "Lfo2"
+SampleAndHoldInput = "Lfo2"
+SampleAndHoldClock = "Noise"
+
+[effect.saturation]
+is_enabled = false
+parameters = [
+    0.8333333,
+    0.22758152,
+    0.46295857,
+    0.0,
+]
+
+[effect.compressor]
+is_enabled = false
+parameters = [
+    0.5235394,
+    0.41601563,
+    0.06285666,
+    0.36689878,
+]
+
+[effect.wavefolder]
+is_enabled = false
+parameters = [
+    0.279161,
+    0.0,
+    0.0,
+    0.0,
+]
+
+[effect.bitcrusher]
+is_enabled = false
+parameters = [
+    0.0,
+    0.710411,
+    1.0,
+    0.0,
+]
+
+[effect.clipper]
+is_enabled = false
+parameters = [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+]
+
+[effect.gate]
+is_enabled = false
+parameters = [
+    0.0069293478,
+    1.0,
+    1.0,
+    0.0,
+]
+
+[effect.rectifier]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.chorus]
+is_enabled = true
+parameters = [
+    0.5526834,
+    0.12787025,
+    0.61265284,
+    0.36171874,
+]
+
+[effect.flanger]
+is_enabled = true
+parameters = [
+    0.6507643,
+    0.080451764,
+    0.5,
+    0.5,
+]
+
+[effect.phaser]
+is_enabled = true
+parameters = [
+    0.18121603,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.autopan]
+is_enabled = false
+parameters = [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+]
+
+[effect.tremolo]
+is_enabled = true
+parameters = [
+    0.39410666,
+    0.26548913,
+    0.0,
+    0.0,
+]
+
+[effect.delay]
+is_enabled = false
+parameters = [
+    0.5,
+    0.5,
+    0.5,
+    0.0,
+]
+
+[effect.reverb]
+is_enabled = true
+parameters = [
+    0.59712976,
+    0.7237092,
+    0.53296536,
+    0.0,
+]
+
+[effect.filter]
+is_enabled = true
+parameters = [
+    0.20482337,
+    0.7965693,
+    0.33333334,
+    0.0,
+]
