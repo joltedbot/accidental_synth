@@ -188,7 +188,6 @@ export component ModMatrixPanel inherits Panel {
                         value-index: mod-matrix-values.oscillator-sub-index;
                         dropdown-width: Theme.mod-matrix-panel-widget-width;
                         drop-down-changed(source-index, name) => {
-                            speed.enabled = name == "Noise";
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_OSCILLATOR_SUB, source-index)
                         }
                     }
@@ -201,7 +200,6 @@ export component ModMatrixPanel inherits Panel {
                         value-index: mod-matrix-values.oscillator-one-index;
                         dropdown-width: Theme.mod-matrix-panel-widget-width;
                         drop-down-changed(source-index, name) => {
-                            speed.enabled = name == "Noise";
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_OSCILLATOR_ONE, source-index)
                         }
                     }
@@ -214,7 +212,6 @@ export component ModMatrixPanel inherits Panel {
                         value-index: mod-matrix-values.oscillator-two-index;
                         dropdown-width: Theme.mod-matrix-panel-widget-width;
                         drop-down-changed(source-index, name) => {
-                            speed.enabled = name == "Noise";
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_OSCILLATOR_TWO, source-index)
                         }
                     }
@@ -227,7 +224,6 @@ export component ModMatrixPanel inherits Panel {
                         value-index: mod-matrix-values.oscillator-three-index;
                         dropdown-width: Theme.mod-matrix-panel-widget-width;
                         drop-down-changed(source-index, name) => {
-                            speed.enabled = name == "Noise";
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_OSCILLATOR_THREE, source-index)
                         }
                     }
