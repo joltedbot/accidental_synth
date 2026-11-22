@@ -187,7 +187,7 @@ pub struct OscillatorParameters {
     /// Pitch Envelope Amount
     pub pitch_envelope_amount: BiPolarNormalizedValue,
     /// Pitch Modulation (Vibrato) Amount
-    pub vibrato_amount: BiPolarNormalizedValue,
+    pub vibrato_amount: NormalizedValue,
 }
 
 impl OscillatorParameters {
@@ -241,7 +241,7 @@ impl Default for OscillatorParameters {
             portamento_time: PortamentoBuffers::new(DEFAULT_PORTAMENTO_TIME_IN_BUFFERS),
             clipper_boost: AtomicU8::new(0),
             pitch_envelope_amount: BiPolarNormalizedValue::default(),
-            vibrato_amount: BiPolarNormalizedValue::default(),
+            vibrato_amount: NormalizedValue::default(),
         }
     }
 }

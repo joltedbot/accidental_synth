@@ -201,7 +201,7 @@ fn create_oscillator_parameters(
         portamento_time: PortamentoBuffers::new(parameters.portamento_time),
         clipper_boost: AtomicU8::new(parameters.clipper_boost),
         pitch_envelope_amount: BiPolarNormalizedValue::new(parameters.pitch_envelope_amount),
-        vibrato_amount: BiPolarNormalizedValue::new(parameters.vibrato_amount),
+        vibrato_amount: NormalizedValue::new(parameters.vibrato_amount),
     }
 }
 
