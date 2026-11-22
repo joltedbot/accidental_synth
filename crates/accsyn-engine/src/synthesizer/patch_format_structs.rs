@@ -49,7 +49,7 @@ impl PatchOscillator {
             pitch_bend: oscillator.pitch_bend.load(),
             shape_parameter1: oscillator.shape_parameter1.load(),
             shape_parameter2: oscillator.shape_parameter2.load(),
-            shape_parameter3: oscillator.shape_parameter2.load(),
+            shape_parameter3: oscillator.shape_parameter3.load(),
             wave_shape_index: oscillator.wave_shape_index.load(Relaxed),
             key_sync_enabled: oscillator.key_sync_enabled.load(Relaxed),
             hard_sync_enabled: oscillator.hard_sync_enabled.load(Relaxed),
