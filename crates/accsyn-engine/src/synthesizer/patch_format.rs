@@ -536,6 +536,46 @@ mod tests {
         );
     }
 
+    #[test]
+    fn each_oscillator_shape_parameter_survives_a_snapshot_and_toml_round_trip() {
+        // Distinct values per parameter and per oscillator, so a parameter saved from (or loaded
+        // into) the wrong field cannot go unnoticed.
+        let source = parse_patch_str(
+            "[oscillator.sub]\nshape_parameter1 = 0.125\nshape_parameter2 = 0.25\nshape_parameter3 = 0.5\n\
+             [oscillator.one]\nshape_parameter1 = 0.75\nshape_parameter2 = 0.375\nshape_parameter3 = 0.625\n\
+             [oscillator.two]\nshape_parameter1 = 0.875\nshape_parameter2 = 0.0625\nshape_parameter3 = 0.1875\n\
+             [oscillator.three]\nshape_parameter1 = 0.3125\nshape_parameter2 = 0.4375\nshape_parameter3 = 0.9375\n",
+        )
+        .unwrap();
+
+        let snapshot = PatchSnapShot::new(&source);
+        let text = toml::to_string_pretty(&snapshot).unwrap();
+        let reparsed: PatchSnapShot = toml::from_str(&text).unwrap();
+        let from_snapshot = create_module_parameters(&snapshot);
+        let from_toml = create_module_parameters(&reparsed);
+
+        for (name, loaded) in [("snapshot", &from_snapshot), ("toml text", &from_toml)] {
+            for (position, expected) in source.oscillators.iter().enumerate() {
+                let actual = &loaded.oscillators[position];
+                assert_f32_eq(
+                    actual.shape_parameter1.load(),
+                    expected.shape_parameter1.load(),
+                    &format!("{name} oscillator {position} shape_parameter1"),
+                );
+                assert_f32_eq(
+                    actual.shape_parameter2.load(),
+                    expected.shape_parameter2.load(),
+                    &format!("{name} oscillator {position} shape_parameter2"),
+                );
+                assert_f32_eq(
+                    actual.shape_parameter3.load(),
+                    expected.shape_parameter3.load(),
+                    &format!("{name} oscillator {position} shape_parameter3"),
+                );
+            }
+        }
+    }
+
     // ---- #[serde(default)] resilience ----------------------------------------------
 
     #[test]
