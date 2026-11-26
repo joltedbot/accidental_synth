@@ -261,11 +261,54 @@ export component OscillatorSection inherits VerticalLayout {
     callback key-(bool);
     callback sustain-enabled(bool);
 
-    HorizontalLayout {
+    VerticalLayout {
         padding: Theme.global-panel-padding;
         spacing: Theme.global-panel-spacing;
 
-        porto-section := VerticalLayout {
+        alignment: space-evenly;
+        width: 250px;
+
+        toggles := VerticalLayout {
+            padding: Theme.global-panel-padding;
+            spacing: Theme.global-panel-spacing;
+            alignment: space-evenly;
+
+            HorizontalLayout {
+                padding: Theme.global-panel-padding;
+                spacing: 20px;
+                alignment: space-between;
+
+                key_sync := ToggleSwitch {
+                    label: Theme.osc-options-key-sync;
+                    checked: global-option-values.key-sync-is-enabled;
+                    toggle_switch_updated(is-enabled) => {
+                        key-(is-enabled);
+                    }
+                }
+
+                hard_sync := ToggleSwitch {
+                    label: Theme.osc-options-hard-sync;
+                    checked: global-option-values.hard-sync-is-enabled;
+                    toggle_switch_updated(is-enabled) => {
+                        hard-(is-enabled);
+                    }
+                }
+
+                Sustain := ToggleSwitch {
+                    label: Theme.osc-options-sustain;
+                    checked: global-option-values.sustain-is-enabled;
+                    toggle_switch_updated(is-enabled) => {
+                        sustain-enabled(is-enabled);
+                    }
+                }
+            }
+        }
+
+        HorizontalSpacer {
+            height: 10px;
+        }
+
+        porto-section := HorizontalLayout {
             padding: Theme.global-panel-padding;
             spacing: Theme.global-panel-spacing;
             alignment: space-evenly;
@@ -287,79 +330,34 @@ export component OscillatorSection inherits VerticalLayout {
             }
         }
 
-        VerticalSpacer { }
+        HorizontalSpacer {
+            height: 10px;
+        }
 
-        pitch-velocity-section := VerticalLayout {
-            alignment: space-evenly;
-            width: 250px;
+        HorizontalLayout {
+            padding: Theme.global-panel-padding;
+            spacing: Theme.global-panel-spacing;
+            alignment: space-between;
 
-            toggles := VerticalLayout {
-                padding: Theme.global-panel-padding;
-                spacing: Theme.global-panel-spacing;
-                alignment: space-evenly;
-
-                HorizontalLayout {
-                    padding: Theme.global-panel-padding;
-                    spacing: 20px;
-                    alignment: space-between;
-
-                    key_sync := ToggleSwitch {
-                        label: Theme.osc-options-key-sync;
-                        checked: global-option-values.key-sync-is-enabled;
-                        toggle_switch_updated(is-enabled) => {
-                            key-(is-enabled);
-                        }
-                    }
-
-                    hard_sync := ToggleSwitch {
-                        label: Theme.osc-options-hard-sync;
-                        checked: global-option-values.hard-sync-is-enabled;
-                        toggle_switch_updated(is-enabled) => {
-                            hard-(is-enabled);
-                        }
-                    }
-
-                    Sustain := ToggleSwitch {
-                        label: Theme.osc-options-sustain;
-                        checked: global-option-values.sustain-is-enabled;
-                        toggle_switch_updated(is-enabled) => {
-                            sustain-enabled(is-enabled);
-                        }
-                    }
+            pitch-bend := IntSpinBox {
+                label: Theme.osc-options-pitch-bend-range;
+                value: global-option-values.pitch-bend-range;
+                step: 1;
+                minimum: Constant.PITCH_BEND_MINIMUM;
+                maximum: Constant.PITCH_BEND_MAXIMUM;
+                spinbox-changed(range) => {
+                    pitch-bend-range-changed(range);
                 }
             }
 
-            HorizontalSpacer {
-                height: 10px;
-            }
-
-            HorizontalLayout {
-                padding: Theme.global-panel-padding;
-                spacing: Theme.global-panel-spacing;
-                alignment: space-between;
-
-                portomento := IntSpinBox {
-                    label: Theme.osc-options-pitch-bend-range;
-                    value: global-option-values.pitch-bend-range;
-                    step: 1;
-                    minimum: Constant.PITCH_BEND_MINIMUM;
-                    maximum: Constant.PITCH_BEND_MAXIMUM;
-                    spinbox-changed(range) => {
-                        pitch-bend-range-changed(range);
-                    }
-                }
-
-                CenteredParameterSlider {
-                    label: Theme.osc-options-velocity-curve;
-                    value: global-option-values.velocity-curve-slope;
-                    centered-parameter-slider-changed(curve) => {
-                        velocity-curve-changed(curve);
-                    }
+            CenteredParameterSlider {
+                label: Theme.osc-options-velocity-curve;
+                value: global-option-values.velocity-curve-slope;
+                centered-parameter-slider-changed(curve) => {
+                    velocity-curve-changed(curve);
                 }
             }
         }
-
-        VerticalSpacer { }
     }
 }
 
@@ -526,7 +524,6 @@ export component GlobalPanel inherits Panel {
     callback osc-mixer-mute-update(int, bool);
 
     height: Theme.global-panel-height;
-    width: Theme.global-panel-width;
 
     HorizontalLayout {
         width: parent.width;
@@ -557,9 +554,9 @@ export component GlobalPanel inherits Panel {
 
         VerticalSpacer { }
 
-        VerticalLayout {
+        HorizontalLayout {
             alignment: start;
-            HorizontalLayout {
+            VerticalLayout {
                 alignment: space-evenly;
                 amp-section := AmpEnvelopeSection {
                     amp-envelope-values: amp-envelope-values;
@@ -583,7 +580,7 @@ export component GlobalPanel inherits Panel {
                     }
                 }
 
-                VerticalSpacer { }
+                HorizontalSpacer { }
 
                 vibrato-section := VibratoSection {
                     vibrato-lfo-values: vibrato-lfo-values;
@@ -611,37 +608,35 @@ export component GlobalPanel inherits Panel {
                 }
             }
 
-            HorizontalSpacer { }
+            VerticalSpacer { }
 
-            HorizontalLayout {
-                alignment: start;
+            osc-section := OscillatorSection {
+                global-option-values: global-options-values;
 
-                osc-section := OscillatorSection {
-                    global-option-values: global-options-values;
-
-                    portamento-enabled(is-enabled) => {
-                        portamento-enabled(is-enabled);
-                    }
-                    portamento-time-changed(milliseconds) => {
-                        portamento-time-changed(milliseconds);
-                    }
-                    pitch-bend-range-changed(range) => {
-                        pitch-bend-range-changed(range);
-                    }
-                    velocity-curve-changed(curve) => {
-                        velocity-curve-changed(curve);
-                    }
-                    hard-(is-enabled) => {
-                        hard-(is-enabled);
-                    }
-                    key-(is-enabled) => {
-                        key-(is-enabled);
-                    }
-                    sustain-enabled(is-enabled) => {
-                        sustain-enabled(is-enabled);
-                    }
+                portamento-enabled(is-enabled) => {
+                    portamento-enabled(is-enabled);
+                }
+                portamento-time-changed(milliseconds) => {
+                    portamento-time-changed(milliseconds);
+                }
+                pitch-bend-range-changed(range) => {
+                    pitch-bend-range-changed(range);
+                }
+                velocity-curve-changed(curve) => {
+                    velocity-curve-changed(curve);
+                }
+                hard-(is-enabled) => {
+                    hard-(is-enabled);
+                }
+                key-(is-enabled) => {
+                    key-(is-enabled);
+                }
+                sustain-enabled(is-enabled) => {
+                    sustain-enabled(is-enabled);
                 }
             }
+
+            VerticalSpacer { }
         }
     }
 }

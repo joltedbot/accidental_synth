@@ -62,7 +62,10 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
     ),
     ("Bright Lead*", include_str!("patches/bright-lead.toml")),
     ("Buzz Brass*", include_str!("patches/buzz-brass.toml")),
-    ("Canada Mod Keys*", include_str!("patches/canada-mod-keys.toml")),
+    (
+        "Canada Mod Keys*",
+        include_str!("patches/canada-mod-keys.toml"),
+    ),
     ("Celestial Pad*", include_str!("patches/celestial-pad.toml")),
     ("Chorus Organ*", include_str!("patches/chorus-organ.toml")),
     ("Deep Bass*", include_str!("patches/deep-bass.toml")),
@@ -70,7 +73,10 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
         "Degraded Phase Lead*",
         include_str!("patches/degraded-phase-lead.toml"),
     ),
-    ("Digital Breakdown Sequence*", include_str!("patches/digital-breakdown-sequence.toml")),
+    (
+        "Digital Breakdown Sequence*",
+        include_str!("patches/digital-breakdown-sequence.toml"),
+    ),
     (
         "Dirty Bass Echo*",
         include_str!("patches/dirty-bass-echo.toml"),
@@ -110,7 +116,10 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
     ("House Hits*", include_str!("patches/house-hits.toml")),
     ("Kick (Long)*", include_str!("patches/kick-long.toml")),
     ("Kick (Short)*", include_str!("patches/kick-short.toml")),
-    ("minor 7 Noise Arp*", include_str!("patches/m7-noise-arp.toml")),
+    (
+        "minor 7 Noise Arp*",
+        include_str!("patches/m7-noise-arp.toml"),
+    ),
     ("minor 7 Pad*", include_str!("patches/m7-pad.toml")),
     (
         "Major 6 Bounce*",
@@ -136,7 +145,10 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
     ),
     ("Plucky Bass*", include_str!("patches/plucky-bass.toml")),
     ("Plucky Keys*", include_str!("patches/plucky-keys.toml")),
-    ("Plucky PD Bass*", include_str!("patches/plucky-pd-bass.toml")),
+    (
+        "Plucky PD Bass*",
+        include_str!("patches/plucky-pd-bass.toml"),
+    ),
     ("Power Chords*", include_str!("patches/power-chords.toml")),
     ("PWM Mod Pad*", include_str!("patches/pwm-mod-pad.toml")),
     ("Rave Chord*", include_str!("patches/rave-chord.toml")),
@@ -172,7 +184,10 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
         include_str!("patches/triangles-and-claves.toml"),
     ),
     ("Turbulent Sub*", include_str!("patches/turbulent-sub.toml")),
-    ("Wah Swell Pulse Lead*", include_str!("patches/wah-swell-sulse-lead.toml")),
+    (
+        "Wah Swell Pulse Lead*",
+        include_str!("patches/wah-swell-sulse-lead.toml"),
+    ),
     (
         "Wandering Saws*",
         include_str!("patches/wandering-saws.toml"),

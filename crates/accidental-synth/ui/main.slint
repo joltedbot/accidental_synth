@@ -277,13 +277,11 @@ export component AccidentalSynth inherits Window {
                 height: parent.height;
                 Tab {
                     title: Theme.tab-title-oscillators;
-                    HorizontalLayout {
-
-                        VerticalLayout {
+                    VerticalLayout {
+                        HorizontalLayout {
                             oscillator-panel := OscillatorsPanel {
                                 oscillators: oscillator_values;
                                 fine-tune-cents: osc-fine-tune-cents;
-
                                 wave-shape-changed(oscillator, shape_index) => {
                                     osc-wave-shape-changed(oscillator, shape_index);
                                 }
@@ -310,16 +308,30 @@ export component AccidentalSynth inherits Window {
                                 }
                             }
 
-                            global-panel := GlobalPanel {
-                                output-mixer-values: output-mixer-values;
-                                oscillator-mixer-values: oscillator-mixer-values;
-                                amp-envelope-values: amp-envelope-values;
-                                envelope1-values: envelope1-values;
-                                vibrato-lfo-values: vibrato-lfo-values;
-                                vibrato-frequency-display: vibrato-frequency-display;
-                                vibrato-phase-display: vibrato-phase-display;
-                                global-options-values: global-options-values;
+                            filter-panel := FilterPanel {
+                                width: Theme.filter-panel-width;
+                                filter-cutoff-values: filter-cutoff-values;
+                                filter-options-values: filter-options-values;
+                                filter-envelope-values: filter-envelope-values;
 
+                                filter-cutoff-changed(frequency) => {
+                                    filter-cutoff-changed(frequency);
+                                }
+                                filter-resonance-changed(resonance) => {
+                                    filter-resonance-changed(resonance);
+                                }
+                                filter-poles-changed(poles) => {
+                                    filter-poles-changed(poles);
+                                }
+                                filter-key-tracking-changed(amount) => {
+                                    filter-key-tracking-changed(amount);
+                                }
+                                filter-envelope-amount-changed(amount) => {
+                                    filter-envelope-amount-changed(amount);
+                                }
+                                filter-mod-amount-changed(amount) => {
+                                    filter-mod-amount-changed(amount);
+                                }
                                 envelope-attack-changed(envelope_index, milliseconds) => {
                                     envelope-attack-changed(envelope_index, milliseconds);
                                 }
@@ -356,72 +368,20 @@ export component AccidentalSynth inherits Window {
                                 lfo-key-sync-enabled(lfo_index, is-enabled) => {
                                     lfo-key-sync-enabled(lfo_index, is-enabled);
                                 }
-                                portamento-enabled(is-enabled) => {
-                                    portamento-enabled(is-enabled);
-                                }
-                                portamento-time-changed(milliseconds) => {
-                                    portamento-time-changed(milliseconds);
-                                }
-                                pitch-bend-range-changed(range) => {
-                                    pitch-bend-range-changed(range);
-                                }
-                                velocity-curve-changed(curve) => {
-                                    velocity-curve-changed(curve);
-                                }
-                                hard-(is-enabled) => {
-                                    hard-sync-enabled(is-enabled);
-                                }
-                                key-(is-enabled) => {
-                                    key-sync-enabled(is-enabled);
-                                }
-                                sustain-enabled(is-enabled) => {
-                                    sustain-enabled(is-enabled);
-                                }
-                                output-balance-update(value) => {
-                                    output-balance-update(value);
-                                }
-                                output-level-update(value) => {
-                                    output-level-update(value);
-                                }
-                                output-mute-update(bool) => {
-                                    output-mute-update(bool);
-                                }
-                                osc-mixer-balance-update(oscillator, balance) => {
-                                    osc-mixer-balance-update(oscillator, balance);
-                                }
-                                osc-mixer-level-update(oscillator, level) => {
-                                    osc-mixer-level-update(oscillator, level);
-                                }
-                                osc-mixer-mute-update(oscillator, is_muted) => {
-                                    osc-mixer-mute-update(oscillator, is_muted);
-                                }
                             }
                         }
 
-                        filter-panel := FilterPanel {
-                            width: Theme.filter-panel-width;
-                            filter-cutoff-values: filter-cutoff-values;
-                            filter-options-values: filter-options-values;
-                            filter-envelope-values: filter-envelope-values;
+                        global-panel := GlobalPanel {
+                            width: Theme.window-width;
+                            output-mixer-values: output-mixer-values;
+                            oscillator-mixer-values: oscillator-mixer-values;
+                            amp-envelope-values: amp-envelope-values;
+                            envelope1-values: envelope1-values;
+                            vibrato-lfo-values: vibrato-lfo-values;
+                            vibrato-frequency-display: vibrato-frequency-display;
+                            vibrato-phase-display: vibrato-phase-display;
+                            global-options-values: global-options-values;
 
-                            filter-cutoff-changed(frequency) => {
-                                filter-cutoff-changed(frequency);
-                            }
-                            filter-resonance-changed(resonance) => {
-                                filter-resonance-changed(resonance);
-                            }
-                            filter-poles-changed(poles) => {
-                                filter-poles-changed(poles);
-                            }
-                            filter-key-tracking-changed(amount) => {
-                                filter-key-tracking-changed(amount);
-                            }
-                            filter-envelope-amount-changed(amount) => {
-                                filter-envelope-amount-changed(amount);
-                            }
-                            filter-mod-amount-changed(amount) => {
-                                filter-mod-amount-changed(amount);
-                            }
                             envelope-attack-changed(envelope_index, milliseconds) => {
                                 envelope-attack-changed(envelope_index, milliseconds);
                             }
@@ -457,6 +417,45 @@ export component AccidentalSynth inherits Window {
                             }
                             lfo-key-sync-enabled(lfo_index, is-enabled) => {
                                 lfo-key-sync-enabled(lfo_index, is-enabled);
+                            }
+                            portamento-enabled(is-enabled) => {
+                                portamento-enabled(is-enabled);
+                            }
+                            portamento-time-changed(milliseconds) => {
+                                portamento-time-changed(milliseconds);
+                            }
+                            pitch-bend-range-changed(range) => {
+                                pitch-bend-range-changed(range);
+                            }
+                            velocity-curve-changed(curve) => {
+                                velocity-curve-changed(curve);
+                            }
+                            hard-(is-enabled) => {
+                                hard-sync-enabled(is-enabled);
+                            }
+                            key-(is-enabled) => {
+                                key-sync-enabled(is-enabled);
+                            }
+                            sustain-enabled(is-enabled) => {
+                                sustain-enabled(is-enabled);
+                            }
+                            output-balance-update(value) => {
+                                output-balance-update(value);
+                            }
+                            output-level-update(value) => {
+                                output-level-update(value);
+                            }
+                            output-mute-update(bool) => {
+                                output-mute-update(bool);
+                            }
+                            osc-mixer-balance-update(oscillator, balance) => {
+                                osc-mixer-balance-update(oscillator, balance);
+                            }
+                            osc-mixer-level-update(oscillator, level) => {
+                                osc-mixer-level-update(oscillator, level);
+                            }
+                            osc-mixer-mute-update(oscillator, is_muted) => {
+                                osc-mixer-mute-update(oscillator, is_muted);
                             }
                         }
                     }
