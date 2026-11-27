@@ -64,6 +64,7 @@ use std::sync::atomic::Ordering::{Acquire, Relaxed, Release};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8};
 use strum::EnumCount as StrumEnumCount;
 use strum_macros::{EnumCount, EnumIter, FromRepr};
+use accsyn_core::casting::f32_to_u16_clamped;
 
 /// Index of the first available wave shape variant.
 pub const FIRST_WAVE_SHAPE_INDEX: u32 = 0;
@@ -253,6 +254,7 @@ struct Portamento {
     target_frequency: f32,
     increment: f32,
     recalculate_increment: bool,
+    time_mod_amount: Option<f32>,
 }
 
 impl Default for Portamento {
@@ -263,6 +265,7 @@ impl Default for Portamento {
             target_frequency: DEFAULT_NOTE_FREQUENCY,
             increment: 0.0,
             recalculate_increment: false,
+            time_mod_amount: None,
         }
     }
 }
@@ -547,7 +550,13 @@ impl Oscillator {
     }
 
     fn recalculate_portamento_increment(&mut self, new_frequency: f32) {
-        let increment = (new_frequency - self.tuning.frequency) / f32::from(self.portamento.time);
+        let portamento_time = if let Some(mod_time) = self.portamento.time_mod_amount {
+            let modified_portamento_time = f32::from(self.portamento.time) * (1.0 + mod_time);
+            f32_to_u16_clamped(modified_portamento_time)
+        }  else {
+            self.portamento.time
+        };
+        let increment = (new_frequency - self.tuning.frequency) / f32::from(portamento_time);
         self.portamento.increment = increment;
         self.portamento.target_frequency = new_frequency;
         self.portamento.recalculate_increment = false;
@@ -619,6 +628,12 @@ impl Oscillator {
     pub fn set_vibrato_amount(&mut self, vibrato_amount: f32) {
         self.vibrato_amount = vibrato_amount * VIBRATO_SCALING_FACTOR;
     }
+
+    /// Set the modulation value for the portamento time parameter
+    pub fn set_portamento_time_mod_amount(&mut self, portamento_time_mod_amount: Option<f32>) {
+        self.portamento.time_mod_amount = portamento_time_mod_amount;
+    }
+
 }
 
 fn get_wave_generator_from_wave_shape(

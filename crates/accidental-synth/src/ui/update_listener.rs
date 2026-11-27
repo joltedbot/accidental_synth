@@ -554,7 +554,8 @@ pub fn start_ui_update_listener(
                         | Destination::QuadMixerInputSub
                         | Destination::QuadMixerInputOne
                         | Destination::QuadMixerInputTwo
-                        | Destination::QuadMixerInputThree => {}
+                        | Destination::QuadMixerInputThree 
+                        | Destination::PortamentoTime => {}
                     }
 
                     set_mod_matrix_values(&ui_weak_thread, mod_matrix_values);

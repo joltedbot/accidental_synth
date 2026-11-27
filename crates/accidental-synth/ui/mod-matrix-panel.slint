@@ -29,6 +29,7 @@ export struct ModMatrixValues {
     oscillator-one-index: int,
     oscillator-two-index: int,
     oscillator-three-index: int,
+    portamento-time-index: int,
 }
 
 export component ModMatrixPanel inherits Panel {
@@ -144,6 +145,18 @@ export component ModMatrixPanel inherits Panel {
                         dropdown-width: Theme.mod-matrix-panel-widget-width;
                         drop-down-changed(source-index, name) => {
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTINATION_OSC_PWM_INDEX, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
+
+                    portomento := DropDownMenu {
+                        label: Theme.mod-matrix-dest-portamento-time;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: mod-matrix-values.portamento-time-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_PORTAMENTO_TIME, source-index)
                         }
                     }
 

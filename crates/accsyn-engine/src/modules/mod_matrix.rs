@@ -172,6 +172,8 @@ pub enum Destination {
     QuadMixerInputTwo,
     /// Oscillator Three Quad Mixer Input Level destination
     QuadMixerInputThree,
+    /// Portamento Time destination
+    PortamentoTime,
 }
 
 /// A single mapping of a modulation source to a destination

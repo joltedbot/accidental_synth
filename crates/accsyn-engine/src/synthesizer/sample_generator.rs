@@ -151,7 +151,6 @@ fn generate_audio_samples(
         modules
             .mod_matrix
             .set_parameters(&module_parameters.mod_matrix);
-
         modules
             .mod_matrix
             .set_mod_wheel(module_parameters.keyboard.mod_wheel_amount.load());
@@ -230,6 +229,10 @@ fn generate_audio_samples(
             .mod_matrix
             .source_from_destination(Destination::QuadMixerInputThree)
             .load(Relaxed);
+        let portamento_time_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::PortamentoTime)
+            .load(Relaxed);
 
         let output_level = module_parameters.mixer.level.load();
         let output_balance = module_parameters.mixer.balance.load();
@@ -268,11 +271,15 @@ fn generate_audio_samples(
                 .mod_matrix
                 .modulate(clipper_boost_source)
                 .unwrap_or_default();
+            
             for oscillator in &mut modules.oscillators {
                 oscillator.set_clipper_boost_modulation(clipper_boost_modulation);
             }
 
             let pwm_value = modules.mod_matrix.modulate(pwm_source);
+
+            let portamento_time_value = modules.mod_matrix.modulate(portamento_time_source);
+
             let vibrato_amount = modules
                 .mod_matrix
                 .modulate(vibrato_amount_source)
@@ -281,6 +288,7 @@ fn generate_audio_samples(
 
             for (index, input) in quad_mixer_inputs.iter_mut().enumerate() {
                 modules.oscillators[index].set_vibrato_amount(vibrato_amount);
+                modules.oscillators[index].set_portamento_time_mod_amount(portamento_time_value);
                 let pitch_envelope_amount = module_parameters.oscillators[index]
                     .pitch_envelope_amount
                     .load();
@@ -290,6 +298,7 @@ fn generate_audio_samples(
                     Some(pitch_envelope_value * pitch_envelope_amount),
                 );
             }
+
 
             // Any per-oscillator processing should happen before this stereo mix down
             let quad_mixer_modulation = [

@@ -522,6 +522,7 @@ fn slint_mod_matrix_values_from_ui_mod_matrix_parameters(
         oscillator_one_index: mod_matrix_values.oscillator_one_index,
         oscillator_two_index: mod_matrix_values.oscillator_two_index,
         oscillator_three_index: mod_matrix_values.oscillator_three_index,
+        portamento_time_index: mod_matrix_values.portamento_time_index,
     }
 }
 

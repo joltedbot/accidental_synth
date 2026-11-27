@@ -415,6 +415,7 @@ pub struct UIModMatrix {
     pub oscillator_one_index: i32,
     pub oscillator_two_index: i32,
     pub oscillator_three_index: i32,
+    pub portamento_time_index: i32
 }
 
 impl UIModMatrix {
@@ -453,6 +454,9 @@ impl UIModMatrix {
                 .load(Relaxed),
             oscillator_three_index: parameters
                 .source_from_destination(Destination::QuadMixerInputThree)
+                .load(Relaxed),
+            portamento_time_index: parameters
+                .source_from_destination(Destination::PortamentoTime)
                 .load(Relaxed),
         }
     }
