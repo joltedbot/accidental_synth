@@ -35,7 +35,7 @@ sure you know what you're doing first and why you have to do this little dance.
 Current:
 - Four-oscillator mono synth voice with multiple waveforms (sine, triangle, square, saw, pulse, ramp, supersaw, AM, FM, PM, Broken, phase distortion with even or odd harmonics, and noise); the supersaw offers detune and voice-blend controls
 - Resonant lowpass filter with key tracking, a dedicated envelope, and modulation from any matrix source
-- Modulation matrix: pick the source for vibrato, filter cutoff, oscillator pitch, oscillator clipper boost, and pulse width / shape modulation from velocity, mod wheel, aftertouch, or any LFO or envelope
+- Modulation matrix: pick the source for each modulation destination (vibrato depth, filter cutoff, oscillator pitch, oscillator clipper boost, pulse width / shape, portamento time, sample-and-hold input and clock, and per-oscillator levels) from velocity, mod wheel, aftertouch, any LFO or envelope, the sample and hold, or white noise
 - Four ADSR envelopes (amplitude, filter, and two freely assignable) and three LFOs (a dedicated vibrato LFO and two freely assignable, with adjustable center and range), each LFO with optional clock sync (internal clock or MIDI clock) and key sync
 - Audio effects, processed in series: saturation, compressor, wave folder, bit crusher, clipper, gate, rectifier, chorus, flanger, phaser, auto 
   pan, tremolo, delay, reverb, and a utility filter (multi-mode resonant state-variable filter)

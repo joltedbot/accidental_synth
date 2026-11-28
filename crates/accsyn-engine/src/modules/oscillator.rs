@@ -103,7 +103,7 @@ pub enum WaveShape {
     Broken,
     /// Phase Distortion with Even Harmonics
     PhaseDistortionEven,
-    /// /// Phase Distortion with Even Harmonics
+    /// Phase Distortion with Odd Harmonics
     PhaseDistortionOdd,
     /// White noise.
     Noise,

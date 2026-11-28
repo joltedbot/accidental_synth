@@ -179,7 +179,7 @@ SampleAndHoldInput = "Lfo2"
 SampleAndHoldClock = "Noise"
 ```
 
-The example above is the default set of routes and is what `init.toml` uses. The four `QuadMixerInput*` destinations have no default source, so they are left out; add for example `QuadMixerInputOne = "Lfo1"` to modulate oscillator one's level.
+The example above is the default set of routes and is what `init.toml` uses. The four `QuadMixerInput*` destinations and `PortamentoTime` have no default source, so they are left out; add for example `QuadMixerInputOne = "Lfo1"` to modulate oscillator one's level, or `PortamentoTime = "Aftertouch"` to modulate the pitch glide time.
 
 The `[mod_matrix]` table itself also holds `sandh_speed`, the Sample and Hold **Noise Clock Speed** (normalized 0.0–1.0, shipped patches use `0.5`). It only has an effect when the `SampleAndHoldClock` source is `"Noise"`.
 
@@ -206,6 +206,7 @@ sandh_speed = 0.5
 | `QuadMixerInputOne`   | The same, for oscillator `one`                                                                                                                      |
 | `QuadMixerInputTwo`   | The same, for oscillator `two`                                                                                                                      |
 | `QuadMixerInputThree` | The same, for oscillator `three`                                                                                                                    |
+| `PortamentoTime`      | Portamento glide time multiplied by `1 + source value` (positive lengthens, negative shortens), sampled at glide start; in-flight glides unaffected |
 
 ### Sources
 

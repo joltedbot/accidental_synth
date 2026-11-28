@@ -159,7 +159,7 @@ The effects midi CC values are controlled by their own midi channel configuable 
 | 73        | Amp Envelope Attack Time                | N                 | Y                |                                                 |
 | 74        | Filter Cutoff                           | N                 | Y                |                                                 |
 | 75        | Amp Envelope Decay Time                 | N                 | Y                |                                                 |
-| 76        | Vibrato Modulation Source               | N                 | Y                |                                                 |
+| 76        | Vibrato Amount Modulation Source        | N                 | Y                |                                                 |
 | 77        | Filter Cutoff Modulation Source         | N                 | Y                |                                                 |
 | 78        | Oscillator Pitch Modulation Source      | N                 | Y                |                                                 |
 | 79        | Amp Envelope Sustain Level              | N                 | Y                |                                                 |
@@ -237,7 +237,7 @@ The source is `floor(value / 127 × 12)`, so for example CC value 0 selects None
 
 | CC | Destination                                             |
 |----|---------------------------------------------------------|
-| 76 | Vibrato                                                 |
+| 76 | Vibrato Amount                                          |
 | 77 | Filter Cutoff                                           |
 | 78 | Oscillator Pitch Mod (default source Envelope 1)        |
 | 81 | Oscillator Clipper Boost                                |
@@ -245,5 +245,5 @@ The source is `floor(value / 127 × 12)`, so for example CC value 0 selects None
 | 83 | Sample and Hold Input (default source LFO 2)            |
 | 84 | Sample and Hold Clock (default source Noise)            |
 
-The Oscillator Level destinations (Sub, Oscillator 1–3) have no CC. Set their sources in the Mod Matrix tab.
+The Oscillator Level destinations (Sub, Oscillator 1–3) and the Portamento Time destination have no CC. Set their sources in the Mod Matrix tab.
 

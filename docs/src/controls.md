@@ -196,9 +196,9 @@ Global and per-oscillator performance settings.
 ### Vibrato
 
 The Vibrato section controls a dedicated LFO. The MIDI mod wheel (`CC#1`) sets the depth of its effect on the oscillators: the Mod Wheel is the 
-source routed to the `VibratoAmount` destination. That route is not shown on the Mod Matrix tab; it can be changed in the patch file (see 
-[Patch Format](./patch-format.md#modulation-matrix)). The source that supplies the Vibrato waveform itself is the **Vibrato** drop-down on the 
-[Mod Matrix tab](#mod-matrix-tab).
+source routed to the `VibratoAmount` destination — the **Vibrato Amount** drop-down on the [Mod Matrix tab](#mod-matrix-tab); it can also be changed 
+in the patch file (see [Patch Format](./patch-format.md#modulation-matrix)). The LFO that supplies the Vibrato waveform itself is edited in this 
+section; its route into the matrix (`Vibrato`) is fixed to `VibratoLfo` in the UI.
 
 With some exceptions noted in this table that LFO is applied to the pitch of the oscillator producing a Vibrato effect. Here is the effect it has 
 on each oscillator.
@@ -271,6 +271,7 @@ different combination of mod source and configuration of each source..
 | **Oscillator Pitch Mod**           | Oscillator pitch modulation, scaled per oscillator by **Pitch Modulation Amount**.                                                                                                              | Envelope 1     |
 | **Oscillator Clipper Boost**       | Extra boost into each oscillator's clipper, on top of the **Boost** control.                                                                                                                    | Aftertouch     |
 | **Wave Shape Specific Modulation** | Modulation that each oscillator's wave shape uses in its own way: PWM for Pulse, modulator modulation for AM/RM and FM. See [Wave Shape Specific Modulation](#wave-shapes-specific-modulation). | LFO 2          |
+| **Portamento Time**                | Modulates the portamento time parameter. It modulates around the time set in the Synth tab so bipolar modulation sources will increase and decreate the time.                                  | None           |
 | **Sample and Hold Input**          | The modulation source that will be sampled to set the output modululation value                                                                                                                 | LFO 2          |
 | **Sample and Hold Clock**          | The clock source to trigger sampling the input. Noise has its own speed control. Others sample on the leading edge of their wave form.                                                          | Noise          |
 | **Sub Oscillator Level**           | Modulates the Sub Oscillator's level in the mixer, on top of its mixer **Level**. With no source the level is unchanged.                                                                        | None           |
@@ -280,6 +281,10 @@ different combination of mod source and configuration of each source..
 
 The Oscillator Level destinations multiply the oscillator's level by the source value, so a uni-polar source such as an envelope or LFO set to
 a 0 to 1 range fades the oscillator in and out. A bi-polar source swings the level negative, which inverts the oscillator's polarity.
+
+The Portamento Time destination samples its source when a glide starts (note-on or pitch-bend retarget), so changing the source value does not 
+affect a glide already under way — the new value applies from the next glide. With no source the glide time is unchanged, and the destination only 
+has an effect while **Portamento** is enabled.
 
 The amplifier and filter envelopes, and the vibrato lfo, are handled as part of the matrix internally but with fixed sources in the UI.
 They can be changed in the patch file, see [Patch Format](./patch-format.md#modulation-matrix).
@@ -301,7 +306,7 @@ Available sources:
 | **Envelope 2**      | Assignable Envelope 2.                                                            |
 | **Sample and Hold** | Provides Random (noise clock) or cyclical (other clock sources) modulation values |
 | **Noise**           | Random White Noise                                                                |
-Each destination's source can also be changed over MIDI, see [MIDI Implementation](./midi-implementation.md).
+Most destinations' sources can also be changed over MIDI. The Oscillator Level and Portamento Time destinations have no CC, so set their sources in the Mod Matrix tab or in the patch file. See [MIDI Implementation](./midi-implementation.md).
 
 ### Modulation Sources
 
