@@ -9,7 +9,7 @@ pub struct AM {
     carrier: Box<dyn GenerateWave + Send + Sync>,
     modulator: Box<dyn GenerateWave + Send + Sync>,
     modulation_amount: f32,
-    modulator_mod_amount: f32,
+    ring_mod_modulation_amount: f32,
     ring_mod_amount: f32, // 1.0 is full ring modulation, 0.0 is proper AM
 }
 
@@ -22,7 +22,7 @@ impl AM {
             carrier: Box::new(Sine::new(sample_rate)),
             modulator: Box::new(Sine::new(sample_rate)),
             modulation_amount: DEFAULT_AMPLITUDE_MODULATION_AMOUNT,
-            modulator_mod_amount: 0.0,
+            ring_mod_modulation_amount: 0.0,
             ring_mod_amount: DEFAULT_RING_MOD_AMOUNT,
         }
     }
@@ -35,17 +35,14 @@ impl GenerateWave for AM {
         modulation1: Option<f32>,
         modulation2: Option<f32>,
     ) -> f32 {
-        let modulator_modulation =
-            modulation2.map(|modulation| 1.0 + (modulation * self.modulator_mod_amount));
-        let modulator = self.modulator.next_sample(
-            tone_frequency * self.modulation_amount,
-            modulator_modulation,
-            None,
-        );
+        let modulator =
+            self.modulator
+                .next_sample(tone_frequency * self.modulation_amount, None, None);
 
-        let am_amount = 1.0 - self.ring_mod_amount;
-        let gain = 1.0 / (1.0 + am_amount);
+        let ring_mod_modulation = self.ring_mod_modulation_amount * modulation2.unwrap_or_default();
+        let am_amount = 1.0 - (self.ring_mod_amount + ring_mod_modulation).clamp(0.0, 1.0);
         let am_tone_adjusted_modulator = modulator + am_amount;
+        let gain = 1.0 / (1.0 + am_amount);
 
         self.carrier.next_sample(tone_frequency, modulation1, None)
             * am_tone_adjusted_modulator
@@ -61,7 +58,7 @@ impl GenerateWave for AM {
     }
 
     fn set_shape_parameter3(&mut self, parameter: f32) {
-        self.modulator_mod_amount = parameter;
+        self.ring_mod_modulation_amount = parameter;
     }
 
     fn set_phase(&mut self, phase: f32) {

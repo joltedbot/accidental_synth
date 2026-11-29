@@ -415,7 +415,7 @@ pub struct UIModMatrix {
     pub oscillator_one_index: i32,
     pub oscillator_two_index: i32,
     pub oscillator_three_index: i32,
-    pub portamento_time_index: i32
+    pub portamento_time_index: i32,
 }
 
 impl UIModMatrix {

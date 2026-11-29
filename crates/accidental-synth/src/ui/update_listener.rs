@@ -554,7 +554,7 @@ pub fn start_ui_update_listener(
                         | Destination::QuadMixerInputSub
                         | Destination::QuadMixerInputOne
                         | Destination::QuadMixerInputTwo
-                        | Destination::QuadMixerInputThree 
+                        | Destination::QuadMixerInputThree
                         | Destination::PortamentoTime => {}
                     }
 

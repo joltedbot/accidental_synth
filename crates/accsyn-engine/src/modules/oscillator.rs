@@ -51,6 +51,7 @@ use self::triangle::Triangle;
 use crate::modules::oscillator::constants::{
     DEFAULT_HARD_SYNC_ENABLED, DEFAULT_PORTAMENTO_ENABLED, MAX_CLIP_BOOST,
 };
+use accsyn_core::casting::f32_to_u16_clamped;
 use accsyn_core::defaults::Defaults;
 use accsyn_core::math;
 use accsyn_core::math::{MIDI_DATA_BYTE_7BIT_MASK, dbfs_to_f32_sample, f32s_are_equal};
@@ -64,7 +65,6 @@ use std::sync::atomic::Ordering::{Acquire, Relaxed, Release};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8};
 use strum::EnumCount as StrumEnumCount;
 use strum_macros::{EnumCount, EnumIter, FromRepr};
-use accsyn_core::casting::f32_to_u16_clamped;
 
 /// Index of the first available wave shape variant.
 pub const FIRST_WAVE_SHAPE_INDEX: u32 = 0;
@@ -553,7 +553,7 @@ impl Oscillator {
         let portamento_time = if let Some(mod_time) = self.portamento.time_mod_amount {
             let modified_portamento_time = f32::from(self.portamento.time) * (1.0 + mod_time);
             f32_to_u16_clamped(modified_portamento_time)
-        }  else {
+        } else {
             self.portamento.time
         };
         let increment = (new_frequency - self.tuning.frequency) / f32::from(portamento_time);
@@ -633,7 +633,6 @@ impl Oscillator {
     pub fn set_portamento_time_mod_amount(&mut self, portamento_time_mod_amount: Option<f32>) {
         self.portamento.time_mod_amount = portamento_time_mod_amount;
     }
-
 }
 
 fn get_wave_generator_from_wave_shape(

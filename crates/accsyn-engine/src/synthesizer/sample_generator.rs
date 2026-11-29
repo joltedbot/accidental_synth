@@ -271,7 +271,7 @@ fn generate_audio_samples(
                 .mod_matrix
                 .modulate(clipper_boost_source)
                 .unwrap_or_default();
-            
+
             for oscillator in &mut modules.oscillators {
                 oscillator.set_clipper_boost_modulation(clipper_boost_modulation);
             }
@@ -298,7 +298,6 @@ fn generate_audio_samples(
                     Some(pitch_envelope_value * pitch_envelope_amount),
                 );
             }
-
 
             // Any per-oscillator processing should happen before this stereo mix down
             let quad_mixer_modulation = [

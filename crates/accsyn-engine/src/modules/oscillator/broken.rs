@@ -18,6 +18,7 @@ pub struct Broken {
     phase: Option<f64>,
     jank_factor: f64,
     jank_amount: f64,
+    jank_modulation_amount: f64,
 }
 
 impl Broken {
@@ -33,6 +34,7 @@ impl Broken {
             phase: None,
             jank_factor: DEFAULT_JANK_FACTOR,
             jank_amount: DEFAULT_JANK_AMOUNT,
+            jank_modulation_amount: 0.0,
         }
     }
 }
@@ -42,7 +44,7 @@ impl GenerateWave for Broken {
         &mut self,
         tone_frequency: f32,
         modulation1: Option<f32>,
-        _modulation2: Option<f32>,
+        modulation2: Option<f32>,
     ) -> f32 {
         let sample_rate_f64 = f64::from(self.sample_rate);
         let tone_frequency_f64 = f64::from(tone_frequency);
@@ -53,9 +55,10 @@ impl GenerateWave for Broken {
         }
 
         let y_coordinate = (-2.0 / PI)
-            * self.jank_factor
             * (1.0 / (tone_frequency_f64 * PI * (self.x_coordinate / sample_rate_f64)).tan())
-                .atan();
+                .atan()
+            * (self.jank_factor
+                + (f64::from(modulation2.unwrap_or(0.0)) * self.jank_modulation_amount));
 
         if y_coordinate > self.jank_amount || y_coordinate < -self.jank_amount {
             self.jank_factor = -self.jank_factor;
@@ -78,7 +81,9 @@ impl GenerateWave for Broken {
         let internal_jank = f64::from(parameter);
         self.jank_amount = internal_jank.clamp(MIN_JANK, MAX_JANK);
     }
-    fn set_shape_parameter2(&mut self, _parameter: f32) {}
+    fn set_shape_parameter2(&mut self, parameter: f32) {
+        self.jank_modulation_amount = f64::from(parameter);
+    }
 
     fn set_shape_parameter3(&mut self, _parameter: f32) {}
 
