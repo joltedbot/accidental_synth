@@ -56,7 +56,7 @@ impl PM {
             self.carrier_phase -= RADS_PER_CYCLE;
         }
 
-        let modulated_modulation_amount = (self.modulation_amount + modulation.unwrap_or(1.0))
+        let modulated_modulation_amount = (self.modulation_amount + modulation.unwrap_or_default())
             .clamp(MIN_PHASE_MODULATION, MAX_PHASE_MODULATION_AMOUNT);
         let offset_rads = self.modulator_index
             * modulated_modulation_amount.powf(PM_INDEX_CURVE_POWER_COEFFICIENT)
