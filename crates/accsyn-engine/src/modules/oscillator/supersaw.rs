@@ -23,7 +23,8 @@ pub struct Supersaw {
     x_coordinates: [f64; 6],
     detune: f64,
     blend: f64,
-    sample_rate: u32,
+    sample_rate: f64,
+    voice_blend_modulation_amount: f32,
 }
 
 impl Supersaw {
@@ -38,7 +39,8 @@ impl Supersaw {
             x_coordinates,
             detune: DEFAULT_DETUNE,
             blend: DEFAULT_BLEND,
-            sample_rate,
+            sample_rate: f64::from(sample_rate),
+            voice_blend_modulation_amount: 0.0,
         }
     }
 }
@@ -48,13 +50,12 @@ impl GenerateWave for Supersaw {
         &mut self,
         tone_frequency: f32,
         modulation1: Option<f32>,
-        _modulation2: Option<f32>,
+        modulation2: Option<f32>,
     ) -> f32 {
-        let sample_rate_f64 = f64::from(self.sample_rate);
         let tone_frequency_f64 = f64::from(tone_frequency);
         let new_x_increment = DEFAULT_X_INCREMENT * f64::from(modulation1.unwrap_or(1.0));
 
-        let center_period = sample_rate_f64 / tone_frequency_f64;
+        let center_period = self.sample_rate / tone_frequency_f64;
         let normalized_center_x_increment = new_x_increment / center_period;
         let normalized_center_x_coordinate =
             (self.center_x_coordinate / center_period).rem_euclid(1.0);
@@ -74,7 +75,7 @@ impl GenerateWave for Supersaw {
             let voice_frequency =
                 tone_frequency_f64 * self.detune.mul_add(frequency_offset - 1.0, 1.0);
 
-            let voice_period = sample_rate_f64 / voice_frequency;
+            let voice_period = self.sample_rate / voice_frequency;
             let normalized_voice_x_increment = new_x_increment / voice_period;
             let normalized_voice_x_coordinate =
                 (self.x_coordinates[voice] / voice_period).rem_euclid(1.0);
@@ -82,7 +83,13 @@ impl GenerateWave for Supersaw {
                 - poly_blep(normalized_voice_x_coordinate, normalized_voice_x_increment);
             self.x_coordinates[voice] += new_x_increment;
 
-            voice_mix = (sample * level_offset).mul_add(self.blend, voice_mix);
+            voice_mix = (sample * level_offset).mul_add(
+                self.blend
+                    + f64::from(
+                        modulation2.unwrap_or_default() * self.voice_blend_modulation_amount,
+                    ),
+                voice_mix,
+            );
 
             if tone_frequency_f64 > 0.0 && self.x_coordinates[voice] >= voice_period {
                 self.x_coordinates[voice] -= voice_period;
@@ -100,7 +107,9 @@ impl GenerateWave for Supersaw {
         self.blend = f64::from(parameter);
     }
 
-    fn set_shape_parameter3(&mut self, _parameter: f32) {}
+    fn set_shape_parameter3(&mut self, parameter: f32) {
+        self.voice_blend_modulation_amount = parameter;
+    }
 
     fn set_phase(&mut self, _phase: f32) {}
 
