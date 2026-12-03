@@ -179,7 +179,7 @@ Vibrato = "VibratoLfo"
 VibratoAmount = "ModWheel"
 OscPitchEG = "Envelope1"
 OscClipperBoost = "Aftertouch"
-OscShapeSpecific = "Lfo2"
+OscShapeSpecific = "Lfo1"
 SampleAndHoldInput = "Lfo2"
 SampleAndHoldClock = "Noise"
 
