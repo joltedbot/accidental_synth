@@ -6,11 +6,28 @@ This project has switched from Semantic Versioning to Calendar Versioning.
 
 ### Added
 - New sub frequency high pass filter on the final output to remove sub frequency sidebands or other artifacts created in the effects chain
+- A third shape specific parameter on every oscillator, so wave shapes that already use both shape parameters can still set an amount for the **Wave Shape Specific Modulation** destination (`shape_parameter3` in the `[oscillator.*]` patch tables)
+- Wave Shape Specific Modulation support for more wave shapes:
+  - **Saw** and **Ramp**: a PWM-like duty cycle modulation (**PWM Amount**)
+  - **Supersaw**: **Voice Blend Modulation**
+  - **AM** and **FM**: **Modulator Modulation**
+  - **PM**: **Modulation Amount**
+  - **Broken**: **Broken Modulation Amount**
+  - **Triangle**, **Phase Distortion Odd** and **Phase Distortion Even**: **Shape Modulation**
+- New Mod Matrix destinations: **Portamento Time** and the **Sub Oscillator**, **Oscillator 1**, **Oscillator 2** and **Oscillator 3** mixer levels. None of these have a default route
+- New presets: `Canada Mod Keys`, `Digital Breakdown Sequence`, `minor 7 Pad`, `Plucky PD Bass`, `PWM Mod Pad`, `Turbulent Sub`, `Wah Swell Pulse Lead`, `WIP Bass`
 
 ### Changed 
+- Rearranged the Synth tab and tidied the Global panel to make better use of the space after the oscillator panels grew. The portamento time control is now labelled **Portamento Time**
+- Doubled the PM wave shape's phase modulation range; the factory presets that use it were adjusted to keep their previous sound
+- Tuned the Reverb size and length ranges to limit runaway feedback at maximum length and allow larger sizes
+- Updated the `Celestial Pad` preset and renamed `m7 Noise Arp` to `minor 7 Noise Arp`
+- Updated the MIDI implementation chart, patch format, controls and signal flow documentation for the output filter, the third oscillator shape parameter and the new Mod Matrix destinations
+- Updated dependencies, removed the unused `core-foundation` crate, and updated `deny.toml` for the current dependency tree
 
 ### Fixed
 - Fixed the vibrato/mod wheel values for the Analog Nostalgia preset that were no longer accurate after the mod matrix changes
+- The patch loader now reads the oscillator vibrato amount as a uni-polar value instead of a bi-polar one
 
 
 ## 2026.10.30.733
