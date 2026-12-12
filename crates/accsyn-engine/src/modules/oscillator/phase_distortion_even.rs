@@ -9,6 +9,7 @@ pub struct PhaseDistortionEven {
     shape: WaveShape,
     phase: f64,
     phase_coefficient: f64,
+    shape_modulation_amount: f64,
 }
 
 impl PhaseDistortionEven {
@@ -22,6 +23,7 @@ impl PhaseDistortionEven {
             shape: WaveShape::PhaseDistortionEven,
             phase,
             phase_coefficient: phase_increment,
+            shape_modulation_amount: 0.0,
         }
     }
 }
@@ -30,9 +32,11 @@ impl GenerateWave for PhaseDistortionEven {
         &mut self,
         tone_frequency: f32,
         modulation1: Option<f32>,
-        _modulation2: Option<f32>,
+        modulation2: Option<f32>,
     ) -> f32 {
-        let triangle_sample = 2.0 / PI * self.phase.sin().asin();
+        let modulated_y_coefficient = 2.0
+            * (1.0 + (f64::from(modulation2.unwrap_or_default()) * self.shape_modulation_amount));
+        let triangle_sample = modulated_y_coefficient / PI * self.phase.sin().asin();
         let mut new_sample = (triangle_sample * self.phase).cos();
         let new_frequency = tone_frequency * modulation1.unwrap_or(1.0);
 
@@ -66,7 +70,9 @@ impl GenerateWave for PhaseDistortionEven {
         f64_to_f32_clamped(new_sample)
     }
 
-    fn set_shape_parameter1(&mut self, _parameters: f32) {}
+    fn set_shape_parameter1(&mut self, parameter: f32) {
+        self.shape_modulation_amount = f64::from(parameter);
+    }
     fn set_shape_parameter2(&mut self, _parameter: f32) {}
     fn set_shape_parameter3(&mut self, _parameter: f32) {}
 

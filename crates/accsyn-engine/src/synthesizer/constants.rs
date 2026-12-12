@@ -186,7 +186,7 @@ pub const SYSTEM_PATCHES: &[(&str, &str)] = &[
     ("Turbulent Sub*", include_str!("patches/turbulent-sub.toml")),
     (
         "Wah Swell Pulse Lead*",
-        include_str!("patches/wah-swell-sulse-lead.toml"),
+        include_str!("patches/wah-swell-pulse-lead.toml"),
     ),
     (
         "Wandering Saws*",
