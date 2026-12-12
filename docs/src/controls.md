@@ -43,18 +43,18 @@ The Oscillator boost is integral to the Oscillator and is totally separate from 
 | Index | Name                  | Shape Parameter 1 | Shape Parameter 2 | Shape Parameter 3    | Notes                                           |
 |-------|-----------------------|-------------------|-------------------|----------------------|-------------------------------------------------|
 | 0     | Sine                  | N/A               | N/A               | N/A                  |                                                 |
-| 1     | Triangle              | N/A               | N/A               | N/A                  |                                                 |
+| 1     | Triangle              | Shape Modulation  | N/A               | N/A                  |                                                 |
 | 2     | Square                | N/A               | N/A               | N/A                  |                                                 |
-| 3     | Saw                   | N/A               | N/A               | N/A                  | Rising sawtooth wave                            |
+| 3     | Saw                   | PWM Amount        | N/A               | N/A                  | Rising sawtooth wave                            |
 | 4     | Pulse                 | Pulse Width       | PWM Amount        | N/A                  | Width adjustable pulse                          |
-| 5     | Ramp                  | N/A               | N/A               | N/A                  | Falling sawtooth wave                           |
-| 6     | Supersaw              | Detune            | Voice Blend       | N/A                  | 7 detuned Sawtooth waves                        |
+| 5     | Ramp                  | PWM Amount        | N/A               | N/A                  | Falling sawtooth wave                           |
+| 6     | Supersaw              | Detune            | Voice Blend       | Voice Blend Modulation | 7 detuned Sawtooth waves                        |
 | 7     | AM/RM                 | Amount            | Ring Mod Amount   | Modulator Modulation | Morph between AM & Ring Mod                     |
 | 8     | FM                    | Amount            | Ratio             | Modulator Modulation | Bare Bones 2 Op FM                              |
-| 9     | PM                    | Amount            | N/A               | N/A                  | Phase Modulation                                |
-| 10    | Broken                | How Broken?       | N/A               | N/A                  | Sort of self explanitory                        |
-| 11    | Phase Distortion Even | N/A               | N/A               | N/A                  | Phase Distoriton synthesis with even harmonics* |
-| 12    | Phase Distortion Odd  | N/A               | N/A               | N/A                  | Phase Distoriton synthesis with odd harmonics*  |
+| 9     | PM                    | Amount            | Modulation Amount | N/A                  | Phase Modulation                                |
+| 10    | Broken                | How Broken?       | Broken Modulation Amount? | N/A                  | Sort of self explanitory                        |
+| 11    | Phase Distortion Even | Shape Modulation  | N/A               | N/A                  | Phase Distoriton synthesis with even harmonics* |
+| 12    | Phase Distortion Odd  | Shape Modulation  | N/A               | N/A                  | Phase Distoriton synthesis with odd harmonics*  |
 | 13    | Noise                 | N/A               | N/A               | N/A                  | N/A                                             |
 
 *No not that kind of Phase Distortion. This is my own take on phase distortion and isn't intended to emulate a CZ or anything else. It is smooth
@@ -65,11 +65,19 @@ yes full of harmonics.
 The **Wave Shape Specific Modulation** destination on the [Mod Matrix tab](#mod-matrix-tab) is sent to all the oscillators. The effect it has, as 
 the name suggests, is wave shape dependent. The following wave shapes currently make use of it.
 
-| Shape | What the modulation source does                  | Amount Control Parameter                     |
-|-------|--------------------------------------------------|----------------------------------------------|
-| Pulse | Pulse width modulation (PWM).                    | **PWM Amount** (Shape Parameter 2)           |
-| AM/RM | Modulates the pitch of the modulator oscillator. | **Modulator Modulation** (Shape Parameter 3) |
-| FM    | Modulates the depth of the frequency modulation. | **Modulator Modulation** (Shape Parameter 3) |
+| Shape    | What the modulation source does                                   | Amount Control Parameter                       |
+|----------|-------------------------------------------------------------------|------------------------------------------------|
+| Triangle | Scales the height of the wave: positive values raise it and negative values lower it. With the oscillator **Boost** clipper engaged, the raised peaks are clipped, flattening the wave towards a trapezoid. | **Shape Modulation** (Shape Parameter 1) |
+| Saw      | Varies the duty cycle of the wave, a PWM-like effect.             | **PWM Amount** (Shape Parameter 1)             |
+| Ramp     | Varies the duty cycle of the wave, a PWM-like effect.             | **PWM Amount** (Shape Parameter 1)             |
+| Pulse    | Pulse width modulation (PWM).                                     | **PWM Amount** (Shape Parameter 2)             |
+| Supersaw | Modulates the blend of the detuned voices around **Voice Blend**. | **Voice Blend Modulation** (Shape Parameter 3) |
+| AM/RM    | Modulates the **Ring Mod Amount**, morphing between AM and ring modulation. | **Modulator Modulation** (Shape Parameter 3)   |
+| FM       | Modulates the depth of the frequency modulation.                  | **Modulator Modulation** (Shape Parameter 3)   |
+| PM       | Modulates the depth of the phase modulation around **Amount**.    | **Modulation Amount** (Shape Parameter 2)      |
+| Broken   | Modulates how broken the wave is around **How Broken?**.          | **Broken Modulation Amount?** (Shape Parameter 2) |
+| Phase Distortion Even | Modulates the depth of the phase distortion, changing the harmonic content. | **Shape Modulation** (Shape Parameter 1) |
+| Phase Distortion Odd  | Modulates the depth of the phase distortion, changing the harmonic content. | **Shape Modulation** (Shape Parameter 1) |
 
 ---
 
@@ -270,9 +278,9 @@ different combination of mod source and configuration of each source..
 | **Filter Cutoff**                  | Cutoff modulation layered on top of the Filter Envelope, scaled by the Filter **Mod Amount**.                                                                                                   | LFO 1          |
 | **Oscillator Pitch Mod**           | Oscillator pitch modulation, scaled per oscillator by **Pitch Modulation Amount**.                                                                                                              | Envelope 1     |
 | **Oscillator Clipper Boost**       | Extra boost into each oscillator's clipper, on top of the **Boost** control.                                                                                                                    | Aftertouch     |
-| **Wave Shape Specific Modulation** | Modulation that each oscillator's wave shape uses in its own way: PWM for Pulse, modulator modulation for AM/RM and FM. See [Wave Shape Specific Modulation](#wave-shapes-specific-modulation). | LFO 2          |
-| **Portamento Time**                | Modulates the portamento time parameter. It modulates around the time set in the Synth tab so bipolar modulation sources will increase and decreate the time.                                  | None           |
-| **Sample and Hold Input**          | The modulation source that will be sampled to set the output modululation value                                                                                                                 | LFO 2          |
+| **Wave Shape Specific Modulation** | Modulation that each oscillator's wave shape uses in its own way: for example PWM for Pulse, Saw and Ramp. See [Wave Shape Specific Modulation](#wave-shape-specific-modulation). | LFO 2          |
+| **Portamento Time**                | Modulates the portamento time parameter. It modulates around the time set in the Synth tab so bipolar modulation sources will increase and decrease the time.                                   | None           |
+| **Sample and Hold Input**          | The modulation source that will be sampled to set the output modulation value                                                                                                                   | LFO 2          |
 | **Sample and Hold Clock**          | The clock source to trigger sampling the input. Noise has its own speed control. Others sample on the leading edge of their wave form.                                                          | Noise          |
 | **Sub Oscillator Level**           | Modulates the Sub Oscillator's level in the mixer, on top of its mixer **Level**. With no source the level is unchanged.                                                                        | None           |
 | **Oscillator 1 Level**             | As above, for Oscillator 1.                                                                                                                                                                     | None           |

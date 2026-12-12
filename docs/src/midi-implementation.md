@@ -241,7 +241,7 @@ The source is `floor(value / 127 × 12)`, so for example CC value 0 selects None
 | 77 | Filter Cutoff                                           |
 | 78 | Oscillator Pitch Mod (default source Envelope 1)        |
 | 81 | Oscillator Clipper Boost                                |
-| 82 | Wave Shape Specific Modulation (Pulse PWM, AM/RM and FM modulator modulation) |
+| 82 | Wave Shape Specific Modulation (shape dependent, see the Oscillators section of Controls) |
 | 83 | Sample and Hold Input (default source LFO 2)            |
 | 84 | Sample and Hold Clock (default source Noise)            |
 

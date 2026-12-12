@@ -199,7 +199,7 @@ sandh_speed = 0.5
 | `VibratoAmount`       | How much of the `Vibrato` source is applied to oscillator pitch                                                                                     |
 | `OscPitchEG`          | The oscillator pitch envelope, scaled per oscillator by `pitch_envelope_amount`                                                                     |
 | `OscClipperBoost`     | Extra oscillator clipper boost on top of `clipper_boost`                                                                                            |
-| `OscShapeSpecific`    | Wave shape specific modulation, used by Pulse (PWM, scaled by `shape_parameter2`), AM and FM (scaled by `shape_parameter3`); other shapes ignore it |
+| `OscShapeSpecific`    | Wave shape specific modulation, used by Triangle, Saw, Ramp, Phase Distortion Even and Odd (scaled by `shape_parameter1`), Pulse, PM and Broken (scaled by `shape_parameter2`), Supersaw, AM and FM (scaled by `shape_parameter3`); other shapes ignore it |
 | `SampleAndHoldInput`  | The source whose value the Sample and Hold samples                                                                                                  |
 | `SampleAndHoldClock`  | The source that triggers each sample. `Noise` uses its own speed (`sandh_speed`); other sources trigger on the leading edge of their wave           |
 | `QuadMixerInputSub`   | Modulates the sub oscillator's mixer level. It is effectively a per oscillator tremolo or secondary amp envelope control .                          |
@@ -394,18 +394,18 @@ Both oscillators and LFOs use the same waveform index table:
 | Index | Name                  | Description                                                                      |
 |-------|-----------------------|----------------------------------------------------------------------------------|
 | 0     | Sine                  | Pure sinusoidal                                                                  |
-| 1     | Triangle              | Triangular wave                                                                  |
+| 1     | Triangle              | Triangular wave (`shape_parameter1` shape modulation amount)                     |
 | 2     | Square                | 50% duty cycle square                                                            |
-| 3     | Saw                   | Rising sawtooth                                                                  |
+| 3     | Saw                   | Rising sawtooth (`shape_parameter1` PWM amount)                                  |
 | 4     | Pulse                 | Pulse with duty cycle (`shape_parameter1`) and PWM amount (`shape_parameter2`)   |
-| 5     | Ramp                  | Falling sawtooth ramp                                                            |
-| 6     | Supersaw              | Detuned sawtooth stack (`shape_parameter1` detune, `shape_parameter2` voice blend) |
+| 5     | Ramp                  | Falling sawtooth ramp (`shape_parameter1` PWM amount)                            |
+| 6     | Supersaw              | Detuned sawtooth stack (`shape_parameter1` detune, `shape_parameter2` voice blend, `shape_parameter3` voice blend modulation) |
 | 7     | AM                    | Amplitude modulation (`shape_parameter1` amount, `shape_parameter2` ring mod amount, `shape_parameter3` modulator modulation) |
 | 8     | FM                    | Frequency modulation (`shape_parameter1` amount, `shape_parameter2` ratio, `shape_parameter3` modulator modulation) |
-| 9     | PM                    | Phase modulation (`shape_parameter1` controls the amount)                        |
-| 10    | Broken                | Deliberately glitchy/unstable oscillator (shape_parameter1 controls jank amount) |
-| 11    | Phase Distortion Even | Phase distortion synthesis with Even harmonics*                                  |
-| 12    | Phase Distortion Odd  | Phase distortion synthesis with Odd harmonics*                                   |
+| 9     | PM                    | Phase modulation (`shape_parameter1` amount, `shape_parameter2` modulation amount) |
+| 10    | Broken                | Deliberately glitchy/unstable oscillator (`shape_parameter1` jank amount, `shape_parameter2` broken modulation amount) |
+| 11    | Phase Distortion Even | Phase distortion synthesis with Even harmonics* (`shape_parameter1` shape modulation amount) |
+| 12    | Phase Distortion Odd  | Phase distortion synthesis with Odd harmonics* (`shape_parameter1` shape modulation amount)  |
 | 13    | Noise                 | White noise                                                                      |
 
 *No not that kind of Phase Distortion. This is my own take on phase distortion and isn't intended to emulate a CZ or anything else. It is smooth
