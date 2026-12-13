@@ -21,7 +21,9 @@ fn main() {
 
     println!("cargo:rustc-env=APP_VERSION={}", app_version());
 
-    let config = CompilerConfiguration::new().with_style(String::from("fluent"));
+    let config = CompilerConfiguration::new()
+        .with_style(String::from("fluent"))
+        .with_edition((1, 19));
     slint_build::compile_with_config("ui/main.slint", config).expect("Failed to compile UI.");
 }
 
