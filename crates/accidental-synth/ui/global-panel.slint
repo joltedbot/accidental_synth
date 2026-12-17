@@ -528,6 +528,7 @@ export component GlobalPanel inherits Panel {
     HorizontalLayout {
         width: parent.width;
         padding: 5px;
+
         mixer-section := MixerSection {
             output-mixer-values: output-mixer-values;
             oscillator-mixer-values: oscillator-mixer-values;
@@ -556,8 +557,10 @@ export component GlobalPanel inherits Panel {
 
         HorizontalLayout {
             alignment: start;
+
             VerticalLayout {
                 alignment: space-evenly;
+
                 amp-section := AmpEnvelopeSection {
                     amp-envelope-values: amp-envelope-values;
                     envelope-attack-changed(milliseconds) => {

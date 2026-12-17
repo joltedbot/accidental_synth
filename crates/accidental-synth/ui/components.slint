@@ -257,6 +257,7 @@ export component HorizontalControlLabel inherits Rectangle {
 
     HorizontalLayout {
         alignment: space-between;
+
         Text {
             font-size: Theme.component-label-font-size;
             font-weight: Theme.component-label-font-weight;
@@ -355,6 +356,7 @@ export component ToggleSwitch inherits VerticalLayout {
 
     HorizontalLayout {
         alignment: center;
+
         switch := Switch {
             checked: checked;
             enabled: enabled;
@@ -525,6 +527,7 @@ export component LabeledVerticalSlider inherits Rectangle {
 
         HorizontalLayout {
             alignment: center;
+
             fslider := VerticalSlider {
                 height: slider-height;
                 width: slider-width;
@@ -653,6 +656,7 @@ export component MixerMute inherits VerticalLayout {
 
     HorizontalLayout {
         alignment: center;
+
         sw := Switch {
             height: switch-height;
             checked: is-muted;

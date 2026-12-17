@@ -183,6 +183,7 @@ export component SynthSettings inherits VerticalLayout {
     HorizontalLayout {
         alignment: space-evenly;
         spacing: Theme.settings-panel-spacing;
+
         polarity := ToggleSwitch {
             label: Theme.osc-options-polarity;
             checked: polarity-is-flipped;
@@ -217,6 +218,7 @@ export component ClockSettings inherits VerticalLayout {
     HorizontalLayout {
         alignment: space-evenly;
         spacing: Theme.settings-panel-spacing;
+
         clock-source := ToggleSwitch {
             label: Theme.settings-clock-source;
             checked: clock-source-is-midi;
@@ -260,6 +262,7 @@ export component PatchSaveSettings inherits VerticalLayout {
 
     HorizontalLayout {
         alignment: center;
+
         save := MomentaryButton {
             label: Theme.settings-patch-save;
             button-width: 100px;
@@ -276,6 +279,7 @@ export component PatchSaveSettings inherits VerticalLayout {
 
     HorizontalLayout {
         alignment: space-evenly;
+
         save-status := Text {
             text: patch-save-status.message;
             color: patch-save-status.status ? green : red;
@@ -305,6 +309,7 @@ export component PatchDeleteSettings inherits VerticalLayout {
 
     HorizontalLayout {
         alignment: center;
+
         patch-to-delete := DropDownMenu {
             dropdown-width: Theme.oscillator-panel-widget-width;
             value-list: user-patch-list;
@@ -316,6 +321,7 @@ export component PatchDeleteSettings inherits VerticalLayout {
 
     HorizontalLayout {
         alignment: center;
+
         delete := MomentaryButton {
             label: Theme.settings-patch-delete;
             button-width: 100px;
@@ -329,6 +335,7 @@ export component PatchDeleteSettings inherits VerticalLayout {
 
     HorizontalLayout {
         alignment: space-evenly;
+
         delete-status := Text {
             text: patch-delete-status.message;
             color: patch-delete-status.status ? green : red;

@@ -165,6 +165,7 @@ export component AccidentalSynth inherits Window {
         Menu {
             title: Theme.menu-title;
             icon: Theme.icon;
+
             MenuItem {
                 title: Theme.menu-manual;
                 activated => {
@@ -275,8 +276,10 @@ export component AccidentalSynth inherits Window {
 
             tab-bar := TabWidget {
                 height: parent.height;
+
                 Tab {
                     title: Theme.tab-title-oscillators;
+
                     VerticalLayout {
                         HorizontalLayout {
                             oscillator-panel := OscillatorsPanel {
@@ -463,6 +466,7 @@ export component AccidentalSynth inherits Window {
 
                 Tab {
                     title: Theme.tab-mod-matrix-title;
+
                     ModMatrixPanel {
                         envelope1-values: envelope1-values;
                         envelope2-values: envelope2-values;
@@ -531,6 +535,7 @@ export component AccidentalSynth inherits Window {
 
                 Tab {
                     title: Theme.tab-title-effects;
+
                     EffectsPanel {
                         effects-values: effects-values;
                         effect_enabled(effect_index, is_enable) => {
