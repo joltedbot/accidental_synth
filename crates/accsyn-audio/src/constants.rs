@@ -2,6 +2,8 @@ use coreaudio_sys::SInt32;
 
 pub const SAMPLE_BUFFER_SENDER_CAPACITY: usize = 5;
 pub const AUDIO_MESSAGE_SENDER_CAPACITY: usize = 10;
+/// Capacity 1 makes the channel a coalescing flag: a full channel means a rescan is already pending.
+pub const DEVICE_RESCAN_CHANNEL_CAPACITY: usize = 1;
 pub const STEREO_CHANNEL_COUNT: u32 = 2;
 pub const STEREO_SAMPLE_BUFFER_COUNT: u32 = 3;
 pub const USER_CHANNEL_TO_CHANNEL_INDEX_OFFSET: i32 = 1;

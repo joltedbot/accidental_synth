@@ -28,6 +28,11 @@ fn render_output_frames<T: SampleConvert>(
     buffer_dropout_counter: &AtomicU32,
 ) {
     let Ok(samples) = sample_buffer.read_chunk(requested_sample_count) else {
+        // The buffer CoreAudio hands us has unspecified contents; write silence rather than replaying
+        // whatever it held (heard as a buzz or stutter).
+        for slot in output_buffer.iter_mut() {
+            *slot = T::from_f32_sample(0.0);
+        }
         let _ = buffer_dropout_counter.fetch_add(1, Relaxed);
         return;
     };
@@ -96,6 +101,9 @@ pub fn start_main_audio_output_loop(
     );
 
     let number_of_channels = output_stream_parameters.channel_count.load(Relaxed);
+    if number_of_channels == 0 {
+        return Err(anyhow!(AudioError::NoAudioOutputChannels));
+    }
     let output_channels_thread = output_channels.clone();
     let sample_rate = f64::from(output_stream_parameters.sample_rate.load(Relaxed));
     let buffer_size = output_stream_parameters.buffer_size.load(Relaxed);
@@ -295,7 +303,7 @@ mod tests {
     }
 
     #[test]
-    fn render_output_frames_on_underrun_increments_counter_and_leaves_buffer_untouched() {
+    fn render_output_frames_on_underrun_increments_counter_and_writes_silence() {
         let (_producer, mut consumer) = RingBuffer::<f32>::new(4);
         let counter = AtomicU32::new(0);
         let mut output = [9.0_f32; 4];
@@ -303,8 +311,8 @@ mod tests {
         render_output_frames(&mut output, &mut consumer, 4, 2, 0, 1, &counter);
 
         assert!(
-            traces_are_equal(&output, &[9.0; 4]),
-            "buffer must be left as-is on underrun, got {output:?}"
+            traces_are_equal(&output, &[0.0; 4]),
+            "buffer must be silenced on underrun, got {output:?}"
         );
         assert_eq!(counter.load(Relaxed), 1);
     }

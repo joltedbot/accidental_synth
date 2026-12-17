@@ -17,8 +17,8 @@ use accsyn_core::defaults::Defaults;
 use accsyn_core::ui_events::UIUpdates;
 
 use crate::constants::{
-    AUDIO_MESSAGE_SENDER_CAPACITY, BUFFER_DROP_OUT_LOGGER, SAMPLE_BUFFER_SENDER_CAPACITY,
-    STEREO_CHANNEL_COUNT, STEREO_SAMPLE_BUFFER_COUNT,
+    AUDIO_MESSAGE_SENDER_CAPACITY, BUFFER_DROP_OUT_LOGGER, DEVICE_RESCAN_CHANNEL_CAPACITY,
+    SAMPLE_BUFFER_SENDER_CAPACITY, STEREO_CHANNEL_COUNT, STEREO_SAMPLE_BUFFER_COUNT,
 };
 use crate::device_monitor::{DeviceMonitor, get_audio_device_list};
 use anyhow::{Result, anyhow};
@@ -80,6 +80,10 @@ pub struct Audio {
     sample_buffer_receiver: Receiver<Producer<f32>>,
     device_update_receiver: Receiver<AudioDeviceUpdateEvents>,
     device_update_sender: Sender<AudioDeviceUpdateEvents>,
+    // Dedicated channel for device-list rescans from the CoreAudio listener, kept apart from the shared
+    // UI channel so a queue full of UI events can never cause a rescan to be dropped.
+    device_rescan_receiver: Receiver<AudioDeviceUpdateEvents>,
+    device_rescan_sender: Sender<AudioDeviceUpdateEvents>,
     current_output_channels: Arc<OutputChannels>,
     device_monitor: Option<DeviceMonitor>,
     buffer_dropout_counter: Arc<AtomicU32>,
@@ -95,11 +99,14 @@ impl Audio {
         log::debug!(target: "audio", "Constructing Audio Module");
         let (output_device_sender, output_device_receiver) = bounded(SAMPLE_BUFFER_SENDER_CAPACITY);
         let (device_update_sender, device_update_receiver) = bounded(AUDIO_MESSAGE_SENDER_CAPACITY);
+        let (device_rescan_sender, device_rescan_receiver) =
+            bounded(DEVICE_RESCAN_CHANNEL_CAPACITY);
 
         let default_output_device_id =
             get_default_device_id(false).ok_or(AudioError::NoAudioOutputDevices)?;
         let stream_format = stream_format_from_device_id(default_output_device_id)?;
-        let channel_count = stream_format.channels;
+        let channel_count = channel_count_from_stream(stream_format.channels)
+            .ok_or(AudioError::NoAudioOutputChannels)?;
         let sample_rate = stream_format.sample_rate;
 
         let output_stream_parameters = OutputStreamParameters {
@@ -107,9 +114,7 @@ impl Audio {
             buffer_size: Arc::new(AtomicU32::new(
                 Defaults::SUPPORTED_BUFFER_SIZES[Defaults::BUFFER_SIZE_INDEX],
             )),
-            // channel_count is a CoreAudio u32 that never exceeds u16::MAX in practice
-            #[allow(clippy::cast_possible_truncation)]
-            channel_count: Arc::new(AtomicU16::new(channel_count as u16)),
+            channel_count: Arc::new(AtomicU16::new(channel_count)),
         };
 
         Ok(Self {
@@ -118,6 +123,8 @@ impl Audio {
             sample_buffer_receiver: output_device_receiver,
             device_update_receiver,
             device_update_sender,
+            device_rescan_receiver,
+            device_rescan_sender,
             current_output_channels: Arc::new(OutputChannels {
                 left: AtomicI32::new(Defaults::LEFT_CHANNEL_INDEX),
                 right: AtomicI32::new(Defaults::RIGHT_CHANNEL_INDEX),
@@ -164,6 +171,7 @@ impl Audio {
             self.output_stream_parameters.clone(),
             ui_update_sender,
             self.device_update_receiver.clone(),
+            self.device_rescan_receiver.clone(),
             self.sample_buffer_sender.clone(),
             self.current_output_channels.clone(),
             self.buffer_dropout_counter.clone(),
@@ -173,7 +181,7 @@ impl Audio {
     }
 
     fn create_core_audio_device_monitor(&mut self) -> Result<()> {
-        let mut core_audio_device_monitor = DeviceMonitor::new(self.device_update_sender.clone());
+        let mut core_audio_device_monitor = DeviceMonitor::new(self.device_rescan_sender.clone());
         core_audio_device_monitor.run().map_err(|err| {
             anyhow!("run(): macOS Specific CoreAudio Device Monitor failed to start: {err:?}.")
         })?;
@@ -345,13 +353,24 @@ fn update_device_properties(
     };
 
     if let Ok(stream_format) = stream_format_from_device_id(output_device_id) {
-        // The size of this value is limited by the number of audio devices that can be connected to the system.
-        // This can never exceed u16::MAX
-        #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
-        output_stream_parameters
-            .channel_count
-            .store(stream_format.channels as u16, Relaxed);
+        if let Some(channel_count) = channel_count_from_stream(stream_format.channels) {
+            output_stream_parameters
+                .channel_count
+                .store(channel_count, Relaxed);
+        } else {
+            log::error!(
+                target: "audio::control",
+                "update_device_properties(): Device reports an unusable channel count: {}. Keeping the previous value.",
+                stream_format.channels
+            );
+        }
     }
+}
+
+/// Converts a `CoreAudio` channel count to the stored `u16`, rejecting 0 (which would make the render
+/// callback divide its buffer into zero-length frames) and values that don't fit in a `u16`.
+fn channel_count_from_stream(channels: u32) -> Option<u16> {
+    u16::try_from(channels).ok().filter(|&count| count > 0)
 }
 
 fn update_current_channels(
@@ -440,10 +459,10 @@ fn restart_main_audio_loop_with_new_device(
         output_device.name
     );
 
-    let ring_buffer_capacity = output_steam_parameters.buffer_size.load(Relaxed)
-        * STEREO_CHANNEL_COUNT
-        * STEREO_SAMPLE_BUFFER_COUNT;
-    let (sample_producer, sample_consumer) = RingBuffer::<f32>::new(ring_buffer_capacity as usize);
+    let ring_buffer_capacity = (output_steam_parameters.buffer_size.load(Relaxed) as usize)
+        .saturating_mul(STEREO_CHANNEL_COUNT as usize)
+        .saturating_mul(STEREO_SAMPLE_BUFFER_COUNT as usize);
+    let (sample_producer, sample_consumer) = RingBuffer::<f32>::new(ring_buffer_capacity);
     if let Err(e) = sample_producer_sender.send(sample_producer) {
         log::error!(target: "audio::control", "Failed to send sample producer: {e}");
         return None;
@@ -495,5 +514,33 @@ fn restart_main_audio_loop_with_new_device(
             log::error!(target: "audio::control", "Failed to start the main audio output loop. {error:?}");
             None
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn channel_count_from_stream_rejects_zero() {
+        let result = channel_count_from_stream(0);
+        assert_eq!(result, None, "Expected: None, got: {result:?}");
+    }
+
+    #[test]
+    fn channel_count_from_stream_rejects_values_above_u16_max() {
+        let result = channel_count_from_stream(u32::from(u16::MAX) + 1);
+        assert_eq!(result, None, "Expected: None, got: {result:?}");
+    }
+
+    #[test]
+    fn channel_count_from_stream_accepts_valid_counts() {
+        let expected = Some(2);
+        let result = channel_count_from_stream(2);
+        assert_eq!(result, expected, "Expected: {expected:?}, got: {result:?}");
+
+        let expected = Some(u16::MAX);
+        let result = channel_count_from_stream(u32::from(u16::MAX));
+        assert_eq!(result, expected, "Expected: {expected:?}, got: {result:?}");
     }
 }

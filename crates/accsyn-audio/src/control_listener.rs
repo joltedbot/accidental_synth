@@ -7,7 +7,7 @@ use accsyn_core::audio_events::{AudioDeviceUpdateEvents, OutputStreamParameters}
 use accsyn_core::defaults::Defaults;
 use accsyn_core::ui_events::UIUpdates;
 use coreaudio::audio_unit::AudioUnit;
-use crossbeam_channel::{Receiver, Sender};
+use crossbeam_channel::{Receiver, Sender, select};
 use rtrb::Producer;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU32;
@@ -20,6 +20,7 @@ pub fn start_control_listener(
     output_stream_parameters: OutputStreamParameters,
     ui_update_sender: Sender<UIUpdates>,
     device_update_receiver: Receiver<AudioDeviceUpdateEvents>,
+    device_rescan_receiver: Receiver<AudioDeviceUpdateEvents>,
     sample_producer_sender: Sender<Producer<f32>>,
     current_output_channels: Arc<OutputChannels>,
     buffer_dropout_counter: Arc<AtomicU32>,
@@ -34,7 +35,9 @@ pub fn start_control_listener(
 
         log::debug!(target: "audio::control_listener", "Audio Device Event listener thread running");
 
-        while let Ok(update) = device_update_receiver.recv() {
+        while let Some(update) =
+            next_device_update(&device_update_receiver, &device_rescan_receiver)
+        {
             log::trace!(target: "audio::control_listener",
                 update:? = update;
                 "Received UI update");
@@ -144,14 +147,15 @@ pub fn start_control_listener(
                         "AudioDeviceEvent::UIOutputDeviceLeftChannelUpdate: Received UI update for audio output device left channel: {channel}"
                     );
 
+                    let left_channel_index = channel_index_from_user_channel(channel);
                     current_output_channels
                         .left
-                        .store(channel - USER_CHANNEL_TO_CHANNEL_INDEX_OFFSET, Relaxed);
+                        .store(left_channel_index, Relaxed);
 
                     crate::send_audio_ui_update(
                         &ui_update_sender,
                         UIUpdates::AudioDeviceChannelIndexes {
-                            left: channel - USER_CHANNEL_TO_CHANNEL_INDEX_OFFSET,
+                            left: left_channel_index,
                             right: current_output_channels.right.load(Relaxed),
                         },
                     );
@@ -162,15 +166,16 @@ pub fn start_control_listener(
                         "AudioDeviceEvent::UIOutputDeviceRightChannelUpdate: Received UI update for audio output device right channel: {channel}"
                     );
 
+                    let right_channel_index = channel_index_from_user_channel(channel);
                     current_output_channels
                         .right
-                        .store(channel - USER_CHANNEL_TO_CHANNEL_INDEX_OFFSET, Relaxed);
+                        .store(right_channel_index, Relaxed);
 
                     crate::send_audio_ui_update(
                         &ui_update_sender,
                         UIUpdates::AudioDeviceChannelIndexes {
                             left: current_output_channels.left.load(Relaxed),
-                            right: channel - USER_CHANNEL_TO_CHANNEL_INDEX_OFFSET,
+                            right: right_channel_index,
                         },
                     );
                 }
@@ -179,12 +184,18 @@ pub fn start_control_listener(
                         target: "audio::control",
                         "AudioDeviceEvent::SampleRateChanged: Received UI update for audio output device sample rate: {sample_rate}"
                     );
-                    let numeric_sample_rate = sample_rate
-                        .parse::<u32>()
-                        .unwrap_or(Defaults::SUPPORTED_SAMPLE_RATES[Defaults::SAMPLE_RATE_INDEX]);
-                    output_stream_parameters
+                    let Some(numeric_sample_rate) =
+                        parse_supported_value(&sample_rate, &Defaults::SUPPORTED_SAMPLE_RATES)
+                    else {
+                        log::error!(
+                            target: "audio::control",
+                            "AudioDeviceEvent::SampleRateChanged: Ignoring unsupported sample rate: {sample_rate}"
+                        );
+                        continue;
+                    };
+                    let previous_sample_rate = output_stream_parameters
                         .sample_rate
-                        .store(numeric_sample_rate, Relaxed);
+                        .swap(numeric_sample_rate, Relaxed);
 
                     let new_output_device =
                         crate::new_output_device_from_name(&current_output_device_name);
@@ -195,12 +206,36 @@ pub fn start_control_listener(
 
                     audio_output_stream = start_main_audio_loop_with_new_device(
                         &output_stream_parameters.clone(),
-                        new_output_device,
+                        new_output_device.clone(),
                         &current_output_channels,
                         &ui_update_sender,
                         &sample_producer_sender,
                         &buffer_dropout_counter,
                     );
+
+                    // The device may reject a supported rate (e.g. 96 kHz on a 48 kHz-only device). Rather than
+                    // leaving the app silent with the UI showing the rejected rate, restore the previous rate and
+                    // restart; the restart sends the reverted rate's index, so the UI drop-down snaps back.
+                    if audio_output_stream.is_none() && previous_sample_rate != numeric_sample_rate
+                    {
+                        log::error!(
+                            target: "audio::control",
+                            "AudioDeviceEvent::SampleRateChanged: Could not start audio at {numeric_sample_rate} Hz. \
+                            Reverting to {previous_sample_rate} Hz"
+                        );
+                        output_stream_parameters
+                            .sample_rate
+                            .store(previous_sample_rate, Relaxed);
+
+                        audio_output_stream = start_main_audio_loop_with_new_device(
+                            &output_stream_parameters.clone(),
+                            new_output_device,
+                            &current_output_channels,
+                            &ui_update_sender,
+                            &sample_producer_sender,
+                            &buffer_dropout_counter,
+                        );
+                    }
                 }
                 AudioDeviceUpdateEvents::BufferSizeChanged(buffer_size) => {
                     log::debug!(
@@ -208,9 +243,15 @@ pub fn start_control_listener(
                         "AudioDeviceEvent::BufferSizeChanged: Received UI update for audio output device buffer size: {buffer_size}"
                     );
 
-                    let numeric_buffer_size = buffer_size
-                        .parse::<u32>()
-                        .unwrap_or(Defaults::SUPPORTED_BUFFER_SIZES[Defaults::BUFFER_SIZE_INDEX]);
+                    let Some(numeric_buffer_size) =
+                        parse_supported_value(&buffer_size, &Defaults::SUPPORTED_BUFFER_SIZES)
+                    else {
+                        log::error!(
+                            target: "audio::control",
+                            "AudioDeviceEvent::BufferSizeChanged: Ignoring unsupported buffer size: {buffer_size}"
+                        );
+                        continue;
+                    };
                     output_stream_parameters
                         .buffer_size
                         .store(numeric_buffer_size, Relaxed);
@@ -234,4 +275,136 @@ pub fn start_control_listener(
             }
         }
     });
+}
+
+/// Waits for the next event on either the shared device-update channel or the dedicated rescan channel.
+/// Returns `None` once either channel is disconnected, which ends the control listener.
+fn next_device_update(
+    device_update_receiver: &Receiver<AudioDeviceUpdateEvents>,
+    device_rescan_receiver: &Receiver<AudioDeviceUpdateEvents>,
+) -> Option<AudioDeviceUpdateEvents> {
+    let update = select! {
+        recv(device_update_receiver) -> update => update,
+        recv(device_rescan_receiver) -> update => update,
+    };
+
+    match update {
+        Ok(update) => Some(update),
+        Err(error) => {
+            log::debug!(target: "audio::control", "Device update channel disconnected, stopping the control listener: {error}");
+            None
+        }
+    }
+}
+
+/// Converts a 1-based channel number from the UI into a 0-based channel index. Anything below the first
+/// channel (including the UI's -1 "none" sentinel) maps to the disabled value, never to a lower negative.
+fn channel_index_from_user_channel(channel: i32) -> i32 {
+    if channel >= USER_CHANNEL_TO_CHANNEL_INDEX_OFFSET {
+        channel - USER_CHANNEL_TO_CHANNEL_INDEX_OFFSET
+    } else {
+        Defaults::OUTPUT_CHANNEL_DISABLED_VALUE
+    }
+}
+
+/// Parses a UI value and accepts it only if it is one of the `supported` values.
+fn parse_supported_value(value: &str, supported: &[u32]) -> Option<u32> {
+    value
+        .parse::<u32>()
+        .ok()
+        .filter(|parsed| supported.contains(parsed))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::constants::{AUDIO_MESSAGE_SENDER_CAPACITY, DEVICE_RESCAN_CHANNEL_CAPACITY};
+    use crossbeam_channel::bounded;
+
+    #[test]
+    fn next_device_update_delivers_a_rescan_while_the_shared_channel_is_full() {
+        let (update_sender, update_receiver) = bounded(AUDIO_MESSAGE_SENDER_CAPACITY);
+        let (rescan_sender, rescan_receiver) = bounded(DEVICE_RESCAN_CHANNEL_CAPACITY);
+
+        for _ in 0..AUDIO_MESSAGE_SENDER_CAPACITY {
+            update_sender
+                .try_send(AudioDeviceUpdateEvents::BufferSizeChanged(String::from(
+                    "256",
+                )))
+                .expect("shared channel has room");
+        }
+        assert!(update_sender.is_full());
+
+        rescan_sender
+            .try_send(AudioDeviceUpdateEvents::OutputDeviceListChanged)
+            .expect("rescan channel has room");
+
+        let delivered: Vec<AudioDeviceUpdateEvents> = (0..=AUDIO_MESSAGE_SENDER_CAPACITY)
+            .filter_map(|_| next_device_update(&update_receiver, &rescan_receiver))
+            .collect();
+
+        let expected = 1;
+        let rescans = delivered
+            .iter()
+            .filter(|update| matches!(update, AudioDeviceUpdateEvents::OutputDeviceListChanged))
+            .count();
+        assert_eq!(rescans, expected, "Expected: {expected}, got: {rescans}");
+        assert_eq!(delivered.len(), AUDIO_MESSAGE_SENDER_CAPACITY + 1);
+    }
+
+    #[test]
+    fn next_device_update_returns_none_when_the_shared_channel_disconnects() {
+        let (update_sender, update_receiver) = bounded::<AudioDeviceUpdateEvents>(1);
+        let (_rescan_sender, rescan_receiver) = bounded(DEVICE_RESCAN_CHANNEL_CAPACITY);
+        drop(update_sender);
+
+        assert!(next_device_update(&update_receiver, &rescan_receiver).is_none());
+    }
+
+    #[test]
+    fn channel_index_from_user_channel_keeps_the_disabled_sentinel() {
+        let expected = Defaults::OUTPUT_CHANNEL_DISABLED_VALUE;
+        let result = channel_index_from_user_channel(-1);
+        assert_eq!(result, expected, "Expected: {expected}, got: {result}");
+
+        let result = channel_index_from_user_channel(0);
+        assert_eq!(result, expected, "Expected: {expected}, got: {result}");
+    }
+
+    #[test]
+    fn channel_index_from_user_channel_converts_one_based_channels() {
+        let expected = 0;
+        let result = channel_index_from_user_channel(1);
+        assert_eq!(result, expected, "Expected: {expected}, got: {result}");
+
+        let expected = 1;
+        let result = channel_index_from_user_channel(2);
+        assert_eq!(result, expected, "Expected: {expected}, got: {result}");
+    }
+
+    #[test]
+    fn parse_supported_value_accepts_supported_values() {
+        let expected = Some(48000);
+        let result = parse_supported_value("48000", &Defaults::SUPPORTED_SAMPLE_RATES);
+        assert_eq!(result, expected, "Expected: {expected:?}, got: {result:?}");
+
+        let expected = Some(256);
+        let result = parse_supported_value("256", &Defaults::SUPPORTED_BUFFER_SIZES);
+        assert_eq!(result, expected, "Expected: {expected:?}, got: {result:?}");
+    }
+
+    #[test]
+    fn parse_supported_value_rejects_non_numeric_input() {
+        let result = parse_supported_value("fast", &Defaults::SUPPORTED_BUFFER_SIZES);
+        assert_eq!(result, None, "Expected: None, got: {result:?}");
+    }
+
+    #[test]
+    fn parse_supported_value_rejects_numeric_but_unsupported_input() {
+        let result = parse_supported_value("4294967295", &Defaults::SUPPORTED_BUFFER_SIZES);
+        assert_eq!(result, None, "Expected: None, got: {result:?}");
+
+        let result = parse_supported_value("22050", &Defaults::SUPPORTED_SAMPLE_RATES);
+        assert_eq!(result, None, "Expected: None, got: {result:?}");
+    }
 }
