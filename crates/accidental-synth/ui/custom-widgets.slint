@@ -31,8 +31,6 @@ export component SliderTrack inherits Rectangle {
     indicator := Rectangle {
         x: orientation == Orientation.vertical ? 0px : position;
         y: orientation == Orientation.vertical ? position : 0px;
-        width: parent.width;
-        height: parent.height;
         background: Theme.slider-indicator-colour;
     }
 }
@@ -142,8 +140,6 @@ export component HorzontalSlider inherits Rectangle {
     }
 
     touch := TouchArea {
-        width: parent.width;
-        height: parent.height;
         enabled: root.enabled;
 
         moved => {
@@ -240,8 +236,6 @@ export component BalanceSlider inherits Rectangle {
     }
 
     touch := TouchArea {
-        width: parent.width;
-        height: parent.height;
         enabled: root.enabled;
 
         moved => {

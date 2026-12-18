@@ -96,7 +96,6 @@ export component AudioSettings inherits VerticalLayout {
 
     sample := DropDownMenu {
         label: "Sample Rate";
-        enabled: true;
         dropdown-width: Theme.oscillator-panel-widget-width;
         value-list: audio-device-values.sample-rates;
         value-index: audio-device-values.sample-rate-index;
@@ -107,7 +106,6 @@ export component AudioSettings inherits VerticalLayout {
 
     buffer_size := DropDownMenu {
         label: "Buffer Size";
-        enabled: true;
         dropdown-width: Theme.oscillator-panel-widget-width;
         value-list: audio-device-values.buffer_sizes;
         value-index: audio-device-values.buffer_size-index;
@@ -265,7 +263,6 @@ export component PatchSaveSettings inherits VerticalLayout {
 
         save := MomentaryButton {
             label: Theme.settings-patch-save;
-            button-width: 100px;
             button-height: 27px;
             momentary-button-pressed => {
                 if (patch-name.text != "") {
@@ -324,7 +321,6 @@ export component PatchDeleteSettings inherits VerticalLayout {
 
         delete := MomentaryButton {
             label: Theme.settings-patch-delete;
-            button-width: 100px;
             button-height: 27px;
             momentary-button-pressed => {
                 patch-deleted(new-patch-name);

@@ -25,7 +25,7 @@ use accsyn_core::ui_events::UIUpdates;
 
 use anyhow::Result;
 use crossbeam_channel::{Receiver, Sender};
-use midir::os::unix::VirtualInput;
+use midir::ext::VirtualInput;
 use midir::{MidiInput, MidiInputConnection, MidiInputPort};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;

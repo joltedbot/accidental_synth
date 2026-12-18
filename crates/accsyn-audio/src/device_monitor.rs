@@ -117,7 +117,7 @@ impl Drop for DeviceMonitor {
 
 /// Requests a device list rescan without ever blocking. A full channel means a rescan is already pending, so
 /// the request is coalesced into it rather than lost. Returns `false` only if the receiver is gone. Does not
-/// log, because it runs on CoreAudio's HAL notification thread; callers on control threads log the result.
+/// log, because it runs on `CoreAudio`'s HAL notification thread; callers on control threads log the result.
 fn request_device_list_rescan(rescan_sender: &Sender<AudioDeviceUpdateEvents>) -> bool {
     !matches!(
         rescan_sender.try_send(AudioDeviceUpdateEvents::OutputDeviceListChanged),

@@ -1,6 +1,7 @@
 use accsyn_core::midi_events::{CC, FxCC};
 
 /// Maps a MIDI CC number and value to the corresponding synthesizer [`CC`] variant.
+#[allow(clippy::too_many_lines)]
 pub(crate) fn get_supported_input_cc_from_cc_number(cc_number: u8, cc_value: u8) -> Option<CC> {
     match cc_number {
         1 => Some(CC::ModWheel(cc_value)),
@@ -246,6 +247,7 @@ mod tests {
     // transposition or wrong-variant copy-paste between two mapped arms (the failure mode AGENTS.md
     // documents for effect-derivation code), not just that they map to *something*.
     #[test]
+    #[allow(clippy::too_many_lines)]
     fn get_supported_effects_cc_maps_every_number_in_every_block_to_the_right_variant() {
         type Ctor = fn(u8) -> FxCC;
         // (enabled, [param1, param2, param3, param4]) per effect, in EffectIndex order.
