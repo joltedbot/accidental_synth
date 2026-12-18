@@ -2,7 +2,7 @@
 
 This project has switched from Semantic Versioning to Calendar Versioning.
 
-## TBD
+## 2026.12.17.773
 
 ### Added
 - New sub frequency high pass filter on the final output to remove sub frequency sidebands or other artifacts created in the effects chain
@@ -16,6 +16,7 @@ This project has switched from Semantic Versioning to Calendar Versioning.
   - **Triangle**, **Phase Distortion Odd** and **Phase Distortion Even**: **Shape Modulation**
 - New Mod Matrix destinations: **Portamento Time** and the **Sub Oscillator**, **Oscillator 1**, **Oscillator 2** and **Oscillator 3** mixer levels. None of these have a default route
 - New presets: `Canada Mod Keys`, `Digital Breakdown Sequence`, `minor 7 Pad`, `Plucky PD Bass`, `PWM Mod Pad`, `Turbulent Sub`, `Wah Swell Pulse Lead`, `WIP Bass`
+- New tests for the output filter and for the third oscillator shape parameter in the patch loader
 
 ### Changed 
 - Rearranged the Synth tab and tidied the Global panel to make better use of the space after the oscillator panels grew. The portamento time control is now labelled **Portamento Time**
@@ -24,10 +25,14 @@ This project has switched from Semantic Versioning to Calendar Versioning.
 - Updated the `Celestial Pad` preset and renamed `m7 Noise Arp` to `minor 7 Noise Arp`
 - Updated the MIDI implementation chart, patch format, controls and signal flow documentation for the output filter, the third oscillator shape parameter and the new Mod Matrix destinations
 - Updated dependencies, removed the unused `core-foundation` crate, and updated `deny.toml` for the current dependency tree
+- Refactored the unsafe sections of the audio crate to improve their safety
 
 ### Fixed
 - Fixed the vibrato/mod wheel values for the Analog Nostalgia preset that were no longer accurate after the mod matrix changes
 - The patch loader now reads the oscillator vibrato amount as a uni-polar value instead of a bi-polar one
+- Fixed the fonts not rendering correctly in the UI (Slint edition and default font families in the theme)
+- Fixed the PM wave shape adding 1.0 to its modulation amount when no shape-specific modulation was routed to it
+- Fixed a typo in the Oscillator Level labels
 
 
 ## 2026.10.30.733
