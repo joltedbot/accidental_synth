@@ -853,7 +853,7 @@ export component FixedCenterLFOSection inherits VerticalLayout {
     in property <int> lfo-phase-display: 0;
     in property <float> lfo-frequency-display: Constant.DEFAULT_LFO_FREQUENCY_NORMAL;
 
-    property <float> lfo-frequency-rounded: lfo-frequency-display < 1 ? floor(lfo-frequency-display * 100) / 100.0 : floor(lfo-frequency-display);
+    property <string> lfo-frequency-rounded: lfo-frequency-display < 10.0 ? lfo-frequency-display.to-fixed(2) : lfo-frequency-display.to-fixed(0);
     property <bool> clock-sync-is-checked: false;
     property <bool> key-sync-is-checked: false;
     property <int> gen: PatchState.generation;
