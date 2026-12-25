@@ -90,8 +90,10 @@ pub enum UIUpdates {
     FilterKeyTracking(f32),
     /// Filter envelope modulation amount changed (normalized value).
     FilterEnvelopeAmount(f32),
-    /// Filter LFO modulation amount changed (normalized value).
-    FilterModAmount(f32),
+    /// Filter Cutoff LFO modulation amount changed (normalized value).
+    FilterCutOffModAmount(f32),
+    /// Filter Resonance LFO modulation amount changed (normalized value).
+    FilterResonanceModAmount(f32),
     /// Output mixer stereo balance changed (normalized value).
     OutputMixerBalance(f32),
     /// Output mixer level changed (normalized value).

@@ -177,7 +177,8 @@ pub struct UIFilterOptions {
     pub poles: i32,
     pub key_track: f32,
     pub envelope_amount: f32,
-    pub modulation_amount: f32,
+    pub cutoff_modulation_amount: f32,
+    pub resonance_modulation_amount: f32,
 }
 
 impl UIFilterOptions {
@@ -189,7 +190,8 @@ impl UIFilterOptions {
             poles: i32::from(parameters.filter_poles.load()),
             key_track: parameters.key_tracking_amount.load(),
             envelope_amount: envelope.amount.load(),
-            modulation_amount: parameters.cutoff_modulation_amount.load(),
+            cutoff_modulation_amount: parameters.cutoff_modulation_amount.load(),
+            resonance_modulation_amount: parameters.cutoff_modulation_amount.load(),
         }
     }
 }
@@ -416,6 +418,7 @@ pub struct UIModMatrix {
     pub oscillator_two_index: i32,
     pub oscillator_three_index: i32,
     pub portamento_time_index: i32,
+    pub filter_resonance_source_index: i32,
 }
 
 impl UIModMatrix {
@@ -457,6 +460,9 @@ impl UIModMatrix {
                 .load(Relaxed),
             portamento_time_index: parameters
                 .source_from_destination(Destination::PortamentoTime)
+                .load(Relaxed),
+            filter_resonance_source_index: parameters
+                .source_from_destination(Destination::FilterResonance)
                 .load(Relaxed),
         }
     }

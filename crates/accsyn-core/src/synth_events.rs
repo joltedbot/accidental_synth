@@ -33,8 +33,10 @@ pub enum SynthesizerUpdateEvents {
     FilterKeyTrackingAmount(f32),
     /// Change filter envelope modulation amount (normalized value).
     FilterEnvelopeAmount(f32),
-    /// Change filter LFO modulation amount (normalized value).
-    FilterModAmount(f32),
+    /// Change filter cutoff LFO modulation amount (normalized value).
+    FilterCutOffModAmount(f32),
+    /// Change filter resonance LFO modulation amount (normalized value).
+    FilterResonanceModAmount(f32),
     /// Change filter envelope attack time (envelope index, normalized value).
     FilterEnvelopeAttack(i32, f32),
     /// Change filter envelope decay time (envelope index, normalized value).

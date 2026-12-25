@@ -431,9 +431,14 @@ pub fn start_ui_update_listener(
                     filter_option_values.envelope_amount = value;
                     set_filter_options_values(&ui_weak_thread, filter_option_values);
                 }
-                UIUpdates::FilterModAmount(value) => {
+                UIUpdates::FilterCutOffModAmount(value) => {
                     let filter_option_values = &mut values.filter_options;
-                    filter_option_values.modulation_amount = value;
+                    filter_option_values.cutoff_modulation_amount = value;
+                    set_filter_options_values(&ui_weak_thread, filter_option_values);
+                }
+                UIUpdates::FilterResonanceModAmount(value) => {
+                    let filter_option_values = &mut values.filter_options;
+                    filter_option_values.resonance_modulation_amount = value;
                     set_filter_options_values(&ui_weak_thread, filter_option_values);
                 }
 
@@ -555,7 +560,8 @@ pub fn start_ui_update_listener(
                         | Destination::QuadMixerInputOne
                         | Destination::QuadMixerInputTwo
                         | Destination::QuadMixerInputThree
-                        | Destination::PortamentoTime => {}
+                        | Destination::PortamentoTime
+                        | Destination::FilterResonance => {}
                     }
 
                     set_mod_matrix_values(&ui_weak_thread, mod_matrix_values);

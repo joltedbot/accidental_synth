@@ -466,7 +466,8 @@ fn slint_filter_options_from_ui_filter_options(
         poles: filter_option_values.poles,
         key_track: filter_option_values.key_track,
         envelope_amount: filter_option_values.envelope_amount,
-        modulation_amount: filter_option_values.modulation_amount,
+        cutoff_modulation_amount: filter_option_values.cutoff_modulation_amount,
+        resonance_modulation_amount: filter_option_values.resonance_modulation_amount,
     }
 }
 
@@ -523,6 +524,7 @@ fn slint_mod_matrix_values_from_ui_mod_matrix_parameters(
         oscillator_two_index: mod_matrix_values.oscillator_two_index,
         oscillator_three_index: mod_matrix_values.oscillator_three_index,
         portamento_time_index: mod_matrix_values.portamento_time_index,
+        filter_resonance_source_index: mod_matrix_values.filter_resonance_source_index,
     }
 }
 

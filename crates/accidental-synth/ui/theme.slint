@@ -103,7 +103,7 @@ export global Theme {
 
     // Oscillators Panel
     out property <length> synth-tab-top-panel-height: 445px;
-    out property <length> oscillator-panel-width: 600px;
+    out property <length> oscillator-panel-width: 300px;
     out property <length> oscillator-panel-padding: 0px;
     out property <length> oscillator-panel-spacing: 0px;
     out property <length> oscillator-panel-section-width: 285px;
@@ -121,7 +121,8 @@ export global Theme {
     out property <string> filter-label-slope: "dB/oct";
     out property <string> filter-label-key-tracking: "Key Tracking";
     out property <string> filter-label-envelope-amount: "Env Amount";
-    out property <string> filter-label-lfo-amount: "Mod Amount";
+    out property <string> filter-label-cutoff-lfo-amount: "Cutoff Mod Amt";
+    out property <string> filter-label-resonance-lfo-amount: "Reso Mod Amt";
     out property <string> filter-section-label-envelope: "Filter Envelope";
     out property <string> envelope-label-attack: "Atk";
     out property <string> envelope-label-decay: "Dec";
@@ -134,7 +135,7 @@ export global Theme {
 
     // Global Panel
     out property <length> global-panel-height: 300px;
-    out property <length> global-panel-width: 1140px;
+    out property <length> global-panel-width: 300px;
     out property <length> global-panel-padding: 4px;
     out property <length> global-panel-spacing: 5px;
     out property <length> global-panel-widget-width: 120px;
@@ -202,6 +203,7 @@ export global Theme {
     out property <string> mod-matrix-modulation-title: "Modulation Sources";
     out property <string> mod-matrix-dest-vibrato: "Vibrato Amount";
     out property <string> mod-matrix-dest-filter-cutoff: "Filter Cutoff";
+    out property <string> mod-matrix-dest-filter-resonance: "Filter Resonance";
     out property <string> mod-matrix-dest-osc-pitch: "Oscillator Pitch Mod";
     out property <string> mod-matrix-dest-osc-clipper: "Oscillator Clipper Boost";
     out property <string> mod-matrix-dest-osc-pwm: "Wave Shape Specific Modulation";

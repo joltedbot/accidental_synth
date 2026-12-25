@@ -1043,7 +1043,10 @@ pub fn process_midi_input_cc_values(
                 &module_parameters.lfos[LfoIndex::Lfo1 as usize],
                 normal_value,
             );
-            midi_messages::send_ui_update(ui_update_sender, UIUpdates::FilterModAmount(range));
+            midi_messages::send_ui_update(
+                ui_update_sender,
+                UIUpdates::FilterCutOffModAmount(range),
+            );
         }
         CC::LFO1WaveShape(value) => {
             let normal_value = normalize_midi_value(value);

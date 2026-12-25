@@ -78,9 +78,15 @@ pub fn set_key_tracking_amount(filter_parameters: &FilterParameters, normal_valu
     filter_parameters.key_tracking_amount.store(normal_value);
 }
 
-pub fn set_filter_mod_amount(filter_parameters: &FilterParameters, normal_value: f32) {
+pub fn set_filter_cutoff_mod_amount(filter_parameters: &FilterParameters, normal_value: f32) {
     filter_parameters
         .cutoff_modulation_amount
+        .store(normal_value);
+}
+
+pub fn set_filter_resonance_mod_amount(filter_parameters: &FilterParameters, normal_value: f32) {
+    filter_parameters
+        .resonance_modulation_amount
         .store(normal_value);
 }
 

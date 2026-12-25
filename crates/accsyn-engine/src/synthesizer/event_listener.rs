@@ -16,9 +16,10 @@ use crate::synthesizer::set_parameters::{
     set_effect_is_enabled, set_effect_parameter, set_envelope_amount, set_envelope_attack_time,
     set_envelope_decay_time, set_envelope_inverted, set_envelope_legato, set_envelope_release_time,
     set_envelope_sustain_level, set_envelope_sustain_pedal, set_filter_cutoff,
-    set_filter_mod_amount, set_filter_poles, set_filter_resonance, set_key_tracking_amount,
-    set_lfo_center_value, set_lfo_clock_sync, set_lfo_frequency, set_lfo_key_sync, set_lfo_phase,
-    set_lfo_phase_reset, set_lfo_range, set_module_parameters_from_preset, set_oscillator_balance,
+    set_filter_cutoff_mod_amount, set_filter_poles, set_filter_resonance,
+    set_filter_resonance_mod_amount, set_key_tracking_amount, set_lfo_center_value,
+    set_lfo_clock_sync, set_lfo_frequency, set_lfo_key_sync, set_lfo_phase, set_lfo_phase_reset,
+    set_lfo_range, set_module_parameters_from_preset, set_oscillator_balance,
     set_oscillator_clip_boost, set_oscillator_course_tune, set_oscillator_fine_tune,
     set_oscillator_hard_sync, set_oscillator_key_sync, set_oscillator_level, set_oscillator_mute,
     set_oscillator_pitch_envelope_amount, set_oscillator_polarity, set_oscillator_soft_clip,
@@ -308,11 +309,22 @@ pub fn start_update_event_listener(
                         display value to the UI: {e}");
                     }
                 }
-                SynthesizerUpdateEvents::FilterModAmount(amount) => {
-                    set_filter_mod_amount(&module_parameters.filter, amount);
+                SynthesizerUpdateEvents::FilterCutOffModAmount(amount) => {
+                    set_filter_cutoff_mod_amount(&module_parameters.filter, amount);
 
-                    if let Err(e) = ui_update_sender.send(UIUpdates::FilterModAmount(amount)) {
-                        log::error!(target: "synthesizer::event_listener", "Failed to send filter Mod amount \
+                    if let Err(e) = ui_update_sender.send(UIUpdates::FilterCutOffModAmount(amount))
+                    {
+                        log::error!(target: "synthesizer::event_listener", "Failed to send filter cutOff mod amount \
+                        display value to the UI: {e}");
+                    }
+                }
+                SynthesizerUpdateEvents::FilterResonanceModAmount(amount) => {
+                    set_filter_resonance_mod_amount(&module_parameters.filter, amount);
+
+                    if let Err(e) =
+                        ui_update_sender.send(UIUpdates::FilterResonanceModAmount(amount))
+                    {
+                        log::error!(target: "synthesizer::event_listener", "Failed to send filter resonance mod amount \
                         display value to the UI: {e}");
                     }
                 }

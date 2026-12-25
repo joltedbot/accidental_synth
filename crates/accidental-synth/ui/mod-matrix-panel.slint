@@ -19,6 +19,7 @@ import { HorizontalBox, ScrollView, RadioGroup } from "std-widgets.slint";
 export struct ModMatrixValues {
     vibrato-source-index: int,
     filter-cutoff-source-index: int,
+    filter-resonance-source-index: int,
     osc-pitch-mod-source-index: int,
     osc-clipper-boost-source-index: int,
     osc-pwm-source-index: int,
@@ -114,6 +115,18 @@ export component ModMatrixPanel inherits Panel {
 
                     VerticalSpacer { }
 
+                    filter-resonance := DropDownMenu {
+                        label: Theme.mod-matrix-dest-filter-resonance;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: mod-matrix-values.filter-resonance-source-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_FILTER_RESONANCE_INDEX, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
+
                     osc-pitch-mod := DropDownMenu {
                         label: Theme.mod-matrix-dest-osc-pitch;
                         value-list: Constant.MOD_MATRIX_SOURCES;
@@ -145,18 +158,6 @@ export component ModMatrixPanel inherits Panel {
                         dropdown-width: Theme.mod-matrix-panel-widget-width;
                         drop-down-changed(source-index, name) => {
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTINATION_OSC_PWM_INDEX, source-index)
-                        }
-                    }
-
-                    VerticalSpacer { }
-
-                    portomento := DropDownMenu {
-                        label: Theme.mod-matrix-dest-portamento-time;
-                        value-list: Constant.MOD_MATRIX_SOURCES;
-                        value-index: mod-matrix-values.portamento-time-index;
-                        dropdown-width: Theme.mod-matrix-panel-widget-width;
-                        drop-down-changed(source-index, name) => {
-                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_PORTAMENTO_TIME, source-index)
                         }
                     }
 
@@ -238,6 +239,22 @@ export component ModMatrixPanel inherits Panel {
                         dropdown-width: Theme.mod-matrix-panel-widget-width;
                         drop-down-changed(source-index, name) => {
                             mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_OSCILLATOR_THREE, source-index)
+                        }
+                    }
+
+                    VerticalSpacer { }
+                }
+
+                HorizontalSpacer { }
+
+                matrix3 := HorizontalLayout {
+                    portomento := DropDownMenu {
+                        label: Theme.mod-matrix-dest-portamento-time;
+                        value-list: Constant.MOD_MATRIX_SOURCES;
+                        value-index: mod-matrix-values.portamento-time-index;
+                        dropdown-width: Theme.mod-matrix-panel-widget-width;
+                        drop-down-changed(source-index, name) => {
+                            mod-matrix-route-updated(Constant.MOD_MATRIX_DESTIMATION_PORTAMENTO_TIME, source-index)
                         }
                     }
 

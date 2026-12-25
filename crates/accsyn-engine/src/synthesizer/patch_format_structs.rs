@@ -317,6 +317,7 @@ pub(crate) struct PatchFilter {
     filter_poles: u8,
     key_tracking_amount: f32,
     cutoff_modulation_amount: f32,
+    resonance_modulation_amount: f32,
 }
 
 impl PatchFilter {
@@ -328,6 +329,7 @@ impl PatchFilter {
             filter_poles: filter.filter_poles.load(),
             key_tracking_amount: filter.key_tracking_amount.load(),
             cutoff_modulation_amount: filter.cutoff_modulation_amount.load(),
+            resonance_modulation_amount: filter.resonance_modulation_amount.load(),
         }
     }
 
@@ -339,6 +341,7 @@ impl PatchFilter {
             filter_poles: FilterPoles::new(self.filter_poles),
             key_tracking_amount: NormalizedValue::new(self.key_tracking_amount),
             cutoff_modulation_amount: NormalizedValue::new(self.cutoff_modulation_amount),
+            resonance_modulation_amount: NormalizedValue::new(self.resonance_modulation_amount),
             current_note_number: AtomicU8::default(),
         }
     }
@@ -352,6 +355,7 @@ impl Default for PatchFilter {
             filter_poles: Defaults::FILTER_POLES,
             key_tracking_amount: Defaults::KEY_TRACKING_AMOUNT,
             cutoff_modulation_amount: 0.0,
+            resonance_modulation_amount: 0.0,
         }
     }
 }

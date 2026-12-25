@@ -33,6 +33,8 @@ pub struct FilterParameters {
     pub key_tracking_amount: NormalizedValue,
     /// Attenuate the modulation value sent from the currently assigned modulation source
     pub cutoff_modulation_amount: NormalizedValue,
+    /// Attenuate the modulation value sent from the currently assigned modulation source
+    pub resonance_modulation_amount: NormalizedValue,
     /// Current MIDI note number used for key tracking calculation
     #[serde(skip_serializing)]
     pub current_note_number: AtomicU8,
@@ -64,6 +66,7 @@ impl Default for FilterParameters {
             filter_poles: FilterPoles::new(Defaults::FILTER_POLES),
             key_tracking_amount: NormalizedValue::new(Defaults::KEY_TRACKING_AMOUNT),
             cutoff_modulation_amount: NormalizedValue::default(),
+            resonance_modulation_amount: NormalizedValue::default(),
             current_note_number: AtomicU8::new(0),
         }
     }
@@ -106,6 +109,8 @@ pub struct Filter {
     cutoff_modulation_value: f32,
     cutoff_modulation_amount: f32,
     cutoff_envelope_value: f32,
+    resonance_modulation_value: f32,
+    resonance_modulation_amount: f32,
     coefficients: Coefficients,
     left_ladder_state: LadderState,
     right_ladder_state: LadderState,
@@ -171,10 +176,13 @@ impl Filter {
         left_sample: f32,
         right_sample: f32,
         envelope_value: f32,
-        modulation: Option<f32>,
+        cutoff_modulation: Option<f32>,
+        resonance_modulation: Option<f32>,
     ) -> (f32, f32) {
         self.cutoff_modulation_value =
-            modulation.unwrap_or_default() * self.cutoff_modulation_amount;
+            cutoff_modulation.unwrap_or_default() * self.cutoff_modulation_amount;
+        self.resonance_modulation_value =
+            resonance_modulation.unwrap_or_default() * self.resonance_modulation_amount;
         self.cutoff_envelope_value = envelope_value.clamp(-1.0, 1.0);
         self.cutoff_frequency = self.calculate_cutoff_frequency();
 
@@ -235,7 +243,7 @@ impl Filter {
         self.coefficients.adjusted_resonance_factor =
             calculate_adjusted_resonance_factor(self.coefficients.resonance_factor);
         self.coefficients.feedback_gain = calculate_feedback_gain(
-            self.resonance,
+            self.resonance * self.resonance_modulation_value,
             self.coefficients.resonance_factor,
             self.coefficients.adjusted_resonance_factor,
         );
@@ -247,6 +255,7 @@ impl Filter {
         self.poles = parameters.filter_poles.load();
         self.key_tracking_amount = parameters.key_tracking_amount.load();
         self.cutoff_modulation_amount = parameters.cutoff_modulation_amount.load();
+        self.resonance_modulation_amount = parameters.resonance_modulation_amount.load();
         let current_note_number = parameters.current_note_number.load(Relaxed);
         self.current_note_frequency = Defaults::midi_note_frequency(current_note_number);
         self.key_tracking_frequency_offset = get_tracking_offset_from_midi_note_number(
@@ -677,7 +686,13 @@ mod tests {
         let envelope_amount = 0.5;
         let modulation_source_value = 0.4;
         let modulation_amount = modulation_source_value * cutoff_modulation_amount;
-        let _ = filter.process(0.0, 0.0, envelope_amount, Some(modulation_source_value));
+        let _ = filter.process(
+            0.0,
+            0.0,
+            envelope_amount,
+            Some(modulation_source_value),
+            None,
+        );
 
         let expected_offset = get_tracking_offset_from_midi_note_number(76, 0.75);
         assert!(

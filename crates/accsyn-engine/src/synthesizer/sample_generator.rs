@@ -199,6 +199,10 @@ fn generate_audio_samples(
             .mod_matrix
             .source_from_destination(Destination::FilterCutoff)
             .load(Relaxed);
+        let filter_resonance_source = module_parameters
+            .mod_matrix
+            .source_from_destination(Destination::FilterResonance)
+            .load(Relaxed);
         let sample_and_hold_input_source = module_parameters
             .mod_matrix
             .source_from_destination(Destination::SampleAndHoldInput)
@@ -324,6 +328,8 @@ fn generate_audio_samples(
                 .unwrap_or_default();
             let filter_modulation_value = modules.mod_matrix.modulate(filter_cutoff_source);
 
+            let resonance_modulation_value = modules.mod_matrix.modulate(filter_resonance_source);
+
             if modules.mod_matrix.filter_envelope.get_is_inverted() {
                 filter_envelope_value -= 1.0;
             }
@@ -333,6 +339,7 @@ fn generate_audio_samples(
                 right_envelope_sample,
                 filter_envelope_value,
                 filter_modulation_value,
+                resonance_modulation_value,
             );
 
             let (mut effected_left, mut effected_right) =
@@ -493,7 +500,7 @@ mod tests {
                 let (filtered_left, filtered_right) =
                     modules
                         .filter
-                        .process(0.3, -0.3, filter_envelope_value, Some(0.0));
+                        .process(0.3, -0.3, filter_envelope_value, Some(0.0), None);
                 assert!(filtered_left.is_finite() && filtered_right.is_finite());
 
                 let (effected_left, effected_right) =

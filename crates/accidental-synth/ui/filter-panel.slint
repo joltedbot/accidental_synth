@@ -31,7 +31,8 @@ export struct FilterOptions {
     poles: int,
     key-track: float,
     envelope-amount: float,
-    modulation-amount: float,
+    cutoff-modulation-amount: float,
+    resonance-modulation-amount: float,
 }
 
 export component FilterCutoffSection inherits HorizontalLayout {
@@ -87,12 +88,14 @@ export component FilterOptionsSection inherits VerticalLayout {
     property <float> key-track-live;
     property <float> poles-live;
     property <float> envelope-amount-live;
-    property <float> lfo-amount-live;
+    property <float> cutoff-lfo-amount-live;
+    property <float> resonance-lfo-amount-live;
 
     callback filter-poles-changed(float);
     callback filter-key-tracking-changed(float);
     callback filter-envelope-amount-changed(float);
-    callback filter-mod-amount-changed(float);
+    callback filter-cutoff-mod-amount-changed(float);
+    callback filter-resonance-mod-amount-changed(float);
 
     padding: Theme.osc-controls-panel-padding;
     spacing: Theme.osc-controls-panel-spacing;
@@ -110,14 +113,16 @@ export component FilterOptionsSection inherits VerticalLayout {
         key-track-live = filter-options-values.key-track;
         poles-live = filter-options-values.poles;
         envelope-amount-live = filter-options-values.envelope-amount;
-        lfo-amount-live = filter-options-values.modulation-amount;
+        cutoff-lfo-amount-live = filter-options-values.cutoff-modulation-amount;
+        resonance-lfo-amount-live = filter-options-values.resonance-modulation-amount;
     }
 
     changed patch_generation => {
         key-track-live = filter-options-values.key-track;
         poles-live = filter-options-values.poles;
         envelope-amount-live = filter-options-values.envelope-amount;
-        lfo-amount-live = filter-options-values.modulation-amount;
+        cutoff-lfo-amount-live = filter-options-values.cutoff-modulation-amount;
+        resonance-lfo-amount-live = filter-options-values.resonance-modulation-amount;
     }
 
     poles := IntSpinBox {
@@ -166,17 +171,31 @@ export component FilterOptionsSection inherits VerticalLayout {
         }
     }
 
-    lfo_amount := HorizontalParameterSlider {
-        label: Theme.filter-label-lfo-amount;
-        display-value: round(lfo-amount-live * 100);
+    cutoff_lfo_amount := HorizontalParameterSlider {
+        label: Theme.filter-label-cutoff-lfo-amount;
+        display-value: round(cutoff-lfo-amount-live * 100);
         value-units: Theme.controls-unit-percent;
         show-value: true;
         show-units: true;
-        value: filter-options-values.modulation-amount;
+        value: filter-options-values.cutoff-modulation-amount;
         slider-width: Theme.filter-panel-widget-width;
         horizontal-parameter-slider-changed(amount) => {
-            lfo-amount-live = amount;
-            filter-mod-amount-changed(amount);
+            cutoff-lfo-amount-live = amount;
+            filter-cutoff-mod-amount-changed(amount);
+        }
+    }
+
+    resonance_lfo_amount := HorizontalParameterSlider {
+        label: Theme.filter-label-resonance-lfo-amount;
+        display-value: round(resonance-lfo-amount-live * 100);
+        value-units: Theme.controls-unit-percent;
+        show-value: true;
+        show-units: true;
+        value: filter-options-values.resonance-modulation-amount;
+        slider-width: Theme.filter-panel-widget-width;
+        horizontal-parameter-slider-changed(amount) => {
+            resonance-lfo-amount-live = amount;
+            filter-resonance-mod-amount-changed(amount);
         }
     }
 }
@@ -235,7 +254,8 @@ export component FilterPanel inherits Panel {
     callback filter-poles-changed(float);
     callback filter-key-tracking-changed(float);
     callback filter-envelope-amount-changed(float);
-    callback filter-mod-amount-changed(float);
+    callback filter-cutoff-mod-amount-changed(float);
+    callback filter-resonance-mod-amount-changed(float);
     callback envelope-attack-changed(int, float);
     callback envelope-decay-changed(int, float);
     callback envelope-sustain-changed(int, float);
@@ -248,8 +268,6 @@ export component FilterPanel inherits Panel {
     callback lfo-phase-reset(int);
     callback lfo-clock-sync-enabled(int, bool);
     callback lfo-key-sync-enabled(int, bool);
-
-    height: Theme.synth-tab-top-panel-height;
 
     VerticalLayout {
         padding: Theme.osc-controls-panel-padding;
@@ -284,8 +302,11 @@ export component FilterPanel inherits Panel {
                 filter-envelope-amount-changed(amount) => {
                     filter-envelope-amount-changed(amount);
                 }
-                filter-mod-amount-changed(amount) => {
-                    filter-mod-amount-changed(amount);
+                filter-cutoff-mod-amount-changed(amount) => {
+                    filter-cutoff-mod-amount-changed(amount);
+                }
+                filter-resonance-mod-amount-changed(amount) => {
+                    filter-resonance-mod-amount-changed(amount);
                 }
             }
         }
